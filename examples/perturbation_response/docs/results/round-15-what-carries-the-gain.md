@@ -71,7 +71,7 @@ For pretraining the interval is not informative. Random weights score $0.199$ be
 
 This section was not in the protocol. It was run after the verdict, to understand why the largest difference in the round does not pass, and its numbers carry no verdict.
 
-**The difference is on every pair.** Random weights read every one of the 20 pairs worse than the pretrained model. The median difference per pair is $+0.123$, the smallest is $+0.029$, on SAMD1+ZBTB1, and the largest is $+1.035$, on CEBPE+RUNX1T1, which the pretrained model reads at $0.942$ and random weights at $-0.093$, a predicted change pointing the wrong way. The plain percentile interval, which ignores the other three contrasts, is $[+0.123, +0.304]$. The simultaneous interval reaches below zero only because the family's critical value, set mostly by input breadth, is applied to a contrast whose spread across pairs is large.
+**The difference is on every pair.** Random weights read every one of the 20 pairs worse than the pretrained model. The median difference per pair is $+0.123$, the smallest is $+0.029$, on SAMD1+ZBTB1, and the largest is $+1.035$, on CEBPE+RUNX1T1, which the pretrained model reads at $0.942$ and random weights at $-0.093$, a predicted change nearly uncorrelated with the measured one. The plain percentile interval, which ignores the other three contrasts, is $[+0.123, +0.304]$. The simultaneous interval reaches below zero only because the family's critical value, set mostly by input breadth, is applied to a contrast whose spread across pairs is large.
 
 **Its size depends on how the embedding is read.** The random-weight embedding varies very little between cells. The standard deviation of its coordinates across cells is $0.0095$, against $0.035$ for the pretrained model's, so the decoder must tell cells apart from small differences. A plain linear map recovers more from it than the trained decoder does: the linear readout of `v2rand_cell` scores $0.849$, against its decoder's $0.708$. The pretraining difference is therefore smaller under the other readouts, though still positive on every pair:
 
@@ -82,7 +82,7 @@ This section was not in the protocol. It was run after the verdict, to understan
 | linear readout, full width | $0.913$ | $0.849$ | $+0.064$ | $[+0.036, +0.104]$ | 20 of 20 |
 | linear readout, projected to 256 | $0.893$ | $0.837$ | $+0.057$ | $[+0.034, +0.086]$ | 20 of 20 |
 
-Through the decoder, random weights also score below our JEPA encoder, by $0.155$ at the primary endpoint and by $0.066$ after projection, and the linear readouts tie with ours, $0.849$ and $0.837$ against $0.852$. So a randomly initialized V2 is not only worse than the pretrained one; it is no better than an encoder trained on this experiment's cells alone. The pretraining is what lifts V2 above our encoder. How much of the $0.20$ is information that pretraining puts into the embedding, and how much is the decoder's difficulty with an embedding that barely varies, this round does not separate. The linear readout bounds the first from below at about $0.06$.
+Through the decoder, random weights also score below our JEPA encoder, by $0.155$ at the primary endpoint and by $0.066$ after projection, and the linear readouts tie with ours, $0.849$ and $0.837$ against $0.852$. So a randomly initialized V2 is not only worse than the pretrained one; it is no better than an encoder trained on this experiment's cells alone. Read this way, the pretrained weights, rather than the architecture alone, are what put V2 above our encoder; the round's own rule does not establish it. How much of the $0.20$ is information that pretraining puts into the embedding, and how much is the decoder's difficulty with an embedding that barely varies, this round does not separate. The linear readout bounds the first from below at about $0.06$.
 
 ## Secondary results, intervals only, no verdicts
 
@@ -100,7 +100,7 @@ Through the decoder, random weights also score below our JEPA encoder, by $0.155
   | `v2rand_cell_p` | 0.797 | 0.603 | 0.861 | 0.701 | 0.837 | 0.699 |
   | `v2panel_cell_p` | 0.914 | 0.397 | 0.930 | 0.380 | 0.903 | 0.446 |
   | `v2cut_cell_p` | 0.904 | 0.419 | 0.924 | 0.411 | 0.888 | 0.483 |
-  | `v2big_cell_p` | 0.919 | 0.383 | 0.928 | 0.360 | 0.910 | 0.417 |
+  | `v2big_cell_p` | 0.916 | 0.383 | 0.928 | 0.360 | 0.910 | 0.417 |
 
 - **The four contrasts on the other endpoints.** Percentile intervals; for $e_p$ a negative difference means the property helps.
 
