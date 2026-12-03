@@ -110,7 +110,7 @@ As published, the transport flow's sampled variance was $0.678$, made of $0.538$
 
 ## What it means
 
-The corrected conventions change the size of every published number and keep their order. The conditioned NB-VAE is still the strongest learned model and still behind additivity; the flow family is still clustered and below both NB-VAEs. What changes is the scale of the distances. The flows sit $0.10$ below the conditioned NB-VAE in $\Delta r$, not $0.21$, and the strongest learned model sits $0.022$ below additivity, not $0.103$. On populations, the story shifts from too narrow to the right width with the wrong per-gene structure.
+The corrected conventions change the size of every published number that passes through a decoder, and keep the broad order. Within the flow family, whose members score close together, the deterministic operator goes from $0.645$ against the transport flow's $0.648$ to $0.848$ against $0.837$. The conditioned NB-VAE is still the strongest learned model and still behind additivity; the flow family is still clustered and below both NB-VAEs. What changes is the scale of the distances. The flows sit $0.10$ below the conditioned NB-VAE in $\Delta r$, not $0.21$, and the strongest learned model sits $0.022$ below additivity, not $0.103$. On populations, the story shifts from too narrow to the right width with the wrong per-gene structure.
 
 ## What it does not mean
 
