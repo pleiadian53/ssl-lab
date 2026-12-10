@@ -16,7 +16,22 @@ A linear map $z' = Az$, where $z$ is a control cell's latent and $z'$ the pertur
 
 > **The assumption.** There are coordinates $z = E(s)$, computed from the cell's state $s$ by an encoder $E$, in which the perturbation's effect is a linear map. The nonlinearity of the cascade is then carried by $E$, which may be as nonlinear as it needs to be, and not by the map.
 
-The rest of the chapter makes the assumption precise. §2 and §3 show when such coordinates exist and why they are exactly what an encoder supplies, §6 notes that our encoder was never trained to supply them, and §7 reports what was measured.
+### What has to be true for the assumption to hold
+
+Cell by cell, the assumption says that every coordinate measured after the perturbation is a fixed linear combination of the coordinates measured before it. Four things have to be true for that.
+
+- **The coordinates contain the right features, and the set closes.** It is not enough for the encoder to include the nonlinear feature the response depends on. Whatever that feature turns into after the perturbation must also be a combination of the coordinates. §3 shows a system that closes after adding a single squared term. Most systems do not close in finitely many coordinates: tracking $s$ under the map $F(s) = s^2$ requires $s^2$, which requires $s^4$, and so on without end.
+- **The response is a function of the encoded state.** If two cells with the same latent respond differently, because of how well the guide worked, the cell-cycle phase, or anything else the encoder does not capture, then no map of $z$ describes the response, linear or not. The response is random given $z$.
+- **The response neither splits nor merges populations.** An invertible linear map keeps the number of modes of a cloud. A switch-like response, in which some cells flip to a new state and others stay, is linear only in coordinates that behave like indicators of the two outcomes, and smooth encoders represent those poorly.
+- **One set of coordinates serves every perturbation.** The encoder is shared, so the same coordinates must close under every perturbation's dynamics at once, which is a stronger demand than closing under one.
+
+The data in this project can check only a weaker, population-level version. Cells arrive unpaired, so what can be tested is whether some affine map carries the control cloud onto the perturbed cloud. That holds whenever the perturbed population has the same shape as the control population up to a shift, a rotation and a stretch, and in particular whenever both are close to Gaussian, because the optimal-transport map between two Gaussians is affine.
+
+There is a biological reason to expect that shape often. A population at steady state is mostly small fluctuations around one stable expression state, which the linear-noise approximation of stochastic gene expression describes as roughly Gaussian. A perturbation that moves the cells to another single stable state leaves a population of the same kind. The population version fails when the perturbation creates a new subpopulation, moves only some of the cells, or reshapes the cloud differently in different directions. Even where it holds, it says nothing about whether individual cells move linearly, since many maps carry one cloud onto the same other cloud.
+
+Finally, the assumption can be made to hold by design rather than hoped for, by training the encoder together with linear per-perturbation maps. §6 describes how deep Koopman methods do it. A constant encoder satisfies any linearity demand trivially, so such training needs an anchor, such as a decoder that must still reconstruct the cell, to keep the coordinates informative.
+
+The rest of the chapter makes these conditions precise. §2 and §3 show when such coordinates exist and why they are exactly what an encoder supplies, §6 notes that our encoder was never trained to supply them, and §7 reports what was measured.
 
 ## 2. Koopman's move: change what you track
 
