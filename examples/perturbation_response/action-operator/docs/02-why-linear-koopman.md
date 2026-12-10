@@ -6,13 +6,15 @@
 
 ---
 
-## 1. The objection, at full strength
+## 1. What a linear model has to assume
 
-Activating a gene sets off a cascade. Transcription factors bind, feedback loops engage, downstream targets rise and fall on their own timescales, and hours later the cell settles somewhere new. There is no honest sense in which that process is linear.
+Activating a gene sets off a cascade. Transcription factors bind, feedback loops engage, downstream targets rise and fall on their own timescales, and hours later the cell settles somewhere new. In the cell's own expression coordinates this process is not linear: a response can saturate, switch on only past a threshold, and depend on where the cell started.
 
-A linear map is the most restrictive interesting function there is. It cannot saturate. It cannot threshold. It cannot produce a response that depends on the starting state in any way except proportionally. Double the input and you exactly double the output, always. Biology violates all three constantly, and any biologist reading $z' = Az$ is entitled to stop there.
+A linear map $z' = Az$, where $z$ is a control cell's latent and $z'$ the perturbed one, can do none of those things in the coordinates it acts on: doubling $z$ always doubles $z'$. Using one therefore rests on an assumption about the coordinates rather than about the biology.
 
-The answer is not "it is a reasonable approximation." The answer is that **the objection is aimed at the wrong space**, and seeing why requires changing what we track.
+> **The assumption.** There are coordinates $z = E(s)$, computed from the cell's state $s$ by an encoder $E$, in which the perturbation's effect is a linear map. The nonlinearity of the cascade is then carried by $E$, which may be as nonlinear as it needs to be, and not by the map.
+
+The rest of the chapter makes the assumption precise. §2 to §5 show when such coordinates exist, §6 shows that it is the same condition as Chapter 1's commuting square, and §9 and §10 report whether our encoder satisfies it.
 
 ## 2. Koopman's move: track functions, not states
 
@@ -191,7 +193,7 @@ So what the model learns is a **family of Koopman operators indexed by the inter
 
 ## 9. The premise our own encoder was never trained for
 
-Everything above is conditional. Strip the conditional away and the framework is exactly the crude approximation §1 accused it of being. So it matters a great deal *how* a project comes to have Koopman coordinates.
+Everything above is conditional on §1's assumption. Without coordinates in which the effect closes linearly, a linear map is only an approximation to a nonlinear one, and its error is the residual of §7. So it matters a great deal *how* a project comes to have Koopman coordinates.
 
 Methods built on this premise satisfy it **by construction**. Deep Koopman approaches train the encoder *jointly* with the linear operator, so gradient descent pushes the representation toward coordinates in which the dynamics close. The linearity is not hoped for, it is optimized for. That joint training is the entire point, and by §6 it is the same thing as training against the equivariance loss.
 
@@ -210,7 +212,7 @@ The premise is testable, and cheaply, which makes the long omission worse rather
 **Test it on the latent transition itself.** The obvious version would fit a linear map and a flexible nonlinear map on matched pairs $(z, z')$ and compare how well each predicts $z'$. Perturb-seq has no such pairs, because sequencing destroys the cell, so the version that works compares populations instead. For each perturbation, fit an affine map and a flexible nonlinear map to carry the control cloud of latents onto the perturbed cloud, and score each by the energy distance between the transported cloud and the real perturbed cells, on held-out cells. The gap between the two scores has to be read against a floor, so the same procedure is run on a synthetic perturbed cloud that is affine by construction, where any nonlinear advantage is pure fitting noise. This is the probe logic applied to dynamics: the affine map is the weak instrument, the calibrated gap is an estimate of $\lVert r \rVert$, and neither answer can be manufactured by the readout, because no readout is involved.
 
 - If the linear map does nearly as well, the coordinates are close to invariant and the operator's central assumption is **earned**.
-- If the nonlinear map wins decisively, the latent is not a Koopman embedding, the linearity really is the crude approximation of §1, and the honest fix is to train an encoder that makes it true rather than to add expressiveness downstream.
+- If the nonlinear map wins decisively, the latent is not a Koopman embedding, §1's assumption fails on this encoder, and the honest fix is to train an encoder that makes it true rather than to add expressiveness downstream.
 
 The measurement came out in the first case. On the frozen encoder, a nonlinear map explains only about $1.5\%$ more of the measurable response than the best affine map, and among the strongest responders about $0.5\%$. That holds within the roughly twenty-component subspace that a few hundred cells per perturbation can resolve, which carries $17\%$ of the latent variance, and at the level of populations rather than individual cells. [Co-adaptation chapter 0](../../co-adaptation/docs/00-the-premise-as-a-number.md) builds the instrument and its guards, and [Round 5 of the results ledger](../../docs/results/round-05-koopman-probe.md) records the verdict.
 

@@ -8,15 +8,15 @@
 
 ---
 
-## 1. Take the objection seriously
+## 1. What a linear model has to assume
 
-Activating a gene sets off a regulatory cascade. Transcription factors bind, feedback loops engage, downstream targets rise and fall on their own timescales, and the whole thing settles into a new state hours later. There is no honest sense in which that process is linear.
+Activating a gene sets off a cascade. Transcription factors bind, feedback loops engage, downstream targets rise and fall on their own timescales, and hours later the cell settles somewhere new. In the cell's own expression coordinates this process is not linear: a response can saturate, switch on only past a threshold, and depend on where the cell started.
 
-And we are proposing to model it as $z' = A z$: multiply by a matrix.
+A linear map $z' = Az$, where $z$ is a control cell's latent and $z'$ the perturbed one, can do none of those things in the coordinates it acts on: doubling $z$ always doubles $z'$. Using one therefore rests on an assumption about the coordinates rather than about the biology.
 
-If that does not feel like a cheat, you have not looked at it hard enough. So let us state the objection in its strongest form. **A linear map is the most restrictive interesting function there is.** It cannot saturate, it cannot threshold, it cannot produce a response that depends on where the cell started in any way except proportionally. Biology does all three constantly. On its face, a matrix is the wrong object.
+> **The assumption.** There are coordinates $z = E(s)$, computed from the cell's state $s$ by an encoder $E$, in which the perturbation's effect is a linear map. The nonlinearity of the cascade is then carried by $E$, which may be as nonlinear as it needs to be, and not by the map.
 
-The answer is not "it is a reasonable approximation." The answer is that **the objection is aimed at the wrong space.**
+The rest of the chapter makes the assumption precise. §2 and §3 show when such coordinates exist and why they are exactly what an encoder supplies, §6 notes that our encoder was never trained to supply them, and §7 reports what was measured.
 
 ## 2. Koopman's move: change what you track
 
