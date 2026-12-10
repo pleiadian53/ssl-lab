@@ -48,6 +48,8 @@ A near-identity-initialized, least-action-penalized operator produces a *structu
 
 **Carry forward.** The energy distance *fell* for the stochastic arm ($0.428$ against the deterministic $0.447$), meaning it matched the latent cloud better in latent space while getting *worse* downstream. A better training objective is not a better model, and that has now happened three times in this project (optimal-transport coupling, the dispersion anchor, and now this).
 
+What the operator's form claims also needs stating. Writing the operator as $A = \exp(M)$ presents it as the result of linear dynamics run for one unit of time, but this experiment sees only the two endpoints, so that reading can be neither confirmed nor refuted here, and $\exp(M)$ acts as a parameterization of an endpoint map. [Round 5](round-05-koopman-probe.md) tests the part that can be tested, whether the endpoint map is affine, and states the limit.
+
 ---
 
 *Up: [the results ledger](index.md). Previous: [round 2](round-02-decoder-levers.md) · Next: [round 4](round-04-operator-algebra.md).*
