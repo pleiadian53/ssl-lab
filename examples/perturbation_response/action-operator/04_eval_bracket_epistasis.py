@@ -8,7 +8,7 @@ Two sides, joined per pair:
 
   * model side   ``bracket = ||[M_A, M_B]||_F``, read straight off the trained generators.
   * data side    ``rel_GI = ||Delta(A+B) - (Delta(A)+Delta(B))|| / ||Delta(A+B)||`` on the pair's
-                 top-DE genes, model-free from the cache (the same quantity `15_empirical_epistasis.py`
+                 top-DE genes, model-free from the cache (the same quantity `02_empirical_epistasis.py`
                  reports), computed here for BOTH training and held-out combinations.
 
 Reported as two correlations, because they answer different questions:
@@ -23,7 +23,7 @@ Reported as two correlations, because they answer different questions:
 
 Usage
 -----
-    python examples/perturbation_response/17_eval_bracket_epistasis.py \
+    python examples/perturbation_response/action-operator/04_eval_bracket_epistasis.py \
         --experiment norman_operator_algebra
 
 Output
@@ -41,7 +41,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-_SRC = Path(__file__).resolve().parents[2] / "src"
+_SRC = Path(__file__).resolve().parents[3] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 

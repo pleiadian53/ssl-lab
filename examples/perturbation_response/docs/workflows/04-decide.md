@@ -23,7 +23,7 @@ It reads the per-perturbation vectors out of existing reports and does three thi
 ## `17`: a pre-committed structural endpoint
 
 ```bash
-python examples/perturbation_response/17_eval_bracket_epistasis.py --experiment norman_operator_algebra_s0
+python examples/perturbation_response/action-operator/04_eval_bracket_epistasis.py --experiment norman_operator_algebra_s0
 ```
 
 A different shape of decision: not "is arm A better than arm B" but "does this model have the structural property it was designed to have." It correlates a model-side quantity against a model-free target from [`15`](03-diagnose.md), and reports a **permutation null** rather than a parametric p-value, because the null distribution of a rank correlation on $20$ points is not something to assume.

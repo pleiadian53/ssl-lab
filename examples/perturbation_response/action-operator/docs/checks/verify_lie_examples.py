@@ -4,7 +4,7 @@ The tutorial builds Lie groups, Lie algebras and generators from small concrete 
 section below re-computes one claim from that chapter and prints the measured value next to what
 the chapter says it should be. Nothing here is random except section 9, which is seeded.
 
-    python examples/perturbation_response/docs/action-operator/checks/verify_lie_examples.py
+    python examples/perturbation_response/action-operator/docs/checks/verify_lie_examples.py
 """
 
 from __future__ import annotations

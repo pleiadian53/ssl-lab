@@ -60,7 +60,7 @@ All the written material lives under [docs/](docs/index.md). Pick by the questio
 | what a Perturb-seq experiment measures, how a cell becomes tokens, and how success is scored | [Reading Perturb-seq](docs/reading-perturb-seq/index.md), a four-part primer on the data with real numbers throughout |
 | what the method is, how it was built, what it scored, and why it fell short | [The conditional-flow + JEPA method](docs/conditional-flow-jepa/index.md) |
 | what each experiment tested, how it was run, and what it found | the [results ledger](docs/results/index.md), one page per round with its settings and verdict, and the standing scoreboard |
-| what an action operator is and why it was a natural candidate for the transition | [Action operators: a development](docs/action-operator/index.md), written after the refutation and honest about which premises failed |
+| what an action operator is and why it was a natural candidate for the transition | [Action operators: a development](action-operator/docs/index.md), written after the refutation and honest about which premises failed |
 | how to reproduce the headline result, command by command | [Running the pipeline](docs/running-the-pipeline.md), the runbook |
 | which script answers which question | [Workflows](docs/workflows/index.md), the map of all the scripts by the kind of work they do |
 | how the comparisons were made trustworthy | [Running an experiment you can trust](../../docs/experimental-method/index.md), the general methodology, with this project as its worked example |
@@ -81,8 +81,8 @@ The scripts are numbered `00` to `17` in the order they were written, which is n
 | `03_train_count_decoder.py` | Stage C, the negative-binomial count decoder on frozen latents |
 | `04_train_cond_flow.py` | Stage B, the conditional flow, either from noise (`--flow-base gaussian`) or from control latents (`--flow-base control`) |
 | `08_train_cvae_baseline.py` | the from-scratch conditional NB-VAE baseline |
-| `13_train_operator.py` | Stage B as an action operator, `A_p = exp(M(e(p)))`, carrying control latents to perturbed ones |
-| `16_train_operator_algebra.py` | Stage B with one generator per gene, so that pairs compose inside the operator group |
+| `action-operator/01_train_operator.py` | Stage B as an action operator, `A_p = exp(M(e(p)))`, carrying control latents to perturbed ones |
+| `action-operator/03_train_operator_algebra.py` | Stage B with one generator per gene, so that pairs compose inside the operator group |
 
 **Score** a trained model on the standing benchmark. These run on CPU in minutes.
 
@@ -105,14 +105,14 @@ The scripts are numbered `00` to `17` in the order they were written, which is n
 | `02_probe_cell_encoder.py` | is the frozen encoder any good, judged by a linear probe? |
 | `11_diagnose_variance.py` | how much of the predicted spread comes from the latent distribution, and how much from the decoder? |
 | `14_ceiling_analysis.py` | what is the best any Stage B could do with this encoder and decoder? |
-| `15_empirical_epistasis.py` | how far does each pair's response depart from the sum of its two singles? |
+| `action-operator/02_empirical_epistasis.py` | how far does each pair's response depart from the sum of its two singles? |
 
 **Decide** whether a difference is real. These take seconds.
 
 | script | produces |
 |---|---|
 | `12_compare_arms.py` | a verdict on a family of comparisons, from a joint bootstrap with simultaneous intervals |
-| `17_eval_bracket_epistasis.py` | the pre-registered test of whether operator non-commutativity predicts epistasis, against a permutation null |
+| `action-operator/04_eval_bracket_epistasis.py` | the pre-registered test of whether operator non-commutativity predicts epistasis, against a permutation null |
 | `20_compare_composition.py` to `27_score_round13.py` | one script per round from 7b on, whose docstring is that round's protocol, frozen before any run; each checks its inputs against the stored reports, then writes the round's verdict and secondaries |
 
 **Vary** one lever at a time on the GPU pod. Each `run_*_pod.sh` wrapper reuses every artifact it can and retrains only the stage under test. The decoder and operator wrappers also open with a preflight that checks their staged inputs and stops within seconds, naming whatever is missing, before any training starts.
@@ -191,6 +191,19 @@ The `tokens` field follows the toolkit's universal `(B, n_tokens, token_dim)` co
 The order of operations is cache, then encoder, then decoder and flow on the frozen latents, then evaluation; the baseline needs only the cache. [Running the pipeline](docs/running-the-pipeline.md) gives the exact commands, what each step reads and writes, and how every number in the results traces back to a script and a report.
 
 Data preparation, tests and smoke runs happen locally on CPU. Training happens on a RunPod GPU pod, driven from `examples/ops/`: provision a pod, stage the cache and any reused checkpoints to the persistent volume once, launch a `run_*_pod.sh` wrapper, then bring the outputs back. **Evaluate locally**, against the local `de_genes.json`. A scored-gene list on a pod volume can be out of date, and grading against it silently produces wrong numbers. Section 4 of the runbook walks through the pod workflow step by step.
+
+## Action operator
+
+[`action-operator/`](action-operator/README.md) models the perturbation as a transformation of the cell's state: an operator $A_p = \exp(M_p)$ that carries control latents to perturbed ones, so that the effect is the operator's departure from doing nothing and two perturbations combine by composing their operators. It holds the operator's scripts, its pod runners and its theory series. So far the operator ties the transport flow (round 3), its commutator does not predict epistasis (round 4), and the response it models is close to affine in the frozen latents (round 5). Its open questions are how it behaves on the newer encoders, and which of its assumptions, linearity or the continuous-time form of $\exp(M)$, does any work.
+
+| script | what it does |
+|---|---|
+| `01_train_operator.py` | the operator as the transition stage, deterministic or stochastic |
+| `02_empirical_epistasis.py` | each pair's measured departure from additivity, from the data alone |
+| `03_train_operator_algebra.py` | one generator per gene, pairs composed inside the group |
+| `04_eval_bracket_epistasis.py` | does the commutator's size predict the measured interaction? |
+
+Its narrative companion is [action-operator/docs](action-operator/docs/index.md).
 
 ## Co-adaptation
 

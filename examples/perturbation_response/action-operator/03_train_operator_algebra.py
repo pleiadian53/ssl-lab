@@ -1,6 +1,6 @@
 """Stage B (operator-algebra variant) — one generator per gene, combinations compose in the group.
 
-Round 3's operator (`13_train_operator.py`) applied ``exp`` once to a single generator and composed
+Round 3's operator (`01_train_operator.py`) applied ``exp`` once to a single generator and composed
 genes in the additive embedding, so it tied the flow. This variant gives each single gene its own
 generator ``M_g`` and composes a combination *in the group*, ``A_{A+B} = exp(M_A/2) exp(M_B) exp(M_A/2)``,
 so the departure from additive composition is the Lie bracket ``[M_A, M_B]`` and the bracket is
@@ -16,7 +16,7 @@ data. Held-out combinations are never trained; they are composed at eval time fr
 
 Usage
 -----
-    python examples/perturbation_response/16_train_operator_algebra.py \
+    python examples/perturbation_response/action-operator/03_train_operator_algebra.py \
         --experiment norman_operator_algebra --encoder output/norman_stage_a/checkpoints/encoder.pt \
         --split combo --epochs 60
 
@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-_SRC = Path(__file__).resolve().parents[2] / "src"
+_SRC = Path(__file__).resolve().parents[3] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 

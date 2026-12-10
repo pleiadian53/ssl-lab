@@ -26,7 +26,7 @@ Two flags carry it, and they are the whole mechanism:
 
 ```bash
 # train only the lever
-python examples/perturbation_response/16_train_operator_algebra.py \
+python examples/perturbation_response/action-operator/03_train_operator_algebra.py \
     --experiment norman_operator_algebra_s0 \
     --encoder output/norman_stage_a/checkpoints/encoder.pt \
     --split combo --epochs 60 --seed 0
@@ -75,7 +75,7 @@ export PATH="<env>/bin:$PATH"                      # sky must be on PATH or the 
 python examples/ops/ops_run_pipeline.py --execute --gpu a40 -- true          # 1. provision, kept alive
 python examples/ops/ops_stage_data.py data/norman2019 output/norman_stage_a/checkpoints   # 2. stage once
 python examples/ops/ops_run_pipeline.py --execute --gpu a40 -- \
-    bash examples/perturbation_response/run_operator_algebra_pod.sh          # 3. launch
+    bash examples/perturbation_response/action-operator/run_operator_algebra_pod.sh          # 3. launch
 rsync -Pavz -u <cluster>:/runpod-volume/ssl-lab/output/<exp>/ output/<exp>/  # 4. fetch (-u is load-bearing)
 sky down <cluster> -y                                                        # 5. release
 ```

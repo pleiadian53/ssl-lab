@@ -12,8 +12,8 @@ fired straight across between the two flat sides, which stays at one forever. Pa
 launch.
 
 Usage:
-    python examples/perturbation_response/docs/action-operator/assets/make_stadium_billiard.py \
-        examples/perturbation_response/docs/action-operator/assets/stadium-billiard.svg
+    python examples/perturbation_response/action-operator/docs/assets/make_stadium_billiard.py \
+        examples/perturbation_response/action-operator/docs/assets/stadium-billiard.svg
 """
 import sys
 

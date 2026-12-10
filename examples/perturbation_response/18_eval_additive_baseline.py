@@ -7,7 +7,7 @@ split minus the control mean, so no held-out cell is read. Grading goes through 
 :func:`run_effect_size_eval`, so the number sits directly beside the flow's (06) and the
 NB-VAE's (09), and ``12_compare_arms.py`` can contrast it with them as kind ``additive``.
 
-``15_empirical_epistasis.py`` also builds an additive prediction, but from the *true*
+``action-operator/02_empirical_epistasis.py`` also builds an additive prediction, but from the *true*
 singles and only to measure how far each pair departs from additivity. This script treats
 the additive model as a competitor and scores it.
 

@@ -1,6 +1,6 @@
 # Co-adaptation: a short series (Round 5+)
 
-*How unfreezing the encoder changes the perturbation-response method, one stage at a time. This series is the narrative companion to the `co-adaptation/` scripts. The round-by-round numbers live in the parent [results ledger](../../docs/results/index.md), and the motivating theory is the [action-operator series](../../docs/action-operator/index.md), especially [chapter 8](../../docs/action-operator/08-what-comes-next.md) on what comes next and [chapter 2](../../docs/action-operator/02-why-linear-koopman.md), whose §6 shows that equivariance and Koopman invariance are the same condition and whose §10 describes how to check it.*
+*How unfreezing the encoder changes the perturbation-response method, one stage at a time. This series is the narrative companion to the `co-adaptation/` scripts. The round-by-round numbers live in the parent [results ledger](../../docs/results/index.md), and the motivating theory is the [action-operator series](../../action-operator/docs/index.md), especially [chapter 8](../../action-operator/docs/08-what-comes-next.md) on what comes next and [chapter 2](../../action-operator/docs/02-why-linear-koopman.md), whose §6 shows that equivariance and Koopman invariance are the same condition and whose §10 describes how to check it.*
 
 ## Where this sits
 

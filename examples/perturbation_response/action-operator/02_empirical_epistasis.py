@@ -51,7 +51,7 @@ something to fit. A tight cluster near zero would kill the thesis cheaply.
 
 Usage
 -----
-    python examples/perturbation_response/15_empirical_epistasis.py
+    python examples/perturbation_response/action-operator/02_empirical_epistasis.py
 
 Output
 ------
@@ -67,7 +67,7 @@ from pathlib import Path
 
 import numpy as np
 
-_SRC = Path(__file__).resolve().parents[2] / "src"
+_SRC = Path(__file__).resolve().parents[3] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 

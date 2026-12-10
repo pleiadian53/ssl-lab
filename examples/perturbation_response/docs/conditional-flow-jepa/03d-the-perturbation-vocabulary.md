@@ -13,7 +13,7 @@ Each cell in the processed cache carries its condition in two aligned fields:
 | `pert_id` | int | Index into `pert_names`: which perturbation class this cell belongs to |
 | `is_control` | bool | `True` when that class is the non-targeting control |
 
-They are redundant for control cells (`is_control=True` always means `pert_names[pert_id] == "control"`), but both are kept because different code paths care about different views. The flow's condition encoder keys off `pert_id` (or the gene set parsed from the name). Differential expression, effect-size benchmarks, and `ctrl_pool` construction key off `is_control` to find baseline cells without re-parsing strings. In Stage B's one-time encoding pass, all three tensors are stacked row-aligned per cell: latent `Z`, `pert_id`, and `is_control` ([`precompute_latents`](../../../../examples/perturbation_response/04_train_cond_flow.py)). Row $i$ of each always refers to the same cell.
+They are redundant for control cells (`is_control=True` always means `pert_names[pert_id] == "control"`), but both are kept because different code paths care about different views. The flow's condition encoder keys off `pert_id` (or the gene set parsed from the name). Differential expression, effect-size benchmarks, and `ctrl_pool` construction key off `is_control` to find baseline cells without re-parsing strings. In Stage B's one-time encoding pass, all three tensors are stacked row-aligned per cell: latent `Z`, `pert_id`, and `is_control` ([`precompute_latents`](../../04_train_cond_flow.py)). Row $i$ of each always refers to the same cell.
 
 ## 2. The accounting: 105 singles, 131 pairs, one control
 
@@ -41,7 +41,7 @@ def normalize_label(raw: str, combo_sep: str | None) -> str:
     return "+".join(sorted(set(genes)))
 ```
 
-The sorted unique set of canonical names becomes `pert_names`; `pert_id` is just the row index in that table ([`00_process_norman.py`](../../../../examples/perturbation_response/00_process_norman.py)).
+The sorted unique set of canonical names becomes `pert_names`; `pert_id` is just the row index in that table ([`00_process_norman.py`](../../00_process_norman.py)).
 
 ## 3. Why control is the 237th class, not "no label"
 

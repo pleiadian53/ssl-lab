@@ -8,7 +8,7 @@ ENCODER="$OUT/norman_stage_a/checkpoints/encoder.pt"
 for aw in 1e-3 1e-2 1e-1; do
   exp="norman_opalg_aw${aw}_s0"
   echo ""; echo "===== action_weight=$aw -> $exp ====="
-  python examples/perturbation_response/16_train_operator_algebra.py \
+  python examples/perturbation_response/action-operator/03_train_operator_algebra.py \
     --experiment "$exp" --output-root "$OUT" --data-dir "$DATA" \
     --encoder "$ENCODER" --split combo --epochs 60 --action-weight "$aw" --seed 0 \
     || { echo "TRAIN FAILED: $exp"; continue; }

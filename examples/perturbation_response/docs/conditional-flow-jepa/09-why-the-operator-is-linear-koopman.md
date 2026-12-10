@@ -68,7 +68,7 @@ Nothing is free, and here is the bill. The space of all observables is a **funct
 >
 > Statistical mechanics rests on one question, and a billiard ball makes it concrete. A ball rolls without friction on a table shaped like a stadium. Its energy never changes, so its speed is fixed, and only its position and direction vary.
 >
-> ![Three panels on a stadium-shaped billiard table with the left half shaded. Panel 1: a typical launch criss-crosses the whole table. Panel 2: the running share of time this ball spends on the left half wobbles early, then settles onto one half, the dashed state-average line, while a trapped launch stays at one. Panel 3: the trapped launch bounces straight up and down between the two flat sides, inside the left half, forever.](../action-operator/assets/stadium-billiard.svg)
+> ![Three panels on a stadium-shaped billiard table with the left half shaded. Panel 1: a typical launch criss-crosses the whole table. Panel 2: the running share of time this ball spends on the left half wobbles early, then settles onto one half, the dashed state-average line, while a trapped launch stays at one. Panel 3: the trapped launch bounces straight up and down between the two flat sides, inside the left half, forever.](../../action-operator/docs/assets/stadium-billiard.svg)
 >
 > There are two ways to ask how much time the ball spends on the left half:
 >
@@ -195,4 +195,4 @@ So in the subspace the data can resolve, the frozen latent behaves approximately
 
 ---
 
-*Previous: [Modeling the readout — count decoders](08-modeling-the-readout-count-decoder.md). Up: [the method series](index.md). The algebra of composing two operators, and what it says about epistasis, is developed in the foundation series' [algebra of composition](../../../../docs/action_operator/03-the-algebra-of-composition.md); its application to two-gene perturbations is developed in [chapter 5 of the action-operator series](../action-operator/05-composition.md) and was tested in Round 4 of the results ledger, where the commutator of two genes' generators failed to predict their measured interaction. Current state of play: [the results ledger](../results/index.md).*
+*Previous: [Modeling the readout — count decoders](08-modeling-the-readout-count-decoder.md). Up: [the method series](index.md). The algebra of composing two operators, and what it says about epistasis, is developed in the foundation series' [algebra of composition](../../../../docs/action_operator/03-the-algebra-of-composition.md); its application to two-gene perturbations is developed in [chapter 5 of the action-operator series](../../action-operator/docs/05-composition.md) and was tested in Round 4 of the results ledger, where the commutator of two genes' generators failed to predict their measured interaction. Current state of play: [the results ledger](../results/index.md).*

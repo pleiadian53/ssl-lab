@@ -15,7 +15,7 @@ A four-part primer on the data. What a single-cell perturbation experiment measu
 ### [The conditional-flow + JEPA method](conditional-flow-jepa/index.md)
 The method itself and its evaluation. The idea (a conditional flow prior over frozen JEPA latents, with a negative-binomial count decoder), the implementation, the training and pod workflow, the experimental results against a from-scratch baseline, the challenges we ran into, and the directions we think can push past the current limits. This series reports findings honestly, including the ones that did not go our way, because that is where the next idea comes from. Every experiment run on it is recorded in the [results ledger](results/index.md), described below.
 
-### [Action operators: a development](action-operator/index.md)
+### [Action operators: a development](../action-operator/docs/index.md)
 A careful build-up of the action-operator framework, in which a perturbation is a transformation applied to a cell's state rather than a label attached to it. It goes from what an operator is, through why it should be linear and why it is written as a matrix exponential, to how operators compose for two-gene perturbations and how the model is trained and applied. It was written after the operator rounds were measured and the operator-algebra claim was refuted, so it is explicit about which premises held and which did not, and its last chapter names what comes next.
 
 ### [A foundation model as the encoder](foundation-encoder/index.md)

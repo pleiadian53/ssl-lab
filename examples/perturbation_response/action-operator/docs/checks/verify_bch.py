@@ -16,7 +16,7 @@ converges quickly:
 
 Run it directly; each line prints the measured quantity next to what the identity predicts.
 
-    python examples/perturbation_response/docs/action-operator/checks/verify_bch.py
+    python examples/perturbation_response/action-operator/docs/checks/verify_bch.py
 """
 
 import numpy as np

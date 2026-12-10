@@ -52,7 +52,7 @@ for s in $SEEDS; do
   exp="norman_operator_algebra_s${s}"
   echo ""
   echo "---- $exp ----"
-  python examples/perturbation_response/16_train_operator_algebra.py \
+  python examples/perturbation_response/action-operator/03_train_operator_algebra.py \
     --experiment "$exp" --output-root "$OUT" --data-dir "$DATA" \
     --encoder "$ENCODER" --split combo --epochs "$EPOCHS" \
     --action-weight "$ACTION_WEIGHT" --seed "$s" \
@@ -65,7 +65,7 @@ echo " done. fetch the checkpoints and grade them LOCALLY against the"
 echo " current DE selection:"
 echo "   rsync -Pavz -u <cluster>:$OUT/norman_operator_algebra_s0/ output/norman_operator_algebra_s0/"
 echo "   # primary endpoint — does the bracket predict epistasis?"
-echo "   python examples/perturbation_response/17_eval_bracket_epistasis.py \\"
+echo "   python examples/perturbation_response/action-operator/04_eval_bracket_epistasis.py \\"
 echo "       --experiment norman_operator_algebra_s0"
 echo "   # standing benchmark for the ledger (reuse the canonical decoder):"
 echo "   python examples/perturbation_response/06_eval_effect_size.py \\"

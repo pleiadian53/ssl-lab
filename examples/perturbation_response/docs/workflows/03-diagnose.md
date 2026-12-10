@@ -62,7 +62,7 @@ Computes, straight from the cache with no model involved, how far each double pe
 $$\mathrm{GI}(A,B) = \big\lVert \Delta(A{+}B) - (\Delta(A) + \Delta(B)) \big\rVert \quad \text{on the pair's top-DE genes.}$$
 
 ```bash
-python examples/perturbation_response/15_empirical_epistasis.py
+python examples/perturbation_response/action-operator/02_empirical_epistasis.py
 ```
 
 Because $\mathrm{GI}$ is a **norm**, it is unsigned: it says the additive model is wrong but never whether the pair did *more* than its singles predict or *less*. So the script also fits the least-squares scale $\lambda$ that best stretches the additive prediction onto the truth and splits the interaction orthogonally into a magnitude part and a direction part. That split matters because the two flavors are different phenomena, and reporting only $\mathrm{GI}$ conflates them. It also caught a wrong claim: a pair described as synergy from the unsigned number turned out to be the most strongly *sub-additive* one in the set.

@@ -16,12 +16,12 @@ draws a control cloud and that perturbation's real cloud, and averages the energ
 Usage
 -----
     # phase 1: the pure operator, deterministic. The effect-size play.
-    python examples/perturbation_response/13_train_operator.py --experiment norman_operator \
+    python examples/perturbation_response/action-operator/01_train_operator.py --experiment norman_operator \
         --split combo --epochs 60
 
     # phase 2: let the perturbation induce a DISTRIBUTION over operators, so the pushforward
     # can carry more spread than the control cloud it started from (the calibration play).
-    python examples/perturbation_response/13_train_operator.py --experiment norman_operator_stoch \
+    python examples/perturbation_response/action-operator/01_train_operator.py --experiment norman_operator_stoch \
         --split combo --epochs 60 --stochastic --residual-scale 1.0
 
 Output
@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-_SRC = Path(__file__).resolve().parents[2] / "src"
+_SRC = Path(__file__).resolve().parents[3] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 

@@ -63,7 +63,7 @@ for arm in $ARMS; do
     exp="norman_${arm}_s${s}"
     echo ""
     echo "---- $exp ----"
-    python examples/perturbation_response/13_train_operator.py \
+    python examples/perturbation_response/action-operator/01_train_operator.py \
       --experiment "$exp" --output-root "$OUT" --data-dir "$DATA" \
       --encoder "$ENCODER" --split combo --epochs "$EPOCHS" --seed "$s" \
       $FLAGS || { echo "TRAIN FAILED: $exp"; continue; }

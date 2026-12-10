@@ -41,8 +41,8 @@ Grouped by workflow rather than by number, which is the point.
 | `03_train_count_decoder.py` | Build | `count_decoder.pt` | Stage C, trained on frozen latents |
 | `04_train_cond_flow.py` | Build | `cond_flow.pt` | Stage B, the conditional flow prior |
 | `08_train_cvae_baseline.py` | Build | `cvae_baseline.pt` | the from-scratch NB-VAE: no JEPA, no flow, trained end to end |
-| `13_train_operator.py` | Build | `operator.pt` | Stage B variant: the action operator |
-| `16_train_operator_algebra.py` | Build | `operator_algebra.pt` | Stage B variant: per-gene generators, group composition |
+| `action-operator/01_train_operator.py` | Build | `operator.pt` | Stage B variant: the action operator |
+| `action-operator/03_train_operator_algebra.py` | Build | `operator_algebra.pt` | Stage B variant: per-gene generators, group composition |
 | `05_sample_perturbed.py` | Score | a generated population, for inspection | the qualitative look, not a metric |
 | `06_eval_effect_size.py` | Score | `effect_size.json` | **the primary benchmark**; `--stage-b` selects which Stage B to grade |
 | `09_eval_cvae_baseline.py` | Score | `effect_size.json` for the baseline | same metric, same harness, different model |
@@ -51,9 +51,9 @@ Grouped by workflow rather than by number, which is the point.
 | `02_probe_cell_encoder.py` | Diagnose | `stage_a_probe.json` | linear probe: is the frozen encoder any good? |
 | `11_diagnose_variance.py` | Diagnose | `variance.json` | splits predicted spread into decoder versus latent |
 | `14_ceiling_analysis.py` | Diagnose | `ceiling.json` | **oracle substitution**: what is the best any Stage B could do? |
-| `15_empirical_epistasis.py` | Diagnose | `epistasis.json` | model-free: how far each double departs from the sum of its singles |
+| `action-operator/02_empirical_epistasis.py` | Diagnose | `epistasis.json` | model-free: how far each double departs from the sum of its singles |
 | `12_compare_arms.py` | Decide | a verdict with simultaneous intervals | joint bootstrap over a contrast family |
-| `17_eval_bracket_epistasis.py` | Decide | `bracket_epistasis.json` | a pre-committed structural endpoint with a permutation null |
+| `action-operator/04_eval_bracket_epistasis.py` | Decide | `bracket_epistasis.json` | a pre-committed structural endpoint with a permutation null |
 | `run_*.sh` | Vary | arms on a pod | one lever per arm; reuse everything else |
 | `co-adaptation/01_koopman_linearity_probe.py` | co-adaptation, Phase 0 | `koopman_probe.json` | latent-only test of whether the frozen latents respond affinely or nonlinearly to each perturbation; see the note below |
 

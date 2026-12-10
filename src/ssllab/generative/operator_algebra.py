@@ -5,7 +5,7 @@ replace, and the reason was structural: it applied ``exp`` exactly once, to a si
 composed two genes in the *additive gene-set embedding* (the same object the NB-VAE uses), never in the
 operator algebra. The matrix exponential was a reparameterization, not a capability. See
 ``docs/action_operator/03-the-algebra-of-composition.md`` and chapter 5 of the action-operator series
-(``examples/perturbation_response/docs/action-operator/05-composition.md``).
+(``examples/perturbation_response/action-operator/docs/05-composition.md``).
 
 This module gives the operator its algebra back. Each single gene ``g`` owns a generator ``M_g``, a
 ``D x D`` matrix, and its operator is ``A_g = exp(M_g)``. A combination composes *in the group*:
@@ -14,7 +14,7 @@ This module gives the operator its algebra back. Each single gene ``g`` owns a g
 
 read against a canonical gene ordering so it is deterministic. Two facts about this product carry the
 whole idea, and both are checked numerically in
-``examples/perturbation_response/docs/action-operator/checks/verify_bch.py``.
+``examples/perturbation_response/action-operator/docs/checks/verify_bch.py``.
 
 **Commuting generators compose additively.** If ``[M_A, M_B] = M_A M_B - M_B M_A = 0`` then the product
 collapses to ``exp(M_A + M_B)``: the double is exactly the sum of the singles, i.e. *no interaction*. So
@@ -124,7 +124,7 @@ class NamedGeneratorOperator(nn.Module):
         """``||[M_A, M_B]||_F`` for a two-gene perturbation; ``0`` for a single or control.
 
         This is the model-side quantity the round's primary endpoint correlates against the pair's
-        empirical genetic interaction (``15_empirical_epistasis.py``).
+        empirical genetic interaction (``action-operator/02_empirical_epistasis.py``).
         """
         genes = self.target_genes(pert_id)
         if len(genes) != 2:

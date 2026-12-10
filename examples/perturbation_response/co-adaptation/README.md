@@ -17,7 +17,7 @@ By the end of round 4, the frozen encoder had been measured against two independ
 - **It retained the signal.** A linear ridge readout of the frozen latents scores Δr = 0.852, above the original NB-VAE's 0.766, just below the conditioned NB-VAE's 0.858, and 0.11 below the round-7 additive reference. It is a diagnostic handed real latents, not a model. This is the `linear` arm of [`14_ceiling_analysis.py`](../14_ceiling_analysis.py).
 - **It did not keep the signal in small motions.** Fitting the latent response demanded operator generators with a median norm of about 12.4 in round 4, a large transformation rather than the small, near-identity motion the operator's design assumed. Masked-prediction pretraining preserves information, but nothing in it shapes the geometry of how perturbations act.
 
-The rationale is developed in the action-operator series, in [chapter 8, "what comes next"](../docs/action-operator/08-what-comes-next.md), and in [chapter 2](../docs/action-operator/02-why-linear-koopman.md), whose §6 shows that equivariance and Koopman invariance are one condition and whose §10 describes how to check it.
+The rationale is developed in the action-operator series, in [chapter 8, "what comes next"](../action-operator/docs/08-what-comes-next.md), and in [chapter 2](../action-operator/docs/02-why-linear-koopman.md), whose §6 shows that equivariance and Koopman invariance are one condition and whose §10 describes how to check it.
 
 ## The scripts, in order
 

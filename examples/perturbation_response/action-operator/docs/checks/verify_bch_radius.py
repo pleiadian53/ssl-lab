@@ -14,7 +14,7 @@ after the second-order bracket correction ("+2nd ord"), and their ratio ("gain")
 the bracket correction is worse than assuming the interventions do not interact at all. Chapter 5 of the
 action-operator series reports the Strang columns.
 
-    python examples/perturbation_response/docs/action-operator/checks/verify_bch_radius.py
+    python examples/perturbation_response/action-operator/docs/checks/verify_bch_radius.py
 """
 
 import numpy as np
