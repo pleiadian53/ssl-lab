@@ -17,9 +17,10 @@
 # The frozen-JEPA reference flow, norman_sweep_control_s{s}, is re-read through round 11's decoder in
 # norman_r16_flow_jepa_s{s} (gate d checks it reproduces norman_r11_flow_hvg_s{s}). The other encoders'
 # reference flows are read as published.
-# Secondary 6: the round-5 Koopman probe on each encoder (seed 0's), in norman_r16_probe_<encoder>. The
-# Geneformer store needs the probe's --latents option; until it exists that probe is skipped and the
-# scorer reports it as not run. Secondary 9: 07_affine_breakdown.py, run when the script exists.
+# Secondary 6: the round-5 Koopman probe on each encoder (seed 0's), in norman_r16_probe_<encoder>, with
+# --latents for the Geneformer store. Secondary 9: 07_affine_breakdown.py on each encoder, in the probe's
+# subspace, written to norman_r16_affine_breakdown. (Both steps check that their script supports what they
+# call, and skip with a message otherwise, so an older checkout still runs the primary.)
 #
 # One pod job, in order:
 #   preflight  every input on the volume, md5s, the store, CUDA
