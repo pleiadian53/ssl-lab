@@ -171,10 +171,25 @@ class PerturbationOperator(nn.Module):
             return torch.matrix_exp(M)
         return M + torch.eye(self.dim, device=M.device, dtype=M.dtype)
 
+    def departure(self, M: Tensor) -> Tensor:
+        """``A - I``, the operator's departure from doing nothing: ``M`` itself when ``matrix_form`` is
+        ``"direct"``, ``exp(M) - I`` otherwise."""
+        if self.matrix_form == "exp":
+            return torch.matrix_exp(M) - torch.eye(self.dim, device=M.device, dtype=M.dtype)
+        return M
+
     def pushforward(self, z_ctrl: Tensor, pert_id: Tensor) -> Tensor:
         """Transport a cloud of control latents through this perturbation's operator.
 
         ``z_ctrl`` ``(n, D)``. Returns ``(n, D)``, the predicted perturbed cloud.
+
+        The map is applied as its departure from the identity, ``z + (A - I) z``, which equals ``A z``.
+        The two differ in floating point when matrix products run in reduced precision, as they do on
+        Ampere GPUs with TF32 enabled (the default in NVIDIA's PyTorch images): there ``A z`` rounds the
+        whole product, about 1e-3 relative even for ``A = I``, while ``z + (A - I) z`` rounds only the
+        departure. So an untrained operator returns ``z`` exactly on any device, and the rounding error
+        scales with how far the map is from the identity, as it does for a field integrated as
+        ``z + dt * v``.
         """
         n = z_ctrl.shape[0]
         if self.stochastic:
@@ -182,13 +197,14 @@ class PerturbationOperator(nn.Module):
             # a mixture of operators, which can broaden the cloud.
             alpha = self.coefficients(pert_id, n=n)                      # (n, m)
             M = self.generator(alpha)                                    # (n, D, D)
-            A = self.matrix(M)                                           # (n, D, D)
-            z_next = torch.bmm(A, z_ctrl.unsqueeze(-1)).squeeze(-1)
+            D = self.departure(M)                                        # (n, D, D), A - I
+            z_next = z_ctrl + torch.bmm(D, z_ctrl.unsqueeze(-1)).squeeze(-1)
         else:
             # ONE operator shared by every cell of this perturbation: a single matrix_exp.
             alpha = self.coefficients(pert_id)                           # (m,)
-            A = self.matrix(self.generator(alpha))                       # (D, D)
-            z_next = z_ctrl @ A.transpose(-1, -2)
+            M = self.generator(alpha)                                    # (D, D)
+            D = self.departure(M)                                        # (D, D), A - I
+            z_next = z_ctrl + z_ctrl @ D.transpose(-1, -2)
         if self.residual is not None:
             c = self.cond(pert_id.view(1))
             z_next = z_next + self.residual_scale * self.residual(c)     # broadcast (1, D)

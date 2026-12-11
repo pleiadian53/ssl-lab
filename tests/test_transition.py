@@ -102,3 +102,33 @@ def test_checkpoint_loads_into_the_sampling_bundle(tmp_path, arm):
     assert bundle["n_steps"] == (9 if arm == "auto" else None)
     z = sample_perturbed_latents(bundle, 3, 7, generator=torch.Generator().manual_seed(0))
     assert z.shape == (7, DIM)
+
+
+@pytest.mark.parametrize("arm", ["aff", "exp"])
+def test_operator_returns_z_bit_for_bit_at_init_and_equals_Az_plus_b_after(arm):
+    # Applied as z + (A - I) z: an untrained operator is exactly the identity in any arithmetic
+    # (reduced-precision matmuls such as TF32 round A z even for A = I, but z @ 0 is exactly 0).
+    op = _build(arm)
+    z = torch.randn(16, DIM)
+    assert torch.equal(op.pushforward(z, torch.tensor([2])), z)
+    with torch.no_grad():
+        op.policy[-1].bias.fill_(0.2)
+        op.residual[-1].bias.fill_(0.1)
+    pid = torch.tensor([2])
+    b = op.residual_scale * op.residual(op.cond(pid.view(1)))
+    assert torch.allclose(op.pushforward(z, pid), z @ op.operator_matrix(pid).T + b, atol=1e-5)
+    assert torch.allclose(op.departure(op.generator(op.coefficients(pid))),
+                          op.operator_matrix(pid) - torch.eye(DIM), atol=1e-6)
+
+
+def test_stochastic_operator_applies_one_matrix_per_cell():
+    op = PerturbationOperator(pert_gene=_pert_gene(), dim=DIM, num_generators=2, stochastic=True)
+    z, pid = torch.randn(4, DIM), torch.tensor([1])
+    torch.manual_seed(0)
+    out = op.pushforward(z, pid)
+    torch.manual_seed(0)
+    A = torch.matrix_exp(op.generator(op.coefficients(pid, n=4)))          # the same draws, one A per cell
+    assert torch.allclose(out, torch.bmm(A, z.unsqueeze(-1)).squeeze(-1), atol=1e-5)
+    with torch.no_grad():
+        op.log_sigma[-1].bias.fill_(-100.0)                                # no spread: alpha = 0 exactly
+    assert torch.equal(op.pushforward(z, pid), z)
