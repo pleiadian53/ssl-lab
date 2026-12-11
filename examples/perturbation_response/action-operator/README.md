@@ -46,11 +46,11 @@ Operator models are scored by the shared evaluation scripts one level up, for ex
 
 ## What comes next
 
-Three directions were open. The second is now round 16, and it absorbs the first, since its $\exp(M)$ arm is the operator re-run on four encoders.
+Three directions were open. The second ran as round 16 and absorbed the first, since its $\exp(M)$ arm is the operator re-run on four encoders. **Its answer: none of the three assumptions does measurable work.** Pooled over four encoders, the four transitions score $0.882$ to $0.884$ in $\Delta r$, each adjacent contrast's simultaneous interval lies inside ±0.02, and every arm ties its encoder's transport flow, so the affine map stands as the simpler model and $\exp(M)$ is a parameterization without predictive consequence on these data ([round 16](../docs/results/round-16-transition-form.md)). The descriptions below are kept as the design that was run.
 
 **Re-run the operator on the newer encoders.** Every operator so far was trained on the frozen JEPA encoder. Later rounds produced encoders trained jointly with the decoder, both from the JEPA weights and from random weights, and a frozen Geneformer V2 encoder that reads the cells better than the frozen JEPA. Each leaves only about 0.04 of $\Delta r$ between its readout ceiling and its transport flow, so a tie on $\Delta r$ is the likely outcome. The more informative readouts are the size-aware error, the quality of the generated populations, and whether the response stays close to affine on each encoder.
 
-**Separate "linear versus nonlinear" from "continuous-time versus endpoint-only" (round 16, pre-registered).** Four transitions on the same latents price each assumption on its own:
+**Separate "linear versus nonlinear" from "continuous-time versus endpoint-only" (round 16, done).** Four transitions on the same latents price each assumption on its own:
 
 - an affine endpoint map with the matrix emitted directly, no exponential;
 - the $\exp(M)$ operator;

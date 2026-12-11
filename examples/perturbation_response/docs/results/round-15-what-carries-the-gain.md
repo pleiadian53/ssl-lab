@@ -1,6 +1,6 @@
 # Round 15 — what carries Geneformer V2's gain? Pretraining, input breadth, list length and model size, changed one at a time
 
-*Part of [the results ledger](index.md), which holds the standing verdict, the scoreboard and the settings every round shares. Previous: [round 14](round-14-foundation-encoder.md).*
+*Part of [the results ledger](index.md), which holds the standing verdict, the scoreboard and the settings every round shares. Previous: [round 14](round-14-foundation-encoder.md) · Next: [round 16](round-16-transition-form.md).*
 
 > **Status.** Every result on this page is final. The protocol ran as committed, with no amendment.
 
@@ -185,4 +185,4 @@ For the next step this has two consequences. Training Geneformer jointly with th
 
 ---
 
-*Up: [the results ledger](index.md). Previous: [round 14](round-14-foundation-encoder.md).*
+*Up: [the results ledger](index.md). Previous: [round 14](round-14-foundation-encoder.md) · Next: [round 16](round-16-transition-form.md).*
