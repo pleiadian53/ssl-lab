@@ -33,7 +33,7 @@ flowchart LR
 
 > The unconditional generative slice is built and verified end to end, and the conditional flow prior, i.e. the `v(z, t, c)` path with classifier-free guidance, is implemented and method-de-risked. The method is modality-agnostic; its applications (single-cell perturbation, digital phenotyping, and more) and the full design space are the **[Generative JEPA series](docs/generative_jepa/index.md)** and [Research directions](#research-directions) below.
 
-This *generative* slice is one of **two complementary extensions of JEPA** the lab pursues. The second turns JEPA from a passive predictor into an *active* world-model, described under [Research directions](#research-directions) below. The two are beginning to **converge**: the condition a generative JEPA samples under can be an *action*, and an action read as a latent **operator** is exactly the world-model line. So "generate the outcome of an intervention" and "plan the intervention" become two faces of one model.
+This *generative* slice is one of **two complementary extensions of JEPA**; the second makes prediction *active*. Both are laid out under [Research directions](#research-directions).
 
 ## Why ssl-lab exists
 
@@ -41,137 +41,103 @@ ssl-lab is a spin-off of its sibling project [genai-lab](https://github.com/plei
 
 ## Research directions
 
-JEPA is a *representation learner*: it learns by predicting the embeddings of masked regions from context. ssl-lab pushes it past that in two complementary ways:
+JEPA learns by predicting the embeddings of hidden parts of the data from the visible parts. That makes it a strong representation learner, but on its own it can neither generate data nor say what an action would do. ssl-lab extends it in two directions, and the two meet in one model.
 
-**1. Generative JEPA: make the representation *sampleable*.** *(method built + de-risked; design space mapped; applications WIP)* Add a prior over the latent and a decoder back to data space. The unconditional slice is verified end to end, with a rich, non-collapsed latent (strong linear-probe accuracy with no pretraining labels) and *genuinely novel* samples. A full **[Generative JEPA design-space survey](docs/generative_jepa/index.md)** then maps four routes for making JEPA generative: decode the latent, a variational posterior, conditioned diffusion, and planning on top. It adds the **conditional flow prior** that unifies them: generation *given an intervention*, with a decoder matched to the data's likelihood. The method is modality-agnostic, and the conditional `v(z, t, c)` path is de-risked as a method; the applications are where it earns its keep:
+```mermaid
+flowchart LR
+    J["JEPA<br/>predicts the embeddings<br/>of hidden regions"] --> G["1 · Generative JEPA<br/>make the representation<br/>sampleable"]
+    J --> A["2 · Action operators<br/>make prediction active"]
+    G --> GQ(["What would this experiment<br/>have measured?"])
+    A --> AQ(["What happens if we intervene,<br/>and in what order?"])
+    GQ --> M["One model that generates<br/>the outcome of an intervention<br/>and plans the intervention"]
+    AQ --> M
 
-- **Single-cell perturbation response** *(flagship, WIP)*: a staged "cell JEPA": intra-cell pretraining (Stage A) → variational / conditional-flow perturbation predictor (Stage B) → NB/ZINB count decoder (Stage C), on Norman-2019 Perturb-seq, graded on *effect size* (predicting unseen gene combinations) against a from-scratch CVAE baseline. An action-operator transition, an oracle ceiling, a decoder calibration fix and an encoder co-adaptation program have since extended it. Training the encoder together with the decoder brought the full pipeline level with the from-scratch baseline on the size of the predicted change, though not yet on its correlation, and no learned model yet beats the training-free additive reference. The pretraining itself is not shown to contribute at full data, which leaves label- and data-scarce settings as the place where it has to earn its keep. Replacing the encoder with a frozen single-cell foundation model pretrained on 104 million cells does read held-out cells better than the lab's own encoder, and a follow-up that changed one property at a time found that how many genes it reads per cell, how long its gene lists are and how large the model is each matter little. Its pretrained weights read every held-out pair better than the same architecture with random weights, though the follow-up's own rule does not establish pretraining as the cause. The [results ledger](examples/perturbation_response/docs/results/index.md) tracks every round.
-- **Digital phenotyping**: e.g. diabetes monitoring and management, where the rollout becomes a *generative personal world model*: a fan of plausible future trajectories under an intervention (this is also where Direction 2's world model meets the generative line).
-- **Further modalities**: the core is a likelihood-matched conditional generator, so new domains drop in as data adapters; the [data-modalities primer](docs/generative_jepa/appendix-data-modalities.md) surveys single-cell counts, EHR codes, and wearable / CGM streams.
-
-**2. Action operators on JEPA: make prediction *active*.** *(research line: tutorial corpus written; theory still developing)* Go from passively in-filling hidden regions to *acting on* them. JEPA's predictor already *is* a latent operator, but its query is a **frozen, blind action**: it says only *where* or *when* to predict, never *what acted*. Promote that query to a **learned operator the model chooses and conditions on**, for both *sensing* ("where should I look?") and *perturbing* ("what happens under this intervention?"), and the passive predictor becomes a controllable **world model**: it can roll futures forward, run counterfactuals ("what if more sleep?"), and surface change that known interventions don't explain. The action operator originated in the sibling project [GRL](https://github.com/pleiadian53/GRL), which holds its formalism; ssl-lab develops the methodology through special cases, perturbation response first and digital phenotyping next, and GRL's [Part 4](https://pleiadian53.github.io/GRL/action_operator/04-the-minimum-viable-experiment/) reads the results back against the theory. The line spans two application poles: continuous behavioral / mental-health monitoring (operator structure *learned*) and protein structure & dynamics (structure *given* by SE(3)).
-
-> 📄 **Tutorial series** (full math on the [documentation site](https://pleiadian53.github.io/ssl-lab/)): three parts, read in this order:
-> - **[Time-Series JEPA](docs/time_series_jepa/index.md)**: the substrate, covering JEPA pointed at time series, multimodal channels, and the one blind spot that motivates operators. Its first runnable instance is the [ECG rhythm study](examples/ecg_rhythm/README.md).
-> - **[Action Operators](docs/action_operator/00-from-actions-to-operators.md)**: the foundation, covering what an action operator is, why JEPA benefits from one, and a gallery of concrete operators.
-> - **[Operator World Models](docs/operator_world_models/index.md)**: the synthesis, which conditions the predictor on *what acted* for counterfactual rollout, composable interventions, and a sharpened change signal.
->
-> *Status: an actively developing theoretical line whose operator formalism is still being worked out, not settled. It now reaches into Direction 1. The [Generative JEPA series](docs/generative_jepa/index.md) treats action-conditioning as the bridge: the conditional flow prior's condition can be an action, and Route D's planner is an action operator, so the generative and world-model lines are converging on one substrate.*
-
-A concrete motivation in genomics: given an RNA sequence, *sense* to localize candidate splice sites, then *perturb* (in-silico edits / mutations) to learn what they do to splicing. That is the kind of active, hypothesis-driven understanding passive prediction alone can't reach.
-
-## Studies so far
-
-Two applied studies have run so far. Each is pre-registered, compares arms within one study, and reports uncertainty alongside every number. Besides their own questions, together they answer a narrower one: what JEPA pretraining buys over training the same model from scratch.
-
-- **[Single-cell perturbation response](examples/perturbation_response/README.md)** (Norman 2019 Perturb-seq, twenty held-out two-gene combinations). The task is to generate the perturbed cell population for gene combinations never measured. The generative stack, a JEPA cell encoder with a conditional flow and a count decoder, is graded against a from-scratch conditional NB-VAE and a training-free additive reference. At full data, the from-scratch baseline and additivity lead, and an encoder trained jointly with the decoder from random weights does at least as well as one started from the JEPA weights. A frozen foundation model's embeddings read the held-out cells better than the lab's own encoder, while its full pipeline still sits behind both references. The [results ledger](examples/perturbation_response/docs/results/index.md) holds every round.
-- **[ECG rhythm classification](examples/ecg_rhythm/README.md)** (PTB-XL, 21,799 twelve-lead ECGs). Span-masked JEPA pretraining is compared with the same encoder trained from scratch, at nested label budgets. With labels for 5% of training patients, pretraining adds 0.078 macro AUROC, and the advantage shrinks to a tie when every patient is labelled ([results](examples/ecg_rhythm/results/01-jepa-label-efficiency/README.md)).
-
-The two studies have tested different conditions. In the ECG study, pretraining paid off when labels were scarce and stopped mattering when they were plentiful. The perturbation study has only been run at full data, where the JEPA pretraining is not shown to help; whether it helps when data are scarce has not been measured there, and that is the open test.
-
-## Related projects
-
-ssl-lab sits in a small constellation of related work:
-
-- **[genai-lab](https://github.com/pleiadian53/genai-lab)**: the parent project, focused on generative AI for computational biology. ssl-lab matures methods here and feeds them back to genai-lab for genomic generative models.
-
-- **[NMDiff](https://github.com/pleiadian53/nmdiff)**: a **distinct branch of SSL** that sits outside the three classical families. Contrastive (SimCLR/CLIP), predictive (BERT/GPT/MAE), and self-distillation (BYOL/DINO) methods all share one structural property: the labeling function `T` is *fixed*, and only the encoder is learned. NMDiff promotes `T` itself to a domain-parameterized hypothesis `L(·; θ)` and jointly optimizes it with the downstream classifier via an outer-loop cross-view AUC criterion. The labeling function isn't a hyperparameter; it *is* the scientific hypothesis. Call it **hypothesis-driven SSL**: applied to transcript NMD efficiency (where ground-truth labels don't exist), but the pattern generalizes to any label-scarce setting where domain knowledge can parameterize a candidate labeling. Within the 2026 macro-trend of *learning the supervision signal itself*, which also includes self-improving SSL, learned-augmentation SSL, and programmatic weak supervision, NMDiff is the interpretable, low-dimensional, domain-knowledge instance.
-
-- **[GRL](https://github.com/pleiadian53/GRL)**: where the action operator originated. GRL (Generalized Reinforcement Learning) treats an action as a transformation of the state that the agent constructs, rather than a label it picks, and holds the formalism: [the action-operator series](https://pleiadian53.github.io/GRL/action_operator/01-the-grl0-gap/), from the original paper's parametric actions to operators composed in an algebra. ssl-lab develops that idea's methodology through special cases, and GRL's [Part 4](https://pleiadian53.github.io/GRL/action_operator/04-the-minimum-viable-experiment/) reports what they returned.
-
-- **[protein-ml-lab](https://github.com/pleiadian53/protein-ml-lab)** *(sibling, early work in progress)*: new methods for protein modeling and design across the protein-ML stack (ESM, the AlphaFold lineage, RFdiffusion / ProteinMPNN / Chroma). It is the natural home for the action operator's **"given" pole**: there the operators are the rotations and translations of a molecule in 3D space, honest **SE(3)** group elements known in advance, so equivariance is *demanded* rather than learned, and frame-based structure prediction and generation are *operators on SE(3)* made literal (AlphaFold's residue frames, FrameDiff/RFdiffusion flows). Where ssl-lab's operators are **learned** from data, protein-ml-lab's are **known in advance**. These are the two poles of the same expressiveness↔structure dial, in two sibling repos.
-
-- **[tabular-icl-lab](https://github.com/pleiadian53/tabular-icl-lab)** *(sibling, early work in progress)*: tabular foundation models and in-context learning (TabPFN) for computational biology, as strong small-data references, evaluation probes and carriers of domain priors. Its first route asks whether a tabular in-context learner can predict what additivity misses in the perturbation study.
-
-## Layout
-
-This project follows a use-case-driven R&D convention: reusable primitives in `src/`, thin driver scripts in `examples/`, intuition in `notebooks/`.
-
-```
-src/ssllab/
-  data/        image-proxy, single-cell Perturb-seq and PTB-XL ECG adapters -> modality-agnostic
-               token tensors (signal geometry in physical time; a checksummed WFDB reader)
-  models/      TinyViT backbone, JEPA encoder/predictor, latent decoder
-  jepa/        block masking, EMA target, the assembled JEPA module
-  objectives/  prediction loss + VICReg collapse regularizer
-  generative/  flow prior (unconditional + conditional w/ classifier-free guidance),
-               NB/ZINB count decoder, condition encoder, CVAE baseline,
-               perturbation action operator (+ operator algebra)
-  action_operator/  context-conditioned latent operators — generator bases, exp(M)
-  eval/        collapse diagnostics, linear probe, effect size, calibration and population metrics,
-               interaction scores, joint paired bootstrap with max-t intervals, image-grid viz
-  embeddings/  one vector per cell from any encoder, with a manifest and a content hash, so a
-               pretrained foundation model's embeddings can stand in for ours wherever latents are read
-  coadapt.py   joint encoder + decoder training (decoder only, joint, joint with the JEPA anchor)
-  anatomy/     step-by-step shape traces of every component, for the architecture viewer
-  utils/       seeding, device selection
-examples/
-  jepa_basics/          01 train JEPA · 02 linear probe
-  generative_jepa/      03 decoder · 04 flow prior · 05 sample · 06 eval ·
-                        07 conditional flow · 08 sample conditional   (image proxy)
-  perturbation_response/  cell-JEPA perturbation pipeline (WIP): process Norman ->
-                        Stage A pretrain -> count decoder -> conditional flow
-                        or action operator -> sample -> effect-size eval
-                        (+ CVAE and additive references, ceiling analysis, one scoring
-                        script per pre-registered round); co-adaptation/ trains the encoder
-                        with the stages that read it; foundation-encoder/ swaps in a
-                        pretrained single-cell model's embeddings; data-science/ holds
-                        runnable explainers for the metrics and the holdout
-  ecg_rhythm/           PTB-XL: process -> data card -> labelled-patient subsets -> span-masked
-                        JEPA pretraining -> scratch / fine-tune / probe arms -> paired
-                        patient-cluster bootstrap -> results page
+    classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
+    classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
+    class G,A,M accent;
+    class J,GQ,AQ io;
 ```
 
-## Setup
+| | 1 · Generative JEPA | 2 · Action operators |
+|---|---|---|
+| **Adds to JEPA** | A prior over the latent and a decoder matched to the data | A learned operator that says *what acted*, not only where to predict |
+| **Status** | Method built and verified; sixteen rounds on perturbation response | Theory series written; first tests inside the perturbation study |
+| **Start reading** | [Generative JEPA series](docs/generative_jepa/index.md) | [Action operators](docs/action_operator/00-from-actions-to-operators.md) |
+
+### 1 · Generative JEPA: make the representation sampleable
+
+The architecture is the one pictured above: a frozen JEPA encoder, a conditional flow prior that samples latents given an intervention, and a decoder matched to the data's likelihood. A [design-space survey](docs/generative_jepa/index.md) maps four routes to a generative JEPA and explains why the lab chose this one. The unconditional version is verified end to end, with a rich latent and genuinely novel samples. The method does not depend on the modality, so each application is a data adapter:
+
+| Application | What the model generates | Status |
+|---|---|---|
+| **[Single-cell perturbation response](examples/perturbation_response/README.md)** | The perturbed cell population for a gene combination nobody has measured (Norman 2019 Perturb-seq) | Flagship; sixteen rounds in the [results ledger](examples/perturbation_response/docs/results/index.md) |
+| **Digital phenotyping** | A fan of plausible futures for one person under an intervention, for example in diabetes management | Planned; see the [worked example](docs/operator_world_models/05-worked-example-diabetes.md) |
+| **Further modalities** | Anything with a data adapter: counts, health-record codes, wearable streams | Surveyed in the [data-modalities primer](docs/generative_jepa/appendix-data-modalities.md) |
+
+**Perturbation response so far.** Every round is scored on the same twenty held-out gene pairs against two references: a conditional NB-VAE trained from scratch, and a training-free reference that adds the two single-gene effects.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="examples/perturbation_response/docs/results/assets/perturbation-progress-dark.svg">
+  <img alt="Step chart of delta-correlation by round: the generative pipeline rises from 0.648 to 0.921, the from-scratch NB-VAE from 0.766 to 0.939, and the additive reference sits at 0.961." src="examples/perturbation_response/docs/results/assets/perturbation-progress-light.svg" width="760">
+</picture>
+
+- **The bottleneck was the readout, not the transition.** A ceiling analysis showed the transition stage had about 0.03 of room, while the decoder was losing far more. Counting the decoder's library size over the genes it models lifted every model (①).
+- **Training the encoder together with the decoder closed most of the gap** (② and ③). The pipeline now scores 0.921 against the NB-VAE's 0.939, and its error on the size of the predicted change, 0.461 against 0.455, is about level.
+- **No learned model yet beats adding the single-gene effects** on the mean effect of a pair (0.961). Addition predicts only a mean, though, so for generating calibrated populations of cells the NB-VAE remains the reference to beat.
+- **Whether JEPA pretraining helps here is still open.** At full data, the same joint training from random weights does at least as well. The data-scarce setting, where pretraining paid off in the ECG study, is the next test. Separately, a frozen single-cell foundation model (Geneformer) reads held-out cells better than the lab's own encoder.
+
+### 2 · Action operators: make prediction active
+
+JEPA's predictor already acts like an operator on the latent state, but the only thing it is told is *where* or *when* to predict. Telling it *what acted* turns a passive predictor into a world model:
+
+| | Passive JEPA | JEPA with an action operator |
+|---|---|---|
+| **The predictor is told** | Where or when to predict | Also what acted: a learned transformation of the latent state |
+| **It can answer** | What is in the hidden region? | What happens under this intervention? What if we do A, then B? |
+| **It becomes** | A representation learner | A world model that rolls futures forward and runs counterfactuals |
+
+The action operator originated in the sibling project [GRL](https://github.com/pleiadian53/GRL), which holds the formalism. ssl-lab develops its methodology through special cases:
+
+- **Perturbation response**, one or two genes activated at once and a single step. The operator is built and tested. It ties a transport flow, its algebra did not predict measured genetic interactions, and at a single step the exponential map, nonlinearity and time dependence add nothing measurable ([round 16](examples/perturbation_response/docs/results/round-16-transition-form.md)). GRL's [Part 4](https://pleiadian53.github.io/GRL/action_operator/04-the-minimum-viable-experiment/) reads these results back against the theory.
+- **Digital phenotyping**, next. Interventions on one person arrive in sequence, so operators compose in time and the order of actions becomes something the data can measure.
+
+The operators can be **learned** from data, as in behavioral and health monitoring, or **given** in advance, as the rotations and translations of a molecule are in protein modeling, which the sibling [protein-ml-lab](https://github.com/pleiadian53/protein-ml-lab) takes up. The theory reads in three parts:
+
+1. **[Time-Series JEPA](docs/time_series_jepa/index.md)**: the substrate, JEPA on time series and multimodal channels, with the blind spot that motivates operators. Its first runnable instance is the [ECG rhythm study](examples/ecg_rhythm/README.md).
+2. **[Action Operators](docs/action_operator/00-from-actions-to-operators.md)**: the foundation, what an action operator is and why JEPA benefits from one, with a gallery of concrete operators.
+3. **[Operator World Models](docs/operator_world_models/index.md)**: the synthesis, a predictor conditioned on what acted, for counterfactual rollouts and composable interventions.
+
+### Where the two meet
+
+The condition a generative JEPA samples under can itself be an action, and the planner in the design survey's fourth route is an action operator. Generating the outcome of an intervention and choosing the intervention then become two uses of one model. Genomics gives a concrete case: first *sense*, locating candidate splice sites in an RNA sequence, then *perturb*, editing the sequence in silico to learn what each site does to splicing.
+
+## The studies
+
+Two applied studies are open to explore. Each is pre-registered, compares its arms within one study, and reports uncertainty with every number. Together they also ask a narrower question: what JEPA pretraining buys over training the same model from scratch.
+
+| | Single-cell perturbation response | ECG rhythm classification |
+|---|---|---|
+| **Data** | Norman 2019 Perturb-seq, scored on twenty held-out two-gene combinations | PTB-XL, 21,799 twelve-lead ECGs |
+| **Question** | Generate the perturbed cell population for gene pairs nobody has measured | Does JEPA pretraining help when few patients are labelled? |
+| **Result so far** | The pipeline scores 0.921 against the from-scratch NB-VAE's 0.939 and the additive reference's 0.961; pretraining is not shown to help at full data | With 5% of patients labelled, pretraining adds 0.078 macro AUROC; with every patient labelled, it ties |
+| **Try it in seconds** | `python examples/perturbation_response/00_process_norman.py --smoke` | `python examples/ecg_rhythm/00_process_ptbxl.py --smoke` |
+| **Start here** | [Study guide](examples/perturbation_response/README.md) · [pipeline walkthrough](examples/perturbation_response/docs/running-the-pipeline.md) · [results ledger](examples/perturbation_response/docs/results/index.md) | [Study guide](examples/ecg_rhythm/README.md) · [results](examples/ecg_rhythm/results/01-jepa-label-efficiency/README.md) |
+
+The smoke runs push a small synthetic dataset through each study's data processing, with no download, so they work straight after installation. The study guides take it from there to the real data.
+
+The two studies have tested different conditions. In the ECG study, pretraining paid off when labels were scarce and stopped mattering when they were plentiful. The perturbation study has only been run at full data, where pretraining is not shown to help; whether it helps when data are scarce is the open test.
+
+## Get started
 
 ```bash
+git clone https://github.com/pleiadian53/ssl-lab.git && cd ssl-lab
 mamba env create -f environment.yml    # or: conda env create -f environment.yml
 conda activate ssllab
 pip install -e .
 ```
 
-## Run the vertical slice
-
-```bash
-# 1. learn the representation (prints collapse diagnostics each epoch)
-python examples/jepa_basics/01_train_jepa_mnist.py --epochs 5
-
-# 2. confirm the frozen latent is semantically useful
-python examples/jepa_basics/02_linear_probe.py
-
-# 3. learn to decode the frozen latent back to pixels
-python examples/generative_jepa/03_train_decoder.py --epochs 5
-
-# 4. learn a sampleable prior over the frozen latent
-python examples/generative_jepa/04_train_flow_prior.py --epochs 20
-
-# 5. sample z ~ prior, decode -> output/jepa_mnist/samples/samples.png
-python examples/generative_jepa/05_sample_and_decode.py
-```
-
-Artifacts are organized per experiment under `output/<experiment>/`:
-
-```
-output/jepa_mnist/
-  checkpoints/  encoder.pt  decoder.pt  prior.pt
-  samples/      samples.png  recon.png
-  reports/      jepa_train.json  probe.json
-  logs/         train.log
-```
-
-On a GPU pod this same tree is written under the network volume (`/runpod-volume/ssl-lab/output/<experiment>/`) and rsynced back to the local `output/`: same structure, env-dependent prefix swapped.
-
-All scripts share an `--experiment` name (default `jepa_mnist`); pass a new name to keep separate runs side by side. On a GPU pod, the whole chain runs via `examples/generative_jepa/run_pod_pipeline.sh`.
-
-## Remote training
-
-Models that don't fit in your local environment train on remote GPU pods. That infra lives in a separate, decoupled package [`ops/`](ops/) (SkyPilot + RunPod) at the repository root: the SSL library never imports it, and it is used from the root without being installed. Quick path:
-
-```bash
-pip install -e '.[ops]'                      # PyYAML for compute-check + dry-run
-python examples/ops/ops_compute_check.py     # local vs pod?
-python examples/ops/ops_run_pipeline.py --gpu a40 -- \
-    python examples/jepa_basics/01_train_jepa_mnist.py --epochs 50   # dry-run
-```
-
-See [ops/README.md](ops/README.md) for the full provision → run → fetch workflow.
+| Page | What it covers |
+|---|---|
+| **[Quickstart](docs/project/quickstart.md)** | A five-step run of the whole generative stack in minutes on a laptop, where outputs go, and how to train on a GPU pod |
+| **[Repository layout](docs/project/repository-layout.md)** | What lives in `src/`, `examples/` and `ops/`, and how code matures from an example into an application |
+| **[Related projects](docs/project/related-projects.md)** | genai-lab, GRL, protein-ml-lab, tabular-icl-lab and NMDiff, and how each connects to this one |
