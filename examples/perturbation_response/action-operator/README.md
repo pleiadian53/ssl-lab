@@ -37,16 +37,18 @@ The second claim is that the endpoint map is the result of **linear dynamics wit
 | `03_train_operator_algebra.py` | trains one generator per gene and composes pairs in the group through the symmetric product $\exp(M_A/2)\exp(M_B)\exp(M_A/2)$ | round 4 |
 | `04_eval_bracket_epistasis.py` | the pre-registered test of whether the commutator's size predicts the measured interaction, against a permutation null | round 4 |
 | `run_operator_pod.sh`, `run_operator_algebra_pod.sh`, `sweep_action_weight_pod.sh` | the pod runners for rounds 3 and 4, including the sweep over the least-action penalty that moved the generators back near the identity | rounds 3–4 |
+| `05_train_transition.py` | trains one of four transitions on the same latents under one objective: an affine endpoint map with the matrix emitted directly, the same map written as $\exp(M)$, an autonomous nonlinear field $v(z, c)$, and the time-dependent field $v(z, t, c)$ | round 16 |
+| `06_score_round16.py` | round 16's pre-registered protocol, as its docstring, and the scorer that implements it: which of the exponential, nonlinearity and time dependence does measurable work | round 16 |
 
 Operator models are scored by the shared evaluation scripts one level up, for example `06_eval_effect_size.py --stage-b operator`. The numerical checks behind the theory series, such as the radius within which the commutator describes a pair's interaction, live in [`docs/checks/`](docs/checks/).
 
 ## What comes next
 
-Three directions are open, and none has been chosen over the others.
+Three directions were open. The second is now round 16, and it absorbs the first, since its $\exp(M)$ arm is the operator re-run on four encoders.
 
 **Re-run the operator on the newer encoders.** Every operator so far was trained on the frozen JEPA encoder. Later rounds produced encoders trained jointly with the decoder, both from the JEPA weights and from random weights, and a frozen Geneformer V2 encoder that reads the cells better than the frozen JEPA. Each leaves only about 0.04 of $\Delta r$ between its readout ceiling and its transport flow, so a tie on $\Delta r$ is the likely outcome. The more informative readouts are the size-aware error, the quality of the generated populations, and whether the response stays close to affine on each encoder.
 
-**Separate "linear versus nonlinear" from "continuous-time versus endpoint-only".** Four transitions on the same latents would price each assumption on its own:
+**Separate "linear versus nonlinear" from "continuous-time versus endpoint-only" (round 16, pre-registered).** Four transitions on the same latents price each assumption on its own:
 
 - an affine endpoint map with the matrix emitted directly, no exponential;
 - the $\exp(M)$ operator;
@@ -54,6 +56,8 @@ Three directions are open, and none has been chosen over the others.
 - the time-dependent transport flow.
 
 The autonomous field matters beyond this experiment. Because it does not depend on time, running it for time $s$ and then for time $t$ is the same as running it for $s + t$, so applying an intervention twice is well defined, which a temporal world model needs and a time-dependent field gives up. The Lie-group picture carries over to it as well: the generator becomes a vector field, and the commutator becomes the bracket of two vector fields.
+
+All four are trained by the same energy-distance objective on the frozen JEPA encoder, round 12's co-adapted encoder, round 13's encoder trained from a random start, and Geneformer V2's embeddings projected to 256 dimensions. The primary endpoint is $\Delta r$ averaged over the four encoders, with three contrasts, one per assumption, and a reading for "no measurable work" when an interval lies wholly within ±0.02. The size-aware error $e_p$ is reported beside it. The protocol is the docstring of [`06_score_round16.py`](06_score_round16.py).
 
 **Composition order is left to the temporal setting.** In Perturb-seq both guides are delivered at once, so the order of two perturbations is not observed, and adding generators, which assumes they commute, is already what the strongest reference does. The ordered composition of the general framework belongs to settings where order is observed, such as digital phenotyping, where sleep and then exercise can differ from the reverse. That setting is developed in the [operator world models](../../../docs/operator_world_models/index.md) series.
 
