@@ -69,6 +69,10 @@ extra_javascript:
 
 nav:
   - Home: index.md
+  - Project:
+      - Quickstart: project/quickstart.md
+      - Repository layout: project/repository-layout.md
+      - Related projects: project/related-projects.md
   - Generative JEPA:
       - Overview: generative_jepa/index.md
       - 0 · Generative models, and why JEPA: generative_jepa/00-generative-models-and-why-jepa.md
