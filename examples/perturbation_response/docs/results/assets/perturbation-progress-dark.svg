@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" width="780" height="500" role="img" aria-labelledby="t d">
+<title id="t">Perturbation response: generative pipeline versus references</title>
+<desc id="d">Step chart of published delta-correlation on twenty held-out gene pairs, by round. Generative pipeline: 0.648 in rounds 1 and 3, 0.837 in round 11, 0.900 in round 12, 0.921 in round 13. From-scratch NB-VAE: 0.766, then 0.858 from round 6, 0.939 from round 11. Additive reference: 0.961 from round 7.</desc>
+<rect width="780" height="500" fill="#191919"/>
+<text x="52.0" y="26.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#efefef">Predicting unseen gene pairs: the generative pipeline is closing in on the references</text>
+<text x="52.0" y="46.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#9c9c9c">Δr: correlation of predicted with measured change on each pair's top 20 genes, averaged over 20 held-out pairs</text>
+<circle cx="57" cy="68" r="5" fill="#338ced"/>
+<text x="67.0" y="72.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#efefef">Generative pipeline: encoder, transition, count decoder</text>
+<circle cx="457.5" cy="68" r="5" fill="#e76624"/>
+<text x="467.5" y="72.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#efefef">From-scratch NB-VAE</text>
+<line x1="619.0" x2="641.0" y1="68" y2="68" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="647.0" y="72.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#efefef">Additive reference</text>
+<line x1="52" x2="580" y1="368.0" y2="368.0" stroke="#303030" stroke-width="1"/>
+<text x="44.0" y="372.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#9c9c9c">0.6</text>
+<line x1="52" x2="580" y1="298.0" y2="298.0" stroke="#303030" stroke-width="1"/>
+<text x="44.0" y="302.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#9c9c9c">0.7</text>
+<line x1="52" x2="580" y1="228.0" y2="228.0" stroke="#303030" stroke-width="1"/>
+<text x="44.0" y="232.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#9c9c9c">0.8</text>
+<line x1="52" x2="580" y1="158.0" y2="158.0" stroke="#303030" stroke-width="1"/>
+<text x="44.0" y="162.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#9c9c9c">0.9</text>
+<line x1="52" x2="580" y1="88.0" y2="88.0" stroke="#303030" stroke-width="1"/>
+<text x="44.0" y="92.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#9c9c9c">1.0</text>
+<text x="52.0" y="386.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">1</text>
+<text x="140.0" y="386.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">3</text>
+<text x="228.0" y="386.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">6</text>
+<text x="316.0" y="386.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">7</text>
+<text x="404.0" y="386.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">11</text>
+<text x="492.0" y="386.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">12</text>
+<text x="580.0" y="386.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">13</text>
+<text x="316.0" y="404.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#9c9c9c">round of the results ledger</text>
+<line x1="316.0" x2="580.0" y1="115.3" y2="115.3" stroke="#9c9c9c" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M52.0,251.8 L140.0,251.8 L140.0,251.8 L228.0,251.8 L228.0,187.4 L316.0,187.4 L316.0,187.4 L404.0,187.4 L404.0,130.7 L492.0,130.7 L492.0,130.7 L580.0,130.7 L580.0,130.7" fill="none" stroke="#e76624" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="52.0" cy="251.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="140.0" cy="251.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="228.0" cy="187.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="316.0" cy="187.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="404.0" cy="130.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="492.0" cy="130.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="580.0" cy="130.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<path d="M52.0,334.4 L140.0,334.4 L140.0,334.4 L404.0,334.4 L404.0,202.1 L492.0,202.1 L492.0,158.0 L580.0,158.0 L580.0,143.3" fill="none" stroke="#338ced" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="52.0" cy="334.4" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="140.0" cy="334.4" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="404.0" cy="202.1" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="492.0" cy="158.0" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="580.0" cy="143.3" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="592.0" y="119.3" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#efefef">Additive 0.961</text>
+<text x="592.0" y="136.3" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#efefef">NB-VAE 0.939</text>
+<text x="592.0" y="153.3" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#efefef">Pipeline 0.921</text>
+<text x="58.0" y="242.8" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#9c9c9c">encoder blind to the perturbation</text>
+<text x="234.0" y="178.4" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#9c9c9c">encoder reads the perturbation</text>
+<text x="58.0" y="354.4" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#9c9c9c">transport flow on the frozen JEPA encoder</text>
+<circle cx="416.0" cy="268.2" r="8" fill="#191919" stroke="#338ced" stroke-width="1.5"/>
+<text x="416.0" y="272.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#efefef">1</text>
+<circle cx="504.0" cy="180.1" r="8" fill="#191919" stroke="#338ced" stroke-width="1.5"/>
+<text x="504.0" y="184.1" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#efefef">2</text>
+<circle cx="566.0" cy="150.6" r="8" fill="#191919" stroke="#338ced" stroke-width="1.5"/>
+<text x="566.0" y="154.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#efefef">3</text>
+<circle cx="60" cy="426" r="8" fill="#191919" stroke="#338ced" stroke-width="1.5"/>
+<text x="60.0" y="430.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#efefef">1</text>
+<text x="76.0" y="430.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#9c9c9c">round 11: the decoder's library size is counted over the genes it models</text>
+<circle cx="60" cy="444" r="8" fill="#191919" stroke="#338ced" stroke-width="1.5"/>
+<text x="60.0" y="448.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#efefef">2</text>
+<text x="76.0" y="448.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#9c9c9c">round 12: encoder and decoder trained together</text>
+<circle cx="60" cy="462" r="8" fill="#191919" stroke="#338ced" stroke-width="1.5"/>
+<text x="60.0" y="466.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#efefef">3</text>
+<text x="76.0" y="466.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#9c9c9c">round 13: the same joint training, started from random weights</text>
+</svg>
