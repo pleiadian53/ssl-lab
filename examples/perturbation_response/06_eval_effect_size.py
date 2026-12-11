@@ -72,6 +72,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--transition-steps", type=int, default=None,
                    help="transition only: Euler steps for the field arms (default: the step count they "
                         "were trained with); the operator arms ignore it")
+    p.add_argument("--transition-ablate", type=str, default=None, choices=["shift"],
+                   help="transition only: score a reduced form of the trained transition. 'shift' moves every "
+                        "control latent by the transition's mean displacement of the control pool, which prices "
+                        "the part that reshapes the cloud. Give a report name or suffix of its own with it")
     p.add_argument("--report-name", type=str, default="effect_size",
                    help="report file name under reports/, so a non-default setting never overwrites the "
                         "standing report")
@@ -98,7 +102,8 @@ def main() -> None:
     elif args.stage_b == "operator_algebra":
         bundle = load_operator_algebra(exp.checkpoints / "operator_algebra.pt", device)
     elif args.stage_b == "transition":
-        bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps)
+        bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps,
+                                     ablate=args.transition_ablate)
     else:
         bundle = load_cond_flow(exp.checkpoints / "cond_flow.pt", device)
     decoder = load_count_decoder(args.decoder or (exp.checkpoints / "count_decoder.pt"), device)
@@ -126,7 +131,7 @@ def main() -> None:
     exp.write_report(args.report_name, {
         "split": args.split, "n_generated": args.n, "guidance": args.guidance, "top_k": args.top_k,
         "cond_type": bundle.get("cond_type", "table"), "stage_b": args.stage_b,
-        "transition_arm": bundle.get("arm"), "transition_steps": bundle.get("n_steps"),
+        "transition_arm": bundle.get("arm"), "transition_steps": bundle.get("n_steps"), "transition_ablate": bundle.get("ablate"),
         **summary, "per_pert": per_pert,
     })
     logger.info("wrote report -> %s", exp.reports / f"{args.report_name}.json")

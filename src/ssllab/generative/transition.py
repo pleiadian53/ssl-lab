@@ -185,3 +185,58 @@ def identity_start_deviation(model: nn.Module, z: Tensor, pert_ids: list[int]) -
         out = model.pushforward(z, torch.tensor([int(p)], device=z.device))
         worst = max(worst, float((out - z).abs().max()))
     return worst
+
+
+ABLATIONS = ("shift",)
+
+
+class MeanShiftTransition(nn.Module):
+    """A trained transition reduced to its mean shift: every control latent moves by the same vector.
+
+    Any transition moves a control cloud ``z`` to ``T_p(z)``. Write its displacement
+    ``delta_p(z) = T_p(z) - z`` as a mean part and a shape part,
+
+        ``delta_p(z) = m_p + (delta_p(z) - m_p)``,   with   ``m_p = E[delta_p(z)]``
+
+    over the control pool. The mean part translates the cloud; the shape part is everything else, for an
+    affine operator ``(A_p - I)(z - mu)`` with ``mu`` the control mean, which stretches, rotates and shears
+    the cloud about its center. This wrapper keeps only the translation: ``z -> z + m_p``. Scoring it
+    beside the full transition prices the shape part. If the two score the same on an endpoint, the
+    learned matrix (or the field's nonlinearity) does no measurable work on that endpoint beyond fixing
+    the mean shift, and the transition is, for that endpoint, a learned per-perturbation translation.
+
+    ``m_p`` is computed once per perturbation over the whole control pool the transition was trained
+    from, so it does not depend on which control cells a prediction happens to draw, and computing it
+    consumes no random numbers: a prediction through this wrapper draws exactly the same control cells
+    as the same prediction through the full transition, which makes the two a paired comparison.
+    """
+
+    def __init__(self, model: nn.Module, ctrl_pool: Tensor, chunk: int = 4096):
+        super().__init__()
+        self.model = model
+        self.register_buffer("ctrl_pool", ctrl_pool, persistent=False)
+        self.chunk = chunk
+        self._shift: dict[int, Tensor] = {}
+
+    @torch.no_grad()
+    def mean_shift(self, pert_id: Tensor) -> Tensor:
+        """``m_p``, the transition's mean displacement of the control pool, ``(D,)``."""
+        key = int(pert_id.reshape(-1)[0])
+        if key not in self._shift:
+            total = torch.zeros(self.ctrl_pool.shape[1], device=self.ctrl_pool.device, dtype=self.ctrl_pool.dtype)
+            for z in self.ctrl_pool.split(self.chunk):
+                total += (self.model.pushforward(z, pert_id) - z).sum(0)
+            self._shift[key] = total / len(self.ctrl_pool)
+        return self._shift[key]
+
+    def pushforward(self, z_ctrl: Tensor, pert_id: Tensor) -> Tensor:
+        return z_ctrl + self.mean_shift(pert_id)
+
+
+def ablate_transition(model: nn.Module, ablate: str | None, ctrl_pool: Tensor) -> nn.Module:
+    """Return ``model`` unchanged (``ablate=None``) or reduced as named; see :data:`ABLATIONS`."""
+    if ablate is None:
+        return model
+    if ablate == "shift":
+        return MeanShiftTransition(model, ctrl_pool).eval()
+    raise ValueError(f"unknown ablation {ablate!r}; expected one of {ABLATIONS}")

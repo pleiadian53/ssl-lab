@@ -8,7 +8,13 @@ import torch
 from ssllab.generative.condition import build_pert_gene_matrix
 from ssllab.generative.operator_perturb import PerturbationOperator
 from ssllab.generative.perturb import load_transition, sample_perturbed_latents
-from ssllab.generative.transition import ARMS, FieldTransition, build_transition, identity_start_deviation
+from ssllab.generative.transition import (
+    ARMS,
+    FieldTransition,
+    MeanShiftTransition,
+    build_transition,
+    identity_start_deviation,
+)
 
 NAMES = ["control", "A", "B", "A+B"]
 DIM = 8
@@ -132,3 +138,40 @@ def test_stochastic_operator_applies_one_matrix_per_cell():
     with torch.no_grad():
         op.log_sigma[-1].bias.fill_(-100.0)                                # no spread: alpha = 0 exactly
     assert torch.equal(op.pushforward(z, pid), z)
+
+
+@pytest.mark.parametrize("arm", ["aff", "auto"])
+def test_mean_shift_keeps_the_mean_displacement_and_drops_the_shape(arm):
+    model = _build(arm)
+    with torch.no_grad():                       # move the transition off its identity start
+        for prm in model.parameters():
+            prm.add_(0.3 * torch.randn_like(prm))
+    pool = torch.randn(50, DIM) + 0.5
+    shift = MeanShiftTransition(model, pool, chunk=7)     # chunks of 7 exercise the running sum
+    pid = torch.tensor([3])
+    full = model.pushforward(pool, pid)
+    reduced = shift.pushforward(pool, pid)
+    assert torch.allclose(reduced.mean(0), full.mean(0), atol=1e-5)          # same mean shift
+    assert torch.allclose(reduced - pool, (reduced - pool)[:1].expand_as(pool))  # one vector for every cell
+    assert not torch.allclose(full - pool, (full - pool)[:1].expand_as(pool), atol=1e-3)
+    z = torch.randn(9, DIM)                       # any other cloud moves by that same vector
+    assert torch.allclose(shift.pushforward(z, pid) - z, shift.mean_shift(pid).expand(9, DIM))
+
+
+def test_shift_ablation_loads_and_draws_the_same_control_cells(tmp_path):
+    model = _build("aff")
+    recipe = {"num_generators": 3, "gene_dim": 4, "cond_dim": 6, "compose": "additive",
+              "hidden": 16, "n_layers": 2, "n_steps": 5}
+    path = tmp_path / "transition.pt"
+    torch.save({"model": model.state_dict(), "arm": "aff", "recipe": recipe, "dim": DIM, "n_perts": len(NAMES),
+                "pert_gene": _pert_gene(), "mean": torch.zeros(DIM), "std": torch.ones(DIM),
+                "ctrl_pool": torch.randn(20, DIM), "latent_source": {"space_key": "test"}}, path)
+    full, shift = load_transition(path), load_transition(path, ablate="shift")
+    assert shift["ablate"] == "shift" and isinstance(shift["model"], MeanShiftTransition)
+    # At the identity start the mean shift is zero, so both return the drawn control cells unchanged:
+    # equal outputs mean the ablation consumed no random numbers and drew the same cells.
+    a = sample_perturbed_latents(full, 3, 7, generator=torch.Generator().manual_seed(0))
+    b = sample_perturbed_latents(shift, 3, 7, generator=torch.Generator().manual_seed(0))
+    assert torch.equal(a, b)
+    with pytest.raises(ValueError):
+        load_transition(path, ablate="matrix")

@@ -121,16 +121,19 @@ def load_operator_algebra(path: str | Path, device: torch.device | str = "cpu") 
     }
 
 
-def load_transition(path: str | Path, device: torch.device | str = "cpu", n_steps: int | None = None) -> dict:
+def load_transition(path: str | Path, device: torch.device | str = "cpu", n_steps: int | None = None,
+                    ablate: str | None = None) -> dict:
     """Load a round-16 transition checkpoint (``transition.pt``) into the operator bundle.
 
     All four arms (``aff``, ``exp``, ``auto``, ``tdep``; see :mod:`ssllab.generative.transition`)
     expose ``pushforward(z_ctrl, pert_id)``, so they reuse the operator branch of
     :func:`sample_perturbed_latents` and are graded by the same harness as every Stage-B model.
     ``n_steps`` overrides the Euler step count the field arms were trained with, for the
-    discretization check; the operator arms ignore it.
+    discretization check; the operator arms ignore it. ``ablate="shift"`` replaces the trained
+    transition by its mean shift over the control pool, :class:`~ssllab.generative.transition.MeanShiftTransition`,
+    so the same readouts can price the part of the transition that reshapes the cloud.
     """
-    from ssllab.generative.transition import FIELD_ARMS, build_transition
+    from ssllab.generative.transition import FIELD_ARMS, ablate_transition, build_transition
 
     ck = torch.load(path, map_location=device, weights_only=False)
     r = ck["recipe"]
@@ -141,11 +144,12 @@ def load_transition(path: str | Path, device: torch.device | str = "cpu", n_step
     model.eval()
     if n_steps is not None and ck["arm"] in FIELD_ARMS:
         model.n_steps = int(n_steps)
+    ctrl_pool = ck["ctrl_pool"].to(device)
     return {
-        "kind": "operator", "model": model, "arm": ck["arm"],
+        "kind": "operator", "model": ablate_transition(model, ablate, ctrl_pool), "arm": ck["arm"], "ablate": ablate,
         "n_steps": getattr(model, "n_steps", None),
         "mean": ck["mean"].to(device), "std": ck["std"].to(device),
-        "ctrl_pool": ck["ctrl_pool"].to(device), "dim": ck["dim"], "n_perts": ck["n_perts"],
+        "ctrl_pool": ctrl_pool, "dim": ck["dim"], "n_perts": ck["n_perts"],
         "latent_source": ck.get("latent_source"),
     }
 

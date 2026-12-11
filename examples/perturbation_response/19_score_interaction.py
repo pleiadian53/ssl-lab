@@ -100,6 +100,10 @@ def parse_args() -> argparse.Namespace:
                    choices=["flow", "vae", "operator", "transition", "additive", "average"])
     p.add_argument("--transition-steps", type=int, default=None,
                    help="transition only: Euler steps for the field arms (default: as trained)")
+    p.add_argument("--transition-ablate", type=str, default=None, choices=["shift"],
+                   help="transition only: score a reduced form of the trained transition. 'shift' moves every "
+                        "control latent by the transition's mean displacement of the control pool, which prices "
+                        "the part that reshapes the cloud. Give a report name or suffix of its own with it")
     p.add_argument("--suffix", type=str, default="",
                    help="appended to every file this run reads or writes (effect_size<suffix>.json, "
                         "interaction_<kind><suffix>.json, profiles_<kind><suffix>.npz), so a non-default "
@@ -133,7 +137,8 @@ def main() -> None:
         elif args.kind == "operator":
             bundle = load_operator(exp.checkpoints / "operator.pt", device)
         else:
-            bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps)
+            bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps,
+                                     ablate=args.transition_ablate)
         decoder = load_count_decoder(args.decoder or (exp.checkpoints / "count_decoder.pt"), device)
     elif args.kind == "vae":
         ck = torch.load(exp.checkpoints / "cvae_baseline.pt", map_location=device)
@@ -258,6 +263,7 @@ def main() -> None:
         "experiment": args.experiment, "kind": args.kind, "split": "combo", "top_k": args.top_k,
         "n_generated": args.n, "steps": args.steps if args.kind in ("flow", "operator") else None,
         "transition_steps": bundle.get("n_steps") if args.kind == "transition" else None,
+        "transition_ablate": bundle.get("ablate") if args.kind == "transition" else None,
         "guidance": args.guidance if args.kind == "flow" else None, "seed": args.seed,
         "control_seed": args.seed + 2 if args.kind in GENERATIVE + ("vae",) else None,
         "singles_seed": args.seed + 1 if pred_single else None,

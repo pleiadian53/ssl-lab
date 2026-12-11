@@ -80,6 +80,10 @@ def parse_args() -> argparse.Namespace:
                    help="sampling depth for every generated cell (default: the median real total over "
                         "the modeled genes). Published reports used --normalize depth with the median "
                         "all-gene library size, --depth 13921")
+    p.add_argument("--transition-ablate", type=str, default=None, choices=["shift"],
+                   help="transition only: score a reduced form of the trained transition. 'shift' moves every "
+                        "control latent by the transition's mean displacement of the control pool, which prices "
+                        "the part that reshapes the cloud. Give a report name or suffix of its own with it")
     p.add_argument("--report-name", type=str, default=None,
                    help="report file name under reports/ (default calibration_<model>), so a "
                         "non-default depth or normalization never overwrites the published report")
@@ -103,7 +107,8 @@ def main() -> None:
         elif args.stage_b == "operator_algebra":
             bundle = load_operator_algebra(exp.checkpoints / "operator_algebra.pt", device)
         elif args.stage_b == "transition":
-            bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps)
+            bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps,
+                                     ablate=args.transition_ablate)
         else:
             bundle = load_cond_flow(exp.checkpoints / "cond_flow.pt", device)
         decoder = load_count_decoder(args.decoder or (exp.checkpoints / "count_decoder.pt"), device)
@@ -140,7 +145,7 @@ def main() -> None:
     report_name = args.report_name or f"calibration_{args.model}"
     exp.write_report(report_name, {
         "model": args.model, "split": args.split, "n_generated": args.n, "top_k": args.top_k,
-        "depth": med_libsize, "normalize": args.normalize,
+        "depth": med_libsize, "normalize": args.normalize, "transition_ablate": args.transition_ablate,
         **summary, "per_pert": per_pert,
     })
     logger.info("wrote report -> %s", exp.reports / f"{report_name}.json")
