@@ -69,9 +69,19 @@ Usage
     python examples/perturbation_response/co-adaptation/01_koopman_linearity_probe.py \
         --encoder output/norman_stage_a/checkpoints/encoder.pt --split combo
 
+    # the same probe on latents read from a precomputed embedding store (any encoder):
+    python examples/perturbation_response/co-adaptation/01_koopman_linearity_probe.py \
+        --latents output/geneformer_full/stores_p256/V2-104M_cell --split combo
+
     # fast smoke:
     python .../01_koopman_linearity_probe.py --limit-perts 3 --seeds 1 --steps 150 \
         --strata singles heldout_combos
+
+The subspace is built by ``build_subspace``, which ``action-operator/07_affine_breakdown.py`` imports, so
+both scripts work in the same 20 components for the same arguments and seed. Reading a store and running
+the encoder give the same latents and the same subspace; the nonlinear arm's starting weights come from
+torch's global random state, which loading an encoder advances and reading a store does not, so the two
+paths fit that arm from different starting weights (each path is reproducible on its own).
 
 Output
 ------
@@ -124,6 +134,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--data-dir", type=str, default="data")
     p.add_argument("--artifact", type=str, default="norman2019")
     p.add_argument("--encoder", type=str, default="output/norman_stage_a/checkpoints/encoder.pt")
+    p.add_argument("--latents", type=str, default=None,
+                   help="read cell vectors from this embedding store instead of running --encoder")
     p.add_argument("--split", type=str, default="combo", choices=["combo", "cells"],
                    help="which split column defines the held-out combos")
     p.add_argument("--strata", type=str, nargs="+", default=list(STRATA), choices=list(STRATA))
@@ -413,38 +425,52 @@ def _mean_over_seeds(per_seed: list) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# Main
+# Latents and the probe's subspace (shared with action-operator/07_affine_breakdown.py)
 # --------------------------------------------------------------------------- #
-def main() -> None:
-    args = parse_args()
-    set_seed(args.seed)
-    device = get_device(args.device)
-    exp = experiment(args.experiment, args.output_root).ensure()
+def make_encoder(args, cache, device):
+    """``encode(rows) -> (n, D)`` latents for cache rows, from ``--latents`` (a store) or ``--encoder``.
 
+    Returns the function and a record of where the latents came from, for the report.
+    """
+    if getattr(args, "latents", None):
+        from ssllab.data.perturbseq import cache_fingerprint
+        from ssllab.embeddings import PrecomputedSource
+
+        source = PrecomputedSource.open(args.latents, cache_fingerprint(cache))
+        ident = source.identity()
+        return (lambda rows: source.encode(rows).float()), {
+            "describe": f"store {args.latents} ({ident.get('source')})", "latents": str(args.latents),
+            "latent_source": ident}
     enc_path = Path(args.encoder)
     if not enc_path.exists():
         raise FileNotFoundError(f"missing encoder checkpoint: {enc_path}")
-
     jepa = load_jepa(enc_path, device)
-    cache = load_cache(Path(args.data_dir) / args.artifact)
     tok = cache.manifest.get("tokenization", {})
     partition = make_gene_partition(cache.n_hvg, int(tok.get("n_tokens", DEFAULT_N_TOKENS)),
                                     int(tok.get("partition_seed", 0)))
-    hvg = cache.hvg_X
+    md5 = _md5(enc_path)
+    return (lambda rows: encode_rows(jepa, cache.hvg_X, partition, rows, device)), {
+        "describe": f"encoder {enc_path} (md5 {md5[:8]})", "encoder": str(enc_path), "encoder_md5": md5}
+
+
+def build_subspace(encode, cache, args, rng: np.random.Generator) -> dict:
+    """Encode the control cloud and every eligible perturbation cloud, fit the PCA subspace, project.
+
+    The steps and the order of the random draws are those of round 5's probe, so the same arguments
+    and seed give the same subspace whichever script calls this. Needs ``args`` fields ``split``,
+    ``control_pool_size``, ``min_cells``, ``strata``, ``limit_perts``, ``max_cells_per_pert``,
+    ``pca_per_pert`` and ``pca_dim``.
+    """
     is_control = cache.is_control.astype(bool)
     pert_id = cache.pert_id
     pert_names = list(cache.pert_names)
     split_col = cache.split_combo if args.split == "combo" else cache.split_cells
 
-    logger.info("encoder %s (md5 %s)  split=%s  %d genes", enc_path, _md5(enc_path)[:8], args.split, cache.n_hvg)
-
-    rng = np.random.default_rng(args.seed)
-
     # --- encode the shared control cloud (raw encoder space) -------------------------------------- #
     ctrl_rows = np.flatnonzero(is_control)
     if len(ctrl_rows) > args.control_pool_size:
         ctrl_rows = np.sort(rng.choice(ctrl_rows, size=args.control_pool_size, replace=False))
-    Z_ctrl_raw = encode_rows(jepa, hvg, partition, ctrl_rows, device)
+    Z_ctrl_raw = encode(ctrl_rows)
     logger.info("control cloud: %d cells encoded (latent dim %d)", len(Z_ctrl_raw), Z_ctrl_raw.shape[1])
 
     # --- classify perturbations into strata + encode each cloud once ------------------------------ #
@@ -476,7 +502,7 @@ def main() -> None:
         rows = np.flatnonzero((pert_id == pid) & ~is_control)
         if len(rows) > args.max_cells_per_pert:
             rows = np.sort(rng.choice(rows, size=args.max_cells_per_pert, replace=False))
-        raw_clouds[pid] = encode_rows(jepa, hvg, partition, rows, device)
+        raw_clouds[pid] = encode(rows)
     logger.info("encoded %d perturbation clouds", len(raw_clouds))
 
     # --- fit PCA on a full-data sample (so response directions are represented) ------------------- #
@@ -499,8 +525,29 @@ def main() -> None:
     def project(Zr: torch.Tensor) -> torch.Tensor:
         return ((Zr - pool_mean) @ V) / pc_std
 
-    Z_ctrl = project(Z_ctrl_raw)
-    clouds_k = {pid: project(Zr) for pid, Zr in raw_clouds.items()}
+    return {"Z_ctrl_raw": Z_ctrl_raw, "Z_ctrl": project(Z_ctrl_raw),
+            "clouds_k": {pid: project(Zr) for pid, Zr in raw_clouds.items()},
+            "perts_by_stratum": perts_by_stratum, "active_strata": active_strata, "k": k, "explained": explained}
+
+
+# --------------------------------------------------------------------------- #
+# Main
+# --------------------------------------------------------------------------- #
+def main() -> None:
+    args = parse_args()
+    set_seed(args.seed)
+    device = get_device(args.device)
+    exp = experiment(args.experiment, args.output_root).ensure()
+
+    cache = load_cache(Path(args.data_dir) / args.artifact)
+    encode, source_info = make_encoder(args, cache, device)
+    logger.info("latents %s  split=%s  %d genes", source_info["describe"], args.split, cache.n_hvg)
+
+    rng = np.random.default_rng(args.seed)
+    sub = build_subspace(encode, cache, args, rng)
+    Z_ctrl_raw, Z_ctrl, clouds_k = sub["Z_ctrl_raw"], sub["Z_ctrl"], sub["clouds_k"]
+    perts_by_stratum, active_strata, k, explained = (sub["perts_by_stratum"], sub["active_strata"],
+                                                     sub["k"], sub["explained"])
 
     # --- run the probe over strata × perturbations × seeds (real + synthetic-affine null) --------- #
     per_pert_records: list = []
@@ -572,7 +619,7 @@ def main() -> None:
     report = {
         "phase": "0 — Koopman-linearity probe",
         "config": vars(args),
-        "encoder": str(enc_path), "encoder_md5": _md5(enc_path),
+        **{k_: v for k_, v in source_info.items() if k_ != "describe"},
         "latent_dim": int(Z_ctrl_raw.shape[1]), "pca_dim": k, "pca_retained_variance": explained,
         "n_control_encoded": int(len(Z_ctrl)), "headline_capacity": args.nl_hidden, "seeds": args.seeds,
         "metric_note": ("non_koopman_gap = reduction_nl − reduction_lin, in [~0,1] fraction-of-response units. "
