@@ -4,7 +4,7 @@
 
 This material builds toward world models you can *act on*. Before any of that, we need to be precise about one word: **action**. Most readers meet "action" through reinforcement learning, where it means one thing; this note introduces a more general meaning that everything afterward depends on. No prior background is assumed. If you know what a function is, you have enough.
 
-> **Where the full story lives.** The action-operator framework is developed in depth in the sibling **GRL** project: <https://github.com/pleiadian53/GRL> (see the series under `docs/action_operator/`). This note is the short, self-contained on-ramp; GRL is the deep reference for the formalism, the operator families, and the learning algorithms.
+> **Where the full story lives.** The action operator originated in the sibling **[GRL](https://github.com/pleiadian53/GRL)** project, Generalized Reinforcement Learning, and its formalism is developed there in depth: [the action-operator series](https://pleiadian53.github.io/GRL/action_operator/01-the-grl0-gap/) runs from the original paper's parametric actions to operators composed in an algebra, and its [Part 4](https://pleiadian53.github.io/GRL/action_operator/04-the-minimum-viable-experiment/) reports what this repository's experiments returned to the theory. This note is the short, self-contained on-ramp; GRL is the deep reference for the formalism, the operator families, and the learning algorithms.
 
 ---
 
@@ -124,5 +124,5 @@ These two are deliberately chosen to be opposites. In one, we will have to *lear
 - **Next:** [Augmenting JEPA with Action Operators](01-jepa-action-operators.md). Why a passive predictor needs an action, and how the action comes to live in the latent.
 - **Operators by example (worked gallery):** [A Gallery of Operators: What θ Does to a State](02-operator-gallery.md). Concrete generators and what each does to a state (a cycle, a perturbation relaxing to baseline, a damped oscillation, an instability flag).
 - **Then the world-model series:** [Operator World Models](../operator_world_models/index.md). The full JEPA + operator formalism, which assumes this foundation.
-- **The full formalism (deep reference):** the GRL action-operator series, <https://github.com/pleiadian53/GRL>, including more operator *families* (affine, field, potential, kernel).
+- **The full formalism (deep reference):** GRL's [action-operator series](https://pleiadian53.github.io/GRL/action_operator/01-the-grl0-gap/), including more operator *families* (affine, field, potential, kernel).
 - **Symbols:** the [notation reference](notation.md) defines every symbol used in this foundation.

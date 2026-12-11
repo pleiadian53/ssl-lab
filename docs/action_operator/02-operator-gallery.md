@@ -151,4 +151,4 @@ That basis-coefficient form is the bridge from this gallery to running code, and
 - **Next, composing two operators:** [The Algebra of Composition](03-the-algebra-of-composition.md). What the commutator above actually measures, why $\exp(A)\exp(B) = \exp(A+B)$ exactly when the generators commute, the BCH correction series, and why its swap-symmetric twin (the anticommutator) answers a different question.
 - **The JEPA connection:** [Augmenting JEPA with Action Operators](01-jepa-action-operators.md).
 - **State vs latent operators:** [State and latent operators](../operator_world_models/01-state-and-latent-operators.md), in the downstream world-model series.
-- **More operator families (deep reference):** the GRL *Action-Operator Formalization* note in the [GRL project](https://github.com/pleiadian53/GRL).
+- **More operator families (deep reference):** GRL's [Action Operator Formalization](https://pleiadian53.github.io/GRL/action_operator/02-action-operator-formalization/), in the project where the action operator originated.

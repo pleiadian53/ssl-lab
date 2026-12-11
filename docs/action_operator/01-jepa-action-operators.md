@@ -132,5 +132,5 @@ A frozen predictor is still useful: it gives a fast, non-gameable training signa
 - **The foundation you just built on:** [From actions to operators](00-from-actions-to-operators.md).
 - **Operators by example:** [A Gallery of Operators: What θ Does to a State](02-operator-gallery.md).
 - **The full formalism:** the [Operator World Models](../operator_world_models/index.md) series. Temporal prediction, conditioning on interventions, and the runnable operator code, all assuming this foundation.
-- **The action-operator formalism (deep reference):** the GRL project, <https://github.com/pleiadian53/GRL> → `docs/action_operator/` (*The GRL0 Gap* → *Action-Operator Formalization* → *From Fixed to Learned Kernels*).
+- **The action-operator formalism (deep reference):** the GRL project, where the action operator originated: its [action-operator series](https://pleiadian53.github.io/GRL/action_operator/01-the-grl0-gap/) (*The GRL0 Gap* → *Action-Operator Formalization* → *From Fixed to Learned Kernels*).
 - **Symbols:** the [notation reference](notation.md).

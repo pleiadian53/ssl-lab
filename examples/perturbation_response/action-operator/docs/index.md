@@ -8,7 +8,7 @@
 
 The action-operator idea can be said in one sentence: *an action is not a label you pick from a menu, it is a transformation you apply to a state.* People nod at that sentence and then get lost, and the reason is worth naming up front, because it shapes how this series is organized.
 
-The idea originates in the sibling **GRL** project, *Generalized Reinforcement Learning: Actions as Operators on State Space*, where the policy constructs an operator rather than choosing an index, and classical reinforcement learning falls out as the special case where the operator family is a finite set of displacements. What follows carries that framework into a setting it was not designed for, one with no reward, no trajectory, and a system that is destroyed by being measured.
+The idea originates in the sibling **GRL** project, *Generalized Reinforcement Learning: Actions as Operators on State Space*, where the policy constructs an operator rather than choosing an index, and classical reinforcement learning falls out as the special case where the operator family is a finite set of displacements. What follows carries that framework into a setting it was not designed for, one with no reward, no trajectory, and a system that is destroyed by being measured. It is the first of the special cases through which the framework's methodology is being developed, and GRL's [Part 4](https://pleiadian53.github.io/GRL/action_operator/04-the-minimum-viable-experiment/) reads its results back against the formalism.
 
 **The framework is a stack of premises, and every one of them is easy to state and easy to leave unchecked.**
 
