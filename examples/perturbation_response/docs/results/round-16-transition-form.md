@@ -2,7 +2,7 @@
 
 *Part of [the results ledger](index.md), which holds the standing verdict, the scoreboard and the settings every round shares. Previous: [round 15](round-15-what-carries-the-gain.md).*
 
-> **Status.** Every result on this page is final. The protocol ran as committed, with no amendment.
+> **Status.** Every result on this page is final. The protocol ran as committed, with no amendment. The section [is each transition more than a translation?](#follow-up-is-each-transition-more-than-a-translation) is a follow-up on the same trained models, added after the round under its own protocol, which was fixed before any of its numbers were seen.
 
 **What changed.** Every transition model in this ledger, the second stage of the pipeline, takes a cloud of control-cell latents and carries it onto the cloud of cells that received a perturbation. The models differ in what form that transport may take. Two forms have been compared so far. The action operator of [round 3](round-03-action-operator.md) applies one matrix per perturbation, written as a matrix exponential $A_p = \exp(M_p)$. The transport flow of round 1 integrates a learned, nonlinear velocity field that also depends on transport time. They tied, in round 3 and again in the [re-baseline](rebaseline-after-round-11.md) after round 11 ($\Delta r$ $0.848$ against $0.837$ on the frozen JEPA encoder). A tie between those two cannot say which assumption, if any, matters, because the two models differ in four things at once. The operator's map is linear in the cell's state and the flow's is not. The operator is written as the time-one map of a continuous-time system and the flow is integrated through time. The flow's field depends on time. And the two are trained by different objectives, energy distance for the operator and flow matching for the flow. This round builds four transitions that change one of those things at a time, trains them all by the same objective, and runs each on four encoders.
 
@@ -134,13 +134,56 @@ The intervals are informative, not merely wide. The exponential is ruled out fro
 
   The affine residual is close to zero on every encoder: a typical perturbed population is an affine image of the control population, within what the synthetic affine cloud shows by chance. Added multimodality is positive for most perturbations on every encoder, so many perturbations do split cells into groups that a single shifted and stretched cloud cannot represent. Neither measure tracks effect size closely: their Spearman correlations with each perturbation's effect size are $-0.07$ to $+0.18$. On the 15 held-out pairs with enough cells, their correlations with the per-pair nonlinearity contrast range from $-0.34$ to $+0.29$ and change sign across encoders, so the nonlinear field's small per-pair gains and losses are not where the affine assumption measurably breaks.
 
+## Follow-up: is each transition more than a translation?
+
+A four-way tie between forms that differ in how they may reshape a cloud raises a simpler question. Does any of them use that freedom, or does each, on these endpoints, come down to moving the whole cloud by one vector? The follow-up answers it on the 48 trained transitions above, with no retraining. Its protocol and its reading rule are in the docstring of [`08_shift_vs_matrix.py`](../../action-operator/08_shift_vs_matrix.py) and were fixed before any of its numbers were seen.
+
+**The split.** A transition $T_p$ moves a control latent $z$ by its displacement $\delta_p(z) = T_p(z) - z$. Averaging over the control cells, call $m_p = \mathbb{E}[\delta_p(z)]$ the mean shift and $s_p(z) = \delta_p(z) - m_p$ the shape part. Because the shape part averages to zero, the mean squared displacement splits exactly into the two:
+
+$$\mathbb{E} \lVert \delta_p(z) \rVert^2 = \lVert m_p \rVert^2 + \mathbb{E} \lVert s_p(z) \rVert^2 .$$
+
+The mean shift translates the cloud. The shape part is everything else: it stretches, rotates and shears the cloud about its center, and for an affine map it equals $(A_p - I)(z - \mu)$, where $A_p$ is $I + M_p$ or $\exp(M_p)$ and $\mu$ is the control cells' mean latent. The share of the displacement that is translation, $\lVert m_p \rVert^2 / \mathbb{E} \lVert \delta_p \rVert^2$, is 1 for a pure translation. This split does not depend on where latent space has its origin. The obvious alternative for the operators, the bias $b_p$ against the matrix term $(A_p - I) z$, does: moving the origin moves part of the bias into the matrix term.
+
+**The ablation.** Each trained transition is replaced by its mean shift alone, $z \mapsto z + m_p$, with $m_p$ computed once over the whole control pool, and read through this round's readouts unchanged. Computing $m_p$ draws no random numbers, so the reduced transition is read on exactly the same control cells as the full one and the two are compared pair by pair. The primary contrast is the full transition minus its mean shift on pooled $\Delta r$, one contrast per arm, the four forming one family with max-t simultaneous intervals and this round's verdict rule and margin of $0.02$. Three gates passed: the full arms' stored profiles reproduce the reports above to $10^{-6}$, the reduced arms' profiles reproduce their own reports, and the mean shift computed by the decomposition matches the one the readouts used.
+
+| arm | full transition | mean shift only | full minus shift, simultaneous 95% interval | verdict |
+|---|---|---|---|---|
+| `aff` | $0.882$ | $0.879$ | $+0.003$ $[-0.011, +0.017]$ | no measurable work |
+| `exp` | $0.882$ | $0.879$ | $+0.003$ $[-0.011, +0.017]$ | no measurable work |
+| `auto` | $0.884$ | $0.881$ | $+0.003$ $[-0.010, +0.016]$ | no measurable work |
+| `tdep` | $0.883$ | $0.881$ | $+0.002$ $[-0.009, +0.014]$ | no measurable work |
+
+**On the mean effect, every transition reduces to its mean shift.** Whatever a transition does beyond translating the cloud adds about $0.003$ to $\Delta r$, in every arm, and every interval lies inside the margin. That is the mechanism behind the round's tie: the four forms differ in how they can reshape, and reshaping is what the mean effect does not see, so on that endpoint they had nothing left to differ in.
+
+**The transitions do reshape the cloud.** The share of the displacement that is translation, the median over the held-out pairs and averaged over seeds, is well below 1:
+
+| encoder | `aff` | `exp` | `auto` | `tdep` |
+|---|---|---|---|---|
+| `jepa` | $0.64$ | $0.58$ | $0.34$ | $0.39$ |
+| `joint` | $0.73$ | $0.65$ | $0.50$ | $0.50$ |
+| `random` | $0.81$ | $0.76$ | $0.53$ | $0.52$ |
+| `v2p` | $0.54$ | $0.51$ | $0.24$ | $0.25$ |
+
+The fields reshape more than the operators, and on every encoder the shape part moves a typical cell by $13\%$ to $31\%$ of the control cloud's radius, the root mean squared distance of a control cell from $\mu$. For the operators, the bias carries almost all of the mean shift: $\lVert b_p \rVert$ is $2.7$ to $5.1$ against $0.1$ to $0.5$ for $\lVert (A_p - I) \mu \rVert$, because the control cloud sits near the origin of the standardized coordinates. So the bias moves the cloud and the matrix reshapes it.
+
+**What the reshaping buys elsewhere.** On the other endpoints the shape part does consistent, small work. Full minus shift, pooled, with unadjusted 95% intervals and no verdicts:
+
+| arm | $e_p$ | coverage | spread $r$ | $W_1$ | energy |
+|---|---|---|---|---|---|
+| `aff` | $-0.011$ $[-0.019, -0.005]$ | $+0.014$ $[+0.007, +0.022]$ | $+0.009$ $[-0.006, +0.022]$ | $-0.009$ $[-0.015, -0.004]$ | $-0.031$ $[-0.053, -0.012]$ |
+| `exp` | $-0.013$ $[-0.020, -0.007]$ | $+0.016$ $[+0.009, +0.024]$ | $+0.010$ $[-0.005, +0.022]$ | $-0.010$ $[-0.017, -0.004]$ | $-0.034$ $[-0.058, -0.014]$ |
+| `auto` | $-0.013$ $[-0.021, -0.005]$ | $+0.013$ $[+0.004, +0.022]$ | $-0.003$ $[-0.027, +0.019]$ | $-0.010$ $[-0.016, -0.004]$ | $-0.036$ $[-0.060, -0.015]$ |
+| `tdep` | $-0.012$ $[-0.021, -0.005]$ | $+0.012$ $[+0.004, +0.021]$ | $-0.003$ $[-0.028, +0.019]$ | $-0.009$ $[-0.016, -0.004]$ | $-0.035$ $[-0.059, -0.014]$ |
+
+Every sign favors the full transition where its interval excludes zero: the size of the predicted change is about $0.012$ closer in relative error, on values near $0.5$; coverage moves from about $0.76$ toward its nominal $0.80$; and the generated populations sit closer to the real ones in per-gene Wasserstein distance and in joint energy distance. Per encoder, the gain in $e_p$ comes from the co-adapted and Geneformer encoders, $0.009$ to $0.021$; on the frozen JEPA encoder the shape part changes $\Delta r$ and $e_p$ by $0.003$ or less. Under the own-control convention the $\Delta r$ and $e_p$ contrasts agree in sign with the ones above and differ from them by at most $0.004$.
+
 ## What it means
 
 On four encoders, the form of the transition does no measurable work on the mean effect of an unseen combination. Whether the map is written as $I + M$ or $\exp(M)$, whether it is affine or a nonlinear field, and whether that field depends on time, the pooled pipeline lands within about $0.002$ of $0.882$, and each interval rules out a difference of the size the ledger counts as meaningful. The simplest arm, a directly emitted affine map, is as good as any of them. That fits what the probe measures on the same latents: the response to a perturbation is affine to within about $1.5\%$, and the fields, given the freedom to bend, travel almost straight.
 
 For the operator series this settles a question round 5 could only frame. The continuous-time story behind $\exp(M)$ is unverifiable on snapshot data, and this round shows it is also inconsequential for prediction: the exponential is a parameterization, useful because it starts at the identity and stays invertible, not a modeling assumption that the data reward. Linear dynamics is not too strong an assumption for this transition on these encoders.
 
-It also moves the remaining gap. Each encoder's best transition sits about $0.03$ to $0.04$ below its readout ceiling: $0.029$ on `jepa`, $0.031$ on `joint`, $0.039$ on `random` and $0.028$ on `v2p`. Four forms of the transition, two training objectives and four encoders leave that gap where it was, so it is not a matter of functional form. What it is remains open, and this round offers two observations rather than an answer. Every arm here transports each control cell deterministically, so a cell's outcome is fixed by its starting point, while the breakdown finds that most perturbations add structure, such as subpopulations, that no affine image of the control cloud has; a transition that lets outcomes vary beyond the starting point is one candidate. And the fields fit the held-out latent clouds better without that reaching the decoded cells, which points at how the decoder reads transported latents as another.
+It also moves the remaining gap. Each encoder's best transition sits about $0.03$ to $0.04$ below its readout ceiling: $0.029$ on `jepa`, $0.031$ on `joint`, $0.039$ on `random` and $0.028$ on `v2p`. Four forms of the transition, two training objectives and four encoders leave that gap where it was, so it is not a matter of functional form. What it is remains open, and this round offers two observations rather than an answer. The follow-up adds that no richer reshaping map will close it on the mean effect: every arm reduces there to its mean shift, and its reshaping, though real, shows up only as small gains in the size of the change and in the populations. Every arm here transports each control cell deterministically, so a cell's outcome is fixed by its starting point, while the breakdown finds that most perturbations add structure, such as subpopulations, that no affine image of the control cloud has; a transition that lets outcomes vary beyond the starting point is one candidate. And the fields fit the held-out latent clouds better without that reaching the decoded cells, which points at how the decoder reads transported latents as another.
 
 ## What it does not mean
 
@@ -156,6 +199,7 @@ It also moves the remaining gap. Each encoder's best transition sits about $0.03
 - Every arm uses one recipe: one penalty weight, one basis size, one network width, one schedule. A different penalty weight could change how far each arm moves, and was not explored.
 - The fields are integrated with 20 Euler steps; the gate shows 40 steps changes $\Delta r$ by at most $0.0003$, but a higher-order integrator was not tried.
 - The reference flows were trained by flow matching in earlier rounds and re-read here, so the comparison of objectives is between those runs and this round's `tdep`, not within one training round.
+- The follow-up's mean shift is taken over the control pool each transition was trained from, and its secondary intervals are unadjusted for the twenty contrasts they cover.
 - The probe and the breakdown read each encoder's seed-0 latents only, and both work in a 20-component subspace, which keeps 17% of the variance on `jepa`, 32% on `joint`, 35% on `random` and 89% on `v2p`.
 
 ## Scripts and reports
@@ -163,6 +207,7 @@ It also moves the remaining gap. Each encoder's best transition sits about $0.03
 - [`action-operator/05_train_transition.py`](../../action-operator/05_train_transition.py) trains one arm on one encoder and seed, checks the identity start, and writes `stage_b_transition.json` with the recipe, the loss history, the geometry and the held-out latent energy distance.
 - [`action-operator/run_round16_pod.sh`](../../action-operator/run_round16_pod.sh) checks every input, runs an on-pod smoke pass at tiny settings, then the 48 trainings with their readouts, the $K = 40$ readouts of the fields, the `jepa` reference re-read, the probe and the breakdown on every encoder, and the scoring.
 - [`action-operator/06_score_round16.py`](../../action-operator/06_score_round16.py) holds the protocol and writes `output/round16_compare.json`.
+- [`action-operator/08_shift_vs_matrix.py`](../../action-operator/08_shift_vs_matrix.py) holds the follow-up's protocol, decomposes each trained transition into its mean shift and shape part, and scores the mean-shift ablation into `output/round16_shift_vs_matrix.json`; [`action-operator/run_shift_vs_matrix_pod.sh`](../../action-operator/run_shift_vs_matrix_pod.sh) runs it on all 48 transitions. The ablation itself is `--transition-ablate shift` in the three readouts.
 - [`action-operator/07_affine_breakdown.py`](../../action-operator/07_affine_breakdown.py) writes the per-perturbation breakdown, and [`co-adaptation/01_koopman_linearity_probe.py`](../../co-adaptation/01_koopman_linearity_probe.py) the probe, which reads an embedding store with `--latents`.
 - The transitions themselves are in `ssllab.generative.transition` and `ssllab.generative.operator_perturb`. The [action-operator README](../../action-operator/README.md) describes the sub-program and every script.
 
