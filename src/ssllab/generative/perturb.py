@@ -121,6 +121,35 @@ def load_operator_algebra(path: str | Path, device: torch.device | str = "cpu") 
     }
 
 
+def load_transition(path: str | Path, device: torch.device | str = "cpu", n_steps: int | None = None) -> dict:
+    """Load a round-16 transition checkpoint (``transition.pt``) into the operator bundle.
+
+    All four arms (``aff``, ``exp``, ``auto``, ``tdep``; see :mod:`ssllab.generative.transition`)
+    expose ``pushforward(z_ctrl, pert_id)``, so they reuse the operator branch of
+    :func:`sample_perturbed_latents` and are graded by the same harness as every Stage-B model.
+    ``n_steps`` overrides the Euler step count the field arms were trained with, for the
+    discretization check; the operator arms ignore it.
+    """
+    from ssllab.generative.transition import FIELD_ARMS, build_transition
+
+    ck = torch.load(path, map_location=device, weights_only=False)
+    r = ck["recipe"]
+    model = build_transition(ck["arm"], ck["pert_gene"], ck["dim"], num_generators=r["num_generators"],
+                             gene_dim=r["gene_dim"], cond_dim=r["cond_dim"], compose=r["compose"],
+                             hidden=r["hidden"], n_layers=r["n_layers"], n_steps=r["n_steps"]).to(device)
+    model.load_state_dict(ck["model"])
+    model.eval()
+    if n_steps is not None and ck["arm"] in FIELD_ARMS:
+        model.n_steps = int(n_steps)
+    return {
+        "kind": "operator", "model": model, "arm": ck["arm"],
+        "n_steps": getattr(model, "n_steps", None),
+        "mean": ck["mean"].to(device), "std": ck["std"].to(device),
+        "ctrl_pool": ck["ctrl_pool"].to(device), "dim": ck["dim"], "n_perts": ck["n_perts"],
+        "latent_source": ck.get("latent_source"),
+    }
+
+
 def load_count_decoder(path: str | Path, device: torch.device | str = "cpu") -> CountDecoder:
     ck = torch.load(path, map_location=device)
     dec = CountDecoder(

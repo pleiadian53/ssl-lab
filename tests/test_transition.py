@@ -1,0 +1,104 @@
+"""The four round-16 transitions: identity start, matrix forms, field integration, loading."""
+
+from __future__ import annotations
+
+import pytest
+import torch
+
+from ssllab.generative.condition import build_pert_gene_matrix
+from ssllab.generative.operator_perturb import PerturbationOperator
+from ssllab.generative.perturb import load_transition, sample_perturbed_latents
+from ssllab.generative.transition import ARMS, FieldTransition, build_transition, identity_start_deviation
+
+NAMES = ["control", "A", "B", "A+B"]
+DIM = 8
+
+
+def _pert_gene():
+    return build_pert_gene_matrix(NAMES)[0]
+
+
+def _build(arm, **kw):
+    torch.manual_seed(0)
+    return build_transition(arm, _pert_gene(), DIM, num_generators=3, gene_dim=4, cond_dim=6,
+                            hidden=16, n_layers=2, n_steps=5, **kw)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_every_arm_starts_at_the_identity(arm):
+    z = torch.randn(32, DIM)
+    assert identity_start_deviation(_build(arm), z, [0, 1, 2, 3]) == 0.0
+
+
+def test_operator_arms_differ_only_in_the_matrix_form():
+    aff, ex = _build("aff"), _build("exp")
+    ex.load_state_dict(aff.state_dict())              # identical parameters
+    with torch.no_grad():
+        for m in (aff, ex):
+            m.policy[-1].bias.fill_(0.3)              # move every alpha off zero
+    pid = torch.tensor([3])
+    M = aff.generator(aff.coefficients(pid))
+    assert torch.allclose(aff.operator_matrix(pid), torch.eye(DIM) + M, atol=1e-6)
+    assert torch.allclose(ex.operator_matrix(pid), torch.matrix_exp(M), atol=1e-5)
+    assert not torch.allclose(aff.operator_matrix(pid), ex.operator_matrix(pid), atol=1e-3)
+
+
+def test_operator_default_is_the_exponential_and_bad_forms_fail():
+    op = PerturbationOperator(pert_gene=_pert_gene(), dim=DIM, num_generators=2)
+    assert op.matrix_form == "exp"
+    with pytest.raises(ValueError):
+        PerturbationOperator(pert_gene=_pert_gene(), dim=DIM, matrix_form="log")
+
+
+@pytest.mark.parametrize("autonomous", [True, False])
+def test_constant_field_moves_by_its_velocity_and_pays_its_squared_speed(autonomous):
+    f = FieldTransition(_pert_gene(), DIM, autonomous=autonomous, hidden=16, n_layers=2, n_steps=10)
+    b = torch.arange(DIM, dtype=torch.float32) / DIM
+    with torch.no_grad():
+        f.field.out_proj.bias.copy_(b)                # v(z, t, c) = b everywhere
+    z = torch.randn(5, DIM)
+    end, kinetic = f.integrate(z, torch.tensor([1]))
+    assert torch.allclose(end, z + b, atol=1e-5)
+    assert torch.allclose(kinetic, torch.full((5,), float(b.pow(2).sum())), atol=1e-5)
+    stats = f.path_stats(z, torch.tensor([1]))
+    assert stats["path_length"] == pytest.approx(float(b.norm()), rel=1e-5)
+
+
+def test_autonomous_field_never_sees_time_and_tdep_does():
+    seen = {}
+    for arm in ("auto", "tdep"):
+        f = _build(arm)
+        times = []
+        f.field.register_forward_hook(lambda mod, inp, out, times=times: times.append(float(inp[1][0])))
+        f.integrate(torch.randn(3, DIM), torch.tensor([1]))
+        seen[arm] = times
+    assert seen["auto"] == [0.0] * 5
+    assert seen["tdep"] == pytest.approx([0.0, 0.2, 0.4, 0.6, 0.8])
+
+
+def test_batched_perturbations_match_separate_integration():
+    f = _build("tdep")
+    with torch.no_grad():
+        for p in f.parameters():
+            p.add_(0.05 * torch.randn_like(p))
+    za, zb = torch.randn(4, DIM), torch.randn(3, DIM)
+    rows = torch.tensor([1] * 4 + [3] * 3)
+    joint, _ = f.integrate(torch.cat([za, zb]), rows)
+    assert torch.allclose(joint[:4], f.pushforward(za, torch.tensor([1])), atol=1e-6)
+    assert torch.allclose(joint[4:], f.pushforward(zb, torch.tensor([3])), atol=1e-6)
+
+
+@pytest.mark.parametrize("arm", ["exp", "auto"])
+def test_checkpoint_loads_into_the_sampling_bundle(tmp_path, arm):
+    model = _build(arm)
+    recipe = {"num_generators": 3, "gene_dim": 4, "cond_dim": 6, "compose": "additive",
+              "hidden": 16, "n_layers": 2, "n_steps": 5}
+    path = tmp_path / "transition.pt"
+    torch.save({"model": model.state_dict(), "arm": arm, "recipe": recipe, "dim": DIM, "n_perts": len(NAMES),
+                "pert_gene": _pert_gene(), "mean": torch.zeros(DIM), "std": torch.ones(DIM),
+                "ctrl_pool": torch.randn(20, DIM), "latent_source": {"space_key": "test"}}, path)
+    bundle = load_transition(path, n_steps=9)
+    assert bundle["kind"] == "operator" and bundle["arm"] == arm
+    assert bundle["n_steps"] == (9 if arm == "auto" else None)
+    z = sample_perturbed_latents(bundle, 3, 7, generator=torch.Generator().manual_seed(0))
+    assert z.shape == (7, DIM)

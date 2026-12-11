@@ -72,15 +72,23 @@ from ssllab.eval.effect_size import run_effect_size_eval
 from ssllab.eval.interaction import measured_single_deltas, pair_metrics, split_half_floor
 from ssllab.experiment import experiment
 from ssllab.generative.cvae import ConditionalNBVAE
-from ssllab.generative.perturb import load_cond_flow, load_count_decoder, load_operator, predicted_expression
+from ssllab.generative.perturb import (
+    load_cond_flow,
+    load_count_decoder,
+    load_operator,
+    load_transition,
+    predicted_expression,
+)
 from ssllab.utils import set_seed
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(levelname)-7s  %(message)s", datefmt="%H:%M:%S")
 logger = logging.getLogger(__name__)
 
 # Where each kind's standing Δ-correlation report lives (written by 06, 09, 18).
-EFFECT_REPORT = {"flow": "effect_size.json", "operator": "effect_size.json", "vae": "effect_size_cvae.json", "additive": "effect_size_additive.json",
+EFFECT_REPORT = {"flow": "effect_size.json", "operator": "effect_size.json", "transition": "effect_size.json",
+                 "vae": "effect_size_cvae.json", "additive": "effect_size_additive.json",
                  "average": "effect_size_additive.json"}
+GENERATIVE = ("flow", "operator", "transition")     # kinds that sample latents through a Stage-B bundle
 METRICS = ("log_r", "r", "rel_err", "rel_err_all", "rel_gi", "interaction_r", "delta_r", "internal_r",
            "internal_log_r", "scale", "lam", "floor_e", "floor_e_all")
 
@@ -88,7 +96,14 @@ METRICS = ("log_r", "r", "rel_err", "rel_err_all", "rel_gi", "interaction_r", "d
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Score one run on magnitude and interaction metrics.")
     p.add_argument("--experiment", type=str, required=True)
-    p.add_argument("--kind", type=str, required=True, choices=["flow", "vae", "operator", "additive", "average"])
+    p.add_argument("--kind", type=str, required=True,
+                   choices=["flow", "vae", "operator", "transition", "additive", "average"])
+    p.add_argument("--transition-steps", type=int, default=None,
+                   help="transition only: Euler steps for the field arms (default: as trained)")
+    p.add_argument("--suffix", type=str, default="",
+                   help="appended to every file this run reads or writes (effect_size<suffix>.json, "
+                        "interaction_<kind><suffix>.json, profiles_<kind><suffix>.npz), so a non-default "
+                        "setting such as --transition-steps 40 is kept apart from the standing reports")
     p.add_argument("--output-root", type=str, default="output")
     p.add_argument("--data-dir", type=str, default="data")
     p.add_argument("--artifact", type=str, default="norman2019")
@@ -112,9 +127,13 @@ def main() -> None:
     exp = experiment(args.experiment, args.output_root).ensure()
 
     # 1. The predictor, built exactly as 06 / 09 / 18 build it.
-    if args.kind in ("flow", "operator"):
-        bundle = (load_cond_flow(exp.checkpoints / "cond_flow.pt", device) if args.kind == "flow"
-                  else load_operator(exp.checkpoints / "operator.pt", device))
+    if args.kind in GENERATIVE:
+        if args.kind == "flow":
+            bundle = load_cond_flow(exp.checkpoints / "cond_flow.pt", device)
+        elif args.kind == "operator":
+            bundle = load_operator(exp.checkpoints / "operator.pt", device)
+        else:
+            bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps)
         decoder = load_count_decoder(args.decoder or (exp.checkpoints / "count_decoder.pt"), device)
     elif args.kind == "vae":
         ck = torch.load(exp.checkpoints / "cvae_baseline.pt", map_location=device)
@@ -126,7 +145,7 @@ def main() -> None:
     control_mean = hvg[cache.is_control.astype(bool)].mean(0)
     gen = torch.Generator().manual_seed(args.seed)
 
-    if args.kind in ("flow", "operator"):
+    if args.kind in GENERATIVE:
         def predict(pid: int, name: str, g: torch.Generator = gen):
             return predicted_expression(bundle, decoder, pid, args.n, guidance=args.guidance,
                                         steps=args.steps, device=device, generator=g)
@@ -159,7 +178,7 @@ def main() -> None:
     if len(pairs) != len(profiles):
         raise SystemExit(f"expected only combinations on the combo split, got {sorted(set(profiles) - set(pairs))}")
 
-    stored = exp.reports / EFFECT_REPORT[args.kind]
+    stored = exp.reports / EFFECT_REPORT[args.kind].replace(".json", f"{args.suffix}.json")
     if args.kind == "average":
         if not stored.exists():
             raise SystemExit(f"missing {stored}; run 18_eval_additive_baseline.py first")
@@ -184,7 +203,7 @@ def main() -> None:
                                       is_train=is_train, control_mean=control_mean)
     names = np.asarray(cache.pert_names)
     pred_single: dict[str, np.ndarray] = {}
-    if args.kind in ("flow", "vae", "operator") and not args.no_internal:
+    if args.kind in GENERATIVE + ("vae",) and not args.no_internal:
         gen_s = torch.Generator().manual_seed(args.seed + 1)
         for g in genes:
             pid = int(np.where(names == g)[0][0])
@@ -197,7 +216,7 @@ def main() -> None:
     # mean. For the additive reference the two are the same by construction; the pair-agnostic
     # average predicts one profile for every condition, so it has no separate control prediction.
     control_profile = None
-    if args.kind in ("flow", "vae", "operator"):
+    if args.kind in GENERATIVE + ("vae",):
         out = predict(int(np.where(names == "control")[0][0]), "control", torch.Generator().manual_seed(args.seed + 2))
         control_profile = np.asarray(out.detach().cpu().numpy() if hasattr(out, "detach") else out, dtype=np.float64)
     elif args.kind == "additive":
@@ -235,25 +254,27 @@ def main() -> None:
         logger.info("%-16s mean %+.4f", key, summary[f"mean_{key}"])
     logger.info("geometric-mean error ratio to additivity: %.3f over %d pairs", summary["geometric_mean_r"], len(per_pert))
 
-    exp.write_report(f"interaction_{args.kind}", {
+    exp.write_report(f"interaction_{args.kind}{args.suffix}", {
         "experiment": args.experiment, "kind": args.kind, "split": "combo", "top_k": args.top_k,
         "n_generated": args.n, "steps": args.steps if args.kind in ("flow", "operator") else None,
+        "transition_steps": bundle.get("n_steps") if args.kind == "transition" else None,
         "guidance": args.guidance if args.kind == "flow" else None, "seed": args.seed,
-        "control_seed": args.seed + 2 if args.kind in ("flow", "vae", "operator") else None,
+        "control_seed": args.seed + 2 if args.kind in GENERATIVE + ("vae",) else None,
         "singles_seed": args.seed + 1 if pred_single else None,
         "decoder": str(args.decoder) if args.decoder else None,
         "space": "log1p-CP10K", "singles_from": "train split", "n_pairs": len(per_pert),
         **summary, "per_pert": per_pert,
     })
     np.savez_compressed(
-        exp.reports / f"profiles_{args.kind}.npz",
+        exp.reports / f"profiles_{args.kind}{args.suffix}.npz",
         pair_names=np.array(pairs), pair_profiles=np.stack([profiles[k] for k in pairs]),
         single_names=np.array(sorted(pred_single)),
         single_profiles=(np.stack([pred_single[g] for g in sorted(pred_single)]) if pred_single
                          else np.zeros((0, hvg.shape[1]))),
         control_profile=(control_profile if control_profile is not None else np.zeros(0)),
     )
-    logger.info("wrote %s and profiles_%s.npz", exp.reports / f"interaction_{args.kind}.json", args.kind)
+    logger.info("wrote %s and profiles_%s%s.npz", exp.reports / f"interaction_{args.kind}{args.suffix}.json",
+                args.kind, args.suffix)
 
 
 if __name__ == "__main__":

@@ -40,6 +40,7 @@ from ssllab.generative.perturb import (
     load_count_decoder,
     load_operator,
     load_operator_algebra,
+    load_transition,
     predicted_population,
 )
 from ssllab.utils import get_device, set_seed
@@ -59,11 +60,14 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--n", type=int, default=200, help="generated cells per perturbation")
     p.add_argument("--steps", type=int, default=100, help="ODE steps (flow only)")
     p.add_argument("--guidance", type=float, default=1.0, help="CFG weight (flow only)")
-    p.add_argument("--stage-b", type=str, default="flow", choices=["flow", "operator", "operator_algebra"],
+    p.add_argument("--stage-b", type=str, default="flow",
+                   choices=["flow", "operator", "operator_algebra", "transition"],
                    help="which Stage-B model to grade: the conditional flow (cond_flow.pt), round 3's "
-                        "action operator (operator.pt), or the operator-algebra variant "
-                        "(operator_algebra.pt). All produce a cloud of outcome latents, so the harness "
-                        "below is identical for any of them.")
+                        "action operator (operator.pt), the operator-algebra variant "
+                        "(operator_algebra.pt), or a round-16 transition (transition.pt). All produce a "
+                        "cloud of outcome latents, so the harness below is identical for any of them.")
+    p.add_argument("--transition-steps", type=int, default=None,
+                   help="transition only: Euler steps for the field arms (default: as trained)")
     p.add_argument("--decoder", type=str, default=None,
                    help="path to a count_decoder.pt to REUSE. A Stage-B lever (flow or "
                         "operator) does not change the readout, so the decoder is reused "
@@ -98,6 +102,8 @@ def main() -> None:
             bundle = load_operator(exp.checkpoints / "operator.pt", device)
         elif args.stage_b == "operator_algebra":
             bundle = load_operator_algebra(exp.checkpoints / "operator_algebra.pt", device)
+        elif args.stage_b == "transition":
+            bundle = load_transition(exp.checkpoints / "transition.pt", device, n_steps=args.transition_steps)
         else:
             bundle = load_cond_flow(exp.checkpoints / "cond_flow.pt", device)
         decoder = load_count_decoder(args.decoder or (exp.checkpoints / "count_decoder.pt"), device)

@@ -86,7 +86,15 @@ class PerturbationOperator(nn.Module):
         residual_scale: if > 0, add a learned per-condition residual displacement with this
             initial scale. This is the "drift plus residual" of chapter 7 in its simplest form:
             the operator carries the structured part of the effect and the residual supplies
-            what a linear map cannot.
+            what a linear map cannot. At scale 1.0 the residual is a plain per-perturbation bias
+            ``b_p``, which makes the map affine, ``z' = A_p z + b_p``.
+        matrix_form: how the generator ``M`` becomes the matrix ``A`` applied to each latent.
+            ``"exp"`` (the default, and every checkpoint written before this option existed)
+            uses the matrix exponential, ``A = exp(M)``. ``"direct"`` emits the matrix itself,
+            ``A = I + M``, with no exponential. Both start at the identity and share every other
+            part, so comparing them prices the exponential and nothing else: the two families
+            contain almost the same maps, and what differs is how training moves through them
+            and how coefficients combine when a pair is built from its two genes.
     """
 
     def __init__(
@@ -100,11 +108,15 @@ class PerturbationOperator(nn.Module):
         stochastic: bool = False,
         residual_scale: float = 0.0,
         hidden: int = 256,
+        matrix_form: str = "exp",
     ) -> None:
         super().__init__()
+        if matrix_form not in ("exp", "direct"):
+            raise ValueError(f"matrix_form must be 'exp' or 'direct', got {matrix_form!r}")
         self.dim = dim
         self.num_generators = num_generators
         self.stochastic = stochastic
+        self.matrix_form = matrix_form
 
         self.cond = GeneSetEmbedding(pert_gene, gene_dim=gene_dim, out_dim=cond_dim, compose=compose)
 
@@ -153,6 +165,12 @@ class PerturbationOperator(nn.Module):
         """M = sum_i alpha_i B_i. ``(D, D)`` or ``(n, D, D)``."""
         return torch.einsum("...m,mij->...ij", alpha, self.basis)
 
+    def matrix(self, M: Tensor) -> Tensor:
+        """The matrix applied to each latent: ``exp(M)``, or ``I + M`` when ``matrix_form`` is ``"direct"``."""
+        if self.matrix_form == "exp":
+            return torch.matrix_exp(M)
+        return M + torch.eye(self.dim, device=M.device, dtype=M.dtype)
+
     def pushforward(self, z_ctrl: Tensor, pert_id: Tensor) -> Tensor:
         """Transport a cloud of control latents through this perturbation's operator.
 
@@ -164,12 +182,12 @@ class PerturbationOperator(nn.Module):
             # a mixture of operators, which can broaden the cloud.
             alpha = self.coefficients(pert_id, n=n)                      # (n, m)
             M = self.generator(alpha)                                    # (n, D, D)
-            A = torch.matrix_exp(M)                                      # (n, D, D)
+            A = self.matrix(M)                                           # (n, D, D)
             z_next = torch.bmm(A, z_ctrl.unsqueeze(-1)).squeeze(-1)
         else:
             # ONE operator shared by every cell of this perturbation: a single matrix_exp.
             alpha = self.coefficients(pert_id)                           # (m,)
-            A = torch.matrix_exp(self.generator(alpha))                  # (D, D)
+            A = self.matrix(self.generator(alpha))                       # (D, D)
             z_next = z_ctrl @ A.transpose(-1, -2)
         if self.residual is not None:
             c = self.cond(pert_id.view(1))
@@ -189,4 +207,4 @@ class PerturbationOperator(nn.Module):
     @torch.no_grad()
     def operator_matrix(self, pert_id: Tensor) -> Tensor:
         """``A_p`` itself, for inspection (eigenvalues, departure from identity)."""
-        return torch.matrix_exp(self.generator(self.coefficients(pert_id)))
+        return self.matrix(self.generator(self.coefficients(pert_id)))
