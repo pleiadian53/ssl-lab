@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 694" role="img" aria-label="The same walk and the same meal in both orders. Each action is an operator that carries the person's state to the next one, and glucose peaks lower when the walk comes after the meal."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .guide { stroke: #b9b8b2; } .curve { stroke: #3b3a37; }
+  .meal { fill: #fdece3; stroke: #f47230; } .mealt { fill: #b9470c; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; }
+  .rest { fill: #f1f0ec; stroke: #b9b8b2; }
+  .dot { fill: #3b3a37; stroke: #fcfcfb; } .gap { stroke: #1f1f1d; } .gapf { fill: #1f1f1d; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .guide { stroke: #62615c; } .curve { stroke: #dddcd6; }
+    .meal { fill: #40271b; stroke: #e76624; } .mealt { fill: #ff9d69; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; }
+    .rest { fill: #292927; stroke: #62615c; }
+    .dot { fill: #dddcd6; stroke: #1a1a19; } .gap { stroke: #f2f1ed; } .gapf { fill: #f2f1ed; }
+  }
+</style>
+<rect class="card" x="16" y="16" width="928" height="322" rx="10"/>
+<text class="ink" x="40.0" y="50.0" font-size="20" font-weight="650" text-anchor="start">Walk first, then the meal</text>
+<text class="ink2" x="912.0" y="50.0" font-size="17" font-weight="400" text-anchor="end">s<tspan font-size="11.5" dy="4">2</tspan><tspan dy="-4"> = Ô<tspan font-size="11.5" dy="4">meal</tspan><tspan dy="-4">&#8203;</tspan>( Ô<tspan font-size="11.5" dy="4">walk</tspan><tspan dy="-4">&#8203;</tspan>( s<tspan font-size="11.5" dy="4">0</tspan><tspan dy="-4">&#8203;</tspan>) )</tspan></text>
+<line class="grid" x1="92" x2="912" y1="280.4" y2="280.4"/>
+<text class="ink2" x="80.0" y="285.4" font-size="13.5" font-weight="400" text-anchor="end">100</text>
+<line class="grid" x1="92" x2="912" y1="222.1" y2="222.1"/>
+<text class="ink2" x="80.0" y="227.1" font-size="13.5" font-weight="400" text-anchor="end">130</text>
+<line class="grid" x1="92" x2="912" y1="163.8" y2="163.8"/>
+<text class="ink2" x="80.0" y="168.8" font-size="13.5" font-weight="400" text-anchor="end">160</text>
+<text class="ink2" x="92.0" y="320.0" font-size="13.5" font-weight="400" text-anchor="middle">start</text>
+<text class="ink2" x="365.3" y="320.0" font-size="13.5" font-weight="400" text-anchor="middle">1 h</text>
+<text class="ink2" x="638.7" y="320.0" font-size="13.5" font-weight="400" text-anchor="middle">2 h</text>
+<text class="ink2" x="912.0" y="320.0" font-size="13.5" font-weight="400" text-anchor="middle">3 h</text>
+<text class="ink2" x="102.0" y="148.0" font-size="13.5" font-weight="400" text-anchor="start">glucose, mg/dL</text>
+<rect class="walk" x="97.0" y="70" width="126.7" height="54" rx="10" stroke-width="2"/>
+<text class="walkt" x="160.3" y="94.0" font-size="20" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">walk</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text class="ink2" x="160.3" y="115.0" font-size="13.5" font-weight="400" text-anchor="middle">go for a walk</text>
+<rect class="meal" x="233.7" y="70" width="126.7" height="54" rx="10" stroke-width="2"/>
+<text class="mealt" x="297.0" y="94.0" font-size="20" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text class="ink2" x="297.0" y="115.0" font-size="13.5" font-weight="400" text-anchor="middle">eat breakfast</text>
+<rect class="rest" x="370.3" y="70" width="536.7" height="54" rx="10" stroke-width="2"/>
+<text class="ink2" x="638.7" y="94.0" font-size="20" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">rest</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text class="ink2" x="638.7" y="115.0" font-size="13.5" font-weight="400" text-anchor="middle">the rest of the morning, the same in both rows</text>
+<line class="guide" x1="92.0" x2="92.0" y1="70" y2="272.4" stroke-dasharray="2 4" stroke-width="1.5"/>
+<line class="guide" x1="228.7" x2="228.7" y1="70" y2="272.4" stroke-dasharray="2 4" stroke-width="1.5"/>
+<line class="guide" x1="365.3" x2="365.3" y1="70" y2="231.7" stroke-dasharray="2 4" stroke-width="1.5"/>
+<text class="ink" x="703.8" y="160.6" font-size="15" font-weight="650" text-anchor="middle">the peak</text>
+<polyline class="curve" points="92.0,280.4 96.6,280.4 101.1,280.4 105.7,280.4 110.2,280.4 114.8,280.4 119.3,280.4 123.9,280.4 128.4,280.4 133.0,280.4 137.6,280.4 142.1,280.4 146.7,280.4 151.2,280.4 155.8,280.4 160.3,280.4 164.9,280.4 169.4,280.4 174.0,280.4 178.6,280.4 183.1,280.4 187.7,280.4 192.2,280.4 196.8,280.4 201.3,280.4 205.9,280.4 210.4,280.4 215.0,280.4 219.6,280.4 224.1,280.4 228.7,280.4 233.2,280.4 237.8,280.1 242.3,279.7 246.9,279.1 251.4,278.4 256.0,277.5 260.6,276.6 265.1,275.5 269.7,274.3 274.2,273.1 278.8,271.8 283.3,270.4 287.9,269.0 292.4,267.4 297.0,265.9 301.6,264.3 306.1,262.7 310.7,261.0 315.2,259.3 319.8,257.6 324.3,255.8 328.9,254.0 333.4,252.3 338.0,250.5 342.6,248.7 347.1,246.9 351.7,245.1 356.2,243.3 360.8,241.5 365.3,239.7 369.9,237.9 374.4,236.2 379.0,234.4 383.6,232.7 388.1,230.9 392.7,229.2 397.2,227.5 401.8,225.8 406.3,224.2 410.9,222.5 415.4,220.9 420.0,219.3 424.6,217.7 429.1,216.2 433.7,214.7 438.2,213.2 442.8,211.7 447.3,210.2 451.9,208.8 456.4,207.4 461.0,206.0 465.6,204.7 470.1,203.4 474.7,202.1 479.2,200.8 483.8,199.6 488.3,198.4 492.9,197.2 497.4,196.1 502.0,195.0 506.6,193.9 511.1,192.8 515.7,191.8 520.2,190.8 524.8,189.9 529.3,188.9 533.9,188.0 538.4,187.1 543.0,186.3 547.6,185.4 552.1,184.7 556.7,183.9 561.2,183.1 565.8,182.4 570.3,181.7 574.9,181.1 579.4,180.5 584.0,179.9 588.6,179.3 593.1,178.7 597.7,178.2 602.2,177.7 606.8,177.2 611.3,176.8 615.9,176.4 620.4,176.0 625.0,175.6 629.6,175.2 634.1,174.9 638.7,174.6 643.2,174.3 647.8,174.1 652.3,173.8 656.9,173.6 661.4,173.4 666.0,173.2 670.6,173.1 675.1,173.0 679.7,172.9 684.2,172.8 688.8,172.7 693.3,172.6 697.9,172.6 702.4,172.6 707.0,172.6 711.6,172.6 716.1,172.7 720.7,172.7 725.2,172.8 729.8,172.9 734.3,173.0 738.9,173.1 743.4,173.2 748.0,173.4 752.6,173.6 757.1,173.7 761.7,173.9 766.2,174.1 770.8,174.4 775.3,174.6 779.9,174.9 784.4,175.1 789.0,175.4 793.6,175.7 798.1,176.0 802.7,176.3 807.2,176.6 811.8,176.9 816.3,177.3 820.9,177.6 825.4,178.0 830.0,178.3 834.6,178.7 839.1,179.1 843.7,179.5 848.2,179.9 852.8,180.3 857.3,180.8 861.9,181.2 866.4,181.6 871.0,182.1 875.6,182.5 880.1,183.0 884.7,183.4 889.2,183.9 893.8,184.4 898.3,184.9 902.9,185.4 907.4,185.8" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
+<circle class="dot" cx="92.0" cy="280.4" r="6" stroke-width="2"/>
+<text class="ink" x="103.0" y="300.4" font-size="16" font-weight="650" text-anchor="start">s<tspan font-size="11.5" dy="4">0</tspan><tspan dy="-4">&#8203;</tspan></text>
+<circle class="dot" cx="228.7" cy="280.4" r="6" stroke-width="2"/>
+<text class="ink" x="239.7" y="300.4" font-size="16" font-weight="650" text-anchor="start">s<tspan font-size="11.5" dy="4">1</tspan><tspan dy="-4">&#8203;</tspan></text>
+<circle class="dot" cx="365.3" cy="239.7" r="6" stroke-width="2"/>
+<text class="ink" x="376.3" y="259.7" font-size="16" font-weight="650" text-anchor="start">s<tspan font-size="11.5" dy="4">2</tspan><tspan dy="-4">&#8203;</tspan></text>
+<rect class="card" x="16" y="356" width="928" height="322" rx="10"/>
+<text class="ink" x="40.0" y="390.0" font-size="20" font-weight="650" text-anchor="start">Meal first, then the walk</text>
+<text class="ink2" x="912.0" y="390.0" font-size="17" font-weight="400" text-anchor="end">s′<tspan font-size="11.5" dy="4">2</tspan><tspan dy="-4"> = Ô<tspan font-size="11.5" dy="4">walk</tspan><tspan dy="-4">&#8203;</tspan>( Ô<tspan font-size="11.5" dy="4">meal</tspan><tspan dy="-4">&#8203;</tspan>( s<tspan font-size="11.5" dy="4">0</tspan><tspan dy="-4">&#8203;</tspan>) )</tspan></text>
+<line class="grid" x1="92" x2="912" y1="620.4" y2="620.4"/>
+<text class="ink2" x="80.0" y="625.4" font-size="13.5" font-weight="400" text-anchor="end">100</text>
+<line class="grid" x1="92" x2="912" y1="562.1" y2="562.1"/>
+<text class="ink2" x="80.0" y="567.1" font-size="13.5" font-weight="400" text-anchor="end">130</text>
+<line class="grid" x1="92" x2="912" y1="503.8" y2="503.8"/>
+<text class="ink2" x="80.0" y="508.8" font-size="13.5" font-weight="400" text-anchor="end">160</text>
+<text class="ink2" x="92.0" y="660.0" font-size="13.5" font-weight="400" text-anchor="middle">start</text>
+<text class="ink2" x="365.3" y="660.0" font-size="13.5" font-weight="400" text-anchor="middle">1 h</text>
+<text class="ink2" x="638.7" y="660.0" font-size="13.5" font-weight="400" text-anchor="middle">2 h</text>
+<text class="ink2" x="912.0" y="660.0" font-size="13.5" font-weight="400" text-anchor="middle">3 h</text>
+<text class="ink2" x="102.0" y="488.0" font-size="13.5" font-weight="400" text-anchor="start">glucose, mg/dL</text>
+<rect class="meal" x="97.0" y="410" width="126.7" height="54" rx="10" stroke-width="2"/>
+<text class="mealt" x="160.3" y="434.0" font-size="20" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text class="ink2" x="160.3" y="455.0" font-size="13.5" font-weight="400" text-anchor="middle">eat breakfast</text>
+<rect class="walk" x="233.7" y="410" width="126.7" height="54" rx="10" stroke-width="2"/>
+<text class="walkt" x="297.0" y="434.0" font-size="20" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">walk</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text class="ink2" x="297.0" y="455.0" font-size="13.5" font-weight="400" text-anchor="middle">go for a walk</text>
+<rect class="rest" x="370.3" y="410" width="536.7" height="54" rx="10" stroke-width="2"/>
+<text class="ink2" x="638.7" y="434.0" font-size="20" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">rest</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text class="ink2" x="638.7" y="455.0" font-size="13.5" font-weight="400" text-anchor="middle">the rest of the morning, the same in both rows</text>
+<line class="guide" x1="92.0" x2="92.0" y1="410" y2="612.4" stroke-dasharray="2 4" stroke-width="1.5"/>
+<line class="guide" x1="228.7" x2="228.7" y1="410" y2="565.2" stroke-dasharray="2 4" stroke-width="1.5"/>
+<line class="guide" x1="365.3" x2="365.3" y1="410" y2="536.6" stroke-dasharray="2 4" stroke-width="1.5"/>
+<line class="guide" x1="92" x2="912" y1="512.6" y2="512.6" stroke-dasharray="6 5" stroke-width="1.5"/>
+<text class="ink2" x="912.0" y="504.6" font-size="14" font-weight="400" text-anchor="end">peak when the walk came first</text>
+<line class="gap" x1="348.9" x2="348.9" y1="514.6" y2="532.2" stroke-width="2"/><path class="gapf" d="M348.9,539.2 l-5,-9 h10 Z"/>
+<text class="ink" x="362.9" y="530.9" font-size="15" font-weight="650" text-anchor="start">a lower peak</text>
+<polyline class="curve" points="92.0,620.4 96.6,620.4 101.1,620.1 105.7,619.6 110.2,619.0 114.8,618.3 119.3,617.4 123.9,616.4 128.4,615.2 133.0,614.0 137.6,612.6 142.1,611.1 146.7,609.6 151.2,607.9 155.8,606.2 160.3,604.4 164.9,602.6 169.4,600.7 174.0,598.7 178.6,596.7 183.1,594.7 187.7,592.6 192.2,590.5 196.8,588.4 201.3,586.3 205.9,584.1 210.4,581.9 215.0,579.7 219.6,577.6 224.1,575.4 228.7,573.2 233.2,571.0 237.8,568.9 242.3,566.9 246.9,564.9 251.4,563.0 256.0,561.3 260.6,559.6 265.1,557.9 269.7,556.4 274.2,555.0 278.8,553.6 283.3,552.4 287.9,551.2 292.4,550.2 297.0,549.2 301.6,548.3 306.1,547.5 310.7,546.8 315.2,546.2 319.8,545.7 324.3,545.3 328.9,544.9 333.4,544.6 338.0,544.4 342.6,544.3 347.1,544.2 351.7,544.2 356.2,544.3 360.8,544.4 365.3,544.6 369.9,544.8 374.4,545.0 379.0,545.2 383.6,545.3 388.1,545.4 392.7,545.5 397.2,545.5 401.8,545.6 406.3,545.6 410.9,545.6 415.4,545.6 420.0,545.6 424.6,545.6 429.1,545.6 433.7,545.6 438.2,545.5 442.8,545.5 447.3,545.4 451.9,545.4 456.4,545.3 461.0,545.3 465.6,545.2 470.1,545.2 474.7,545.1 479.2,545.1 483.8,545.0 488.3,545.0 492.9,545.0 497.4,544.9 502.0,544.9 506.6,544.8 511.1,544.8 515.7,544.8 520.2,544.8 524.8,544.8 529.3,544.8 533.9,544.8 538.4,544.8 543.0,544.8 547.6,544.8 552.1,544.8 556.7,544.8 561.2,544.9 565.8,544.9 570.3,544.9 574.9,545.0 579.4,545.1 584.0,545.1 588.6,545.2 593.1,545.3 597.7,545.4 602.2,545.4 606.8,545.5 611.3,545.6 615.9,545.8 620.4,545.9 625.0,546.0 629.6,546.1 634.1,546.3 638.7,546.4 643.2,546.6 647.8,546.7 652.3,546.9 656.9,547.0 661.4,547.2 666.0,547.4 670.6,547.6 675.1,547.8 679.7,548.0 684.2,548.2 688.8,548.4 693.3,548.6 697.9,548.8 702.4,549.0 707.0,549.3 711.6,549.5 716.1,549.7 720.7,550.0 725.2,550.2 729.8,550.5 734.3,550.8 738.9,551.0 743.4,551.3 748.0,551.6 752.6,551.8 757.1,552.1 761.7,552.4 766.2,552.7 770.8,553.0 775.3,553.3 779.9,553.6 784.4,553.9 789.0,554.2 793.6,554.5 798.1,554.8 802.7,555.2 807.2,555.5 811.8,555.8 816.3,556.1 820.9,556.5 825.4,556.8 830.0,557.1 834.6,557.5 839.1,557.8 843.7,558.2 848.2,558.5 852.8,558.8 857.3,559.2 861.9,559.5 866.4,559.9 871.0,560.3 875.6,560.6 880.1,561.0 884.7,561.3 889.2,561.7 893.8,562.1 898.3,562.4 902.9,562.8 907.4,563.1" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
+<circle class="dot" cx="92.0" cy="620.4" r="6" stroke-width="2"/>
+<text class="ink" x="103.0" y="640.4" font-size="16" font-weight="650" text-anchor="start">s<tspan font-size="11.5" dy="4">0</tspan><tspan dy="-4">&#8203;</tspan></text>
+<circle class="dot" cx="228.7" cy="573.2" r="6" stroke-width="2"/>
+<text class="ink" x="239.7" y="593.2" font-size="16" font-weight="650" text-anchor="start">s′<tspan font-size="11.5" dy="4">1</tspan><tspan dy="-4">&#8203;</tspan></text>
+<circle class="dot" cx="365.3" cy="544.6" r="6" stroke-width="2"/>
+<text class="ink" x="376.3" y="564.6" font-size="16" font-weight="650" text-anchor="start">s′<tspan font-size="11.5" dy="4">2</tspan><tspan dy="-4">&#8203;</tspan></text>
+</svg>

@@ -4,6 +4,16 @@ Digital phenotyping means following a person's health through the devices they c
 
 The first application, [perturbation response](../perturbation_response/README.md), gives a cell a single action and asks what the cell becomes. A person's day is a sequence of actions. Someone living with diabetes eats breakfast, takes insulin and goes for a walk, and each of these acts on a body that the one before has already changed. An action operator is a learned rule that takes a person's state before an action to their state after it, so a day becomes several operators applied one after another. That raises a question a single action cannot: does the order matter? Walking after a meal, for example, tends to lower the rise in glucose more than walking before it ([Engeroff et al., 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10036272/)).
 
+![The same walk and the same breakfast in both orders, one row for each. Colored boxes show the operators applied one after another, and the glucose curve below them passes through the state after each action. Glucose peaks lower in the row where the meal comes first and the walk second.](assets/meal-walk-order.svg)
+
+***Figure 1.** One walk and one breakfast, in both orders. The curves come from a [toy model](assets/make_order_figure.py) of the body, not from a patient.*
+
+Figure 1 plays the same morning twice. Both rows start from the same state $s_0$ and use the same two operators, $\hat{O}_{\text{walk}}$ and $\hat{O}_{\text{meal}}$, and only the order differs. Each operator takes the state it is handed and passes a new one to the next. In the top row the walk comes first, which gives $\hat{O}_{\text{meal}}(\hat{O}_{\text{walk}}(s_0))$. In the bottom row the meal comes first, which gives $\hat{O}_{\text{walk}}(\hat{O}_{\text{meal}}(s_0))$. Then the rest of the morning runs the same way in both.
+
+The two mornings end up in different places because an operator's effect depends on the state it meets. A walk helps the muscles take up glucose, and it has much more to work on once breakfast is reaching the blood. Taken before the meal, the same walk seems to do nothing: glucose stays flat from $s_0$ to $s_1$. The state still changes, because the muscles go on taking up glucose a little faster for a while. This is why the state has to hold more than the glucose reading, and why a model has to learn it from a person's recent history.
+
+This is what an action operator is meant to capture. Each action is learned once, as a transformation of the whole state, and a sequence is predicted by applying the operators in the order the actions happened. If swapping two of them changes the prediction, the model has learned that the order matters, and the size of the change says by how much. A model that only adds up the effect of a meal and the effect of a walk would give the same answer for both mornings.
+
 ## The first dataset
 
 [HUPA-UCM](https://data.mendeley.com/datasets/3hbcscwz44/1) follows 25 people with type 1 diabetes, most of them for about two weeks and one for 574 days. It records glucose, insulin, carbohydrates, steps and heart rate, and it is openly available under CC BY 4.0.
