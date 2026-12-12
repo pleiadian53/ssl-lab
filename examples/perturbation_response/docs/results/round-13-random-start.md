@@ -117,6 +117,9 @@ Descriptively, outside the rule, `random_lr3` scores above the pretrained start 
   | `joint` | $0.797$ ($-0.003$) | $0.701$ | $0.315$ | $0.564$ |
   | `random_lr4` | $0.808$ ($+0.008$) | $0.726$ | $0.296$ | $0.462$ |
   | `random_lr3` | $0.811$ ($+0.011$) | $0.738$ | $0.304$ | $0.478$ |
+  | *real held-out cells, for reference* | $0.835$ ($+0.035$) | $0.858$ | $0.152$ | $0.137$ |
+
+  The last row is what a perfect model would score. Real held-out cells, scored the same way as a generated population, cover $0.835$ rather than $0.80$, because the interval of a gene with many zero readings contains every zero ([the ledger's references](index.md#what-the-population-columns-can-reach)). Read against that, all three pipelines still cover slightly too little, by $0.024$ to $0.038$.
 
   Against `random_lr4`, the `joint` pipeline's energy distance is higher by $0.102$ $[0.025, 0.212]$, its $W_1$ by $0.019$ $[0.003, 0.038]$, and its spread correlation lower by $0.025$ $[0.011, 0.041]$. Against `random_lr3` the energy distance is higher by $0.086$ $[0.013, 0.169]$, spread lower by $0.037$ $[0.016, 0.061]$, and $W_1$ higher by $0.012$ $[-0.004, 0.028]$. All three pipelines cover within about $0.01$ of nominal. The conditioned cVAE, at the same defaults, has spread $0.819$, $W_1$ $0.262$ and energy $0.355$ ([the re-baseline](rebaseline-after-round-11.md)), still ahead of every pipeline.
 

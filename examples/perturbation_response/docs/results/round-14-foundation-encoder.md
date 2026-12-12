@@ -143,6 +143,9 @@ The seeds agree. The three `jepa` seeds score $0.857$ to $0.867$, and the three 
   | `v2_cell`, full width | $0.792$ ($-0.008$) | $0.673$ | $0.339$ | $0.689$ |
   | `v2cl_cls`, full width | $0.797$ ($-0.003$) | $0.694$ | $0.335$ | $0.658$ |
   | `v2cl_cell`, full width | $0.790$ ($-0.010$) | $0.671$ | $0.348$ | $0.723$ |
+  | *real held-out cells, for reference* | $0.835$ ($+0.035$) | $0.858$ | $0.152$ | $0.137$ |
+
+  The last row is what a perfect model would score. Real held-out cells, scored the same way as a generated population, cover $0.835$ rather than $0.80$, because the interval of a gene with many zero readings contains every zero ([the ledger's references](index.md#what-the-population-columns-can-reach)). The full-width V2 pipelines are $0.038$ to $0.045$ short of that.
 
   The projected V2 populations are closer to the real cells than ours in their joint structure: energy distance lower by $0.076$ to $0.185$, with the intervals of `v2_cell_p`, $-0.145$ $[-0.309, -0.002]$, and `v2cl_cls_p`, $-0.185$ $[-0.421, -0.026]$, below zero. $W_1$ is lower by $0.008$ to $0.039$, clearly so only for `v2cl_cls_p`. Spread is unchanged, and coverage is the same or slightly lower, by $0.001$ to $0.022$. V1's populations are worse than ours on spread, $W_1$ and energy.
 

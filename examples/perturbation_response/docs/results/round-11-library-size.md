@@ -90,6 +90,9 @@ The measured cells' per-cell totals have a coefficient of variation of $0.39$, w
   | flow through the decoder, modeled genes | $0.760$ ($-0.040$) | $0.657$ | $0.412$ | $0.920$ |
   | cVAE, all genes | $0.846$ ($+0.046$) | $0.500$ | $0.542$ | $1.141$ |
   | cVAE, modeled genes | $0.765$ ($-0.035$) | $0.820$ | $0.267$ | $0.366$ |
+  | *real held-out cells, for reference* | $0.835$ ($+0.035$) | $0.858$ | $0.152$ | $0.137$ |
+
+  The last row is what a perfect model would score. Real held-out cells, scored the same way as a generated population, cover $0.835$ rather than $0.80$, because the interval of a gene with many zero readings contains every zero ([the ledger's references](index.md#what-the-population-columns-can-reach)). The arms with the corrected library size are therefore $0.070$ to $0.075$ short of what is reachable.
 
   With the library size over the modeled genes, spread correlation rises by $0.51$ for the flow and $0.32$ for the cVAE. $W_1$ falls by $0.33$ and $0.28$, and energy distance by $1.20$ and $0.78$; every one of these intervals excludes zero. Coverage moves slightly below nominal, $-0.036$ and $-0.080$ relative to each baseline. Coverage near nominal is not by itself a sign of good populations. The all-gene arms reach it with almost no correct per-gene structure (spread $0.148$ for the flow), because their sampled cells vary in total count about four to six times as much as real cells do. At the published depth of 13,921 the same pattern holds, with lower coverage throughout.
 - **The published under-dispersion was mostly the normalization.** Read the published way, dividing sampled counts by the sampling depth, the flow through the all-gene decoder covers $0.378$, reproducing the published $0.33$ to $0.38$. Normalized like the data at the real depth, the same populations cover $0.797$. The narrowness every round reported was largely a property of how sampled counts were normalized, not only of the models.

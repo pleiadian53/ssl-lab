@@ -84,6 +84,9 @@ The max-$t$ critical value is $3.352$. The joint arm passes: it establishes a po
   | `dec` | $0.771$ ($-0.029$) | $0.660$ | $0.412$ | $0.919$ |
   | `joint` | $0.797$ ($-0.003$) | $0.701$ | $0.315$ | $0.564$ |
   | `joint_anchor` | $0.775$ ($-0.025$) | $0.651$ | $0.398$ | $0.886$ |
+  | *real held-out cells, for reference* | $0.835$ ($+0.035$) | $0.858$ | $0.152$ | $0.137$ |
+
+  The last row is what a perfect model would score. Real held-out cells, scored the same way as a generated population, cover $0.835$ rather than $0.80$, because the interval of a gene with many zero readings contains every zero ([the ledger's references](index.md#what-the-population-columns-can-reach)). The joint pipeline, level with the nominal target, is $0.038$ short of that.
 
   Against `dec`, the joint pipeline's $W_1$ changes by $-0.097$ $[-0.138, -0.059]$ and its energy distance by $-0.355$ $[-0.537, -0.200]$. Spread changes by $+0.041$ $[+0.003, +0.084]$ and coverage by $+0.027$ $[+0.012, +0.042]$, to within $0.003$ of nominal. The conditioned cVAE, at the same defaults, has spread $0.819$, $W_1$ $0.262$ and energy $0.355$ ([the re-baseline](rebaseline-after-round-11.md)). The joint pipeline approaches it but does not reach it.
 

@@ -146,6 +146,9 @@ Through the decoder, random weights also score below our JEPA encoder, by $0.155
   | `v2panel_cell_p` | $0.767$ ($-0.033$) | $0.671$ | $0.361$ | $0.712$ |
   | `v2cut_cell_p` | $0.751$ ($-0.049$) | $0.654$ | $0.410$ | $0.896$ |
   | `v2big_cell_p` | $0.782$ ($-0.018$) | $0.656$ | $0.333$ | $0.609$ |
+  | *real held-out cells, for reference* | $0.835$ ($+0.035$) | $0.858$ | $0.152$ | $0.137$ |
+
+  The last row is what a perfect model would score. Real held-out cells, scored the same way as a generated population, cover $0.835$ rather than $0.80$, because the interval of a gene with many zero readings contains every zero ([the ledger's references](index.md#what-the-population-columns-can-reach)). Every pipeline here covers less than that, by $0.053$ to $0.134$.
 
   V2-316M generates the closest populations of any flow on a 256-dimensional store: against V2-104M its coverage is $0.021$ $[0.010, 0.034]$ higher, its $W_1$ $0.037$ $[0.012, 0.064]$ lower and its energy distance $0.141$ $[0.044, 0.257]$ lower, and against our encoder its energy distance is $0.286$ $[0.117, 0.524]$ lower. The panel's populations match V2's. Cutting the lists makes them worse, energy $0.145$ $[0.076, 0.228]$ higher, back to our encoder's level, and random weights make them far worse on every measure.
 

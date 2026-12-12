@@ -72,11 +72,12 @@ Every interval excludes zero on both endpoints: under the corrected conventions,
 | action operator, stochastic + residual | 0.344 | $0.740$ ($-0.060$) | 0.658 | 0.411 | 0.947 |
 | NB-VAE, encoder blind | 0.324 | $0.731$ ($-0.069$) | 0.733 | 0.463 | 1.028 |
 | NB-VAE, encoder reads the condition | 0.340 | $0.776$ ($-0.024$) | 0.819 | 0.262 | 0.355 |
+| *real held-out cells, for reference* | | $0.835$ ($+0.035$) | 0.858 | 0.152 | 0.137 |
 
 Published spread, $W_1$ and energy for comparison: spread $0.21$ to $0.23$ for the flows and operators, $0.52$ and $0.67$ for the two NB-VAEs; $W_1$ $0.98$ to $1.01$ and $0.96$ and $0.87$; energy $3.6$ to $3.8$ and $4.0$ and $3.2$.
 
-- **Coverage sits near the nominal 0.80 for every model**, between $0.73$ and $0.79$, against $0.32$ to $0.38$ as published. The intervals of the deterministic operator, $[0.761, 0.817]$, the transport flow, $[0.739, 0.800]$, and the conditioned NB-VAE, $[0.746, 0.806]$, reach the nominal level. The published narrowness came mostly from dividing sampled counts by the sampling depth, as round 11 found.
-- **Per-gene structure separates the models.** The conditioned NB-VAE has the best spread, $W_1$ and energy distance by a clear margin. The flow family is close together on every metric.
+- **Coverage sits near the nominal 0.80 for every model**, between $0.73$ and $0.79$, against $0.32$ to $0.38$ as published. The intervals of the deterministic operator, $[0.761, 0.817]$, the transport flow, $[0.739, 0.800]$, and the conditioned NB-VAE, $[0.746, 0.806]$, reach the nominal level. Real held-out cells, scored the same way as a generated population, cover $0.835$ rather than $0.80$, because the interval of a gene with many zero readings contains every zero ([the ledger's references](index.md#what-the-population-columns-can-reach)). None of those three intervals reaches that, so every model here still generates populations that are somewhat too narrow or slightly off center. The published narrowness came mostly from dividing sampled counts by the sampling depth, as round 11 found.
+- **Per-gene structure separates the models.** The conditioned NB-VAE has the best spread, $W_1$ and energy distance by a clear margin, and is the closest to the real-cell reference on all three. The flow family is close together on every metric.
 
 ## The ceiling's ladder
 

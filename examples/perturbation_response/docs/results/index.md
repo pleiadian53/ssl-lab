@@ -40,7 +40,7 @@ Rounds are numbered in the order they were run. Round 7b is a companion ablation
 **Since round 7 the ledger keeps two questions apart, because they have different answers.**
 
 - *Can a model predict the mean effect of an unseen combination better than adding the measured single-gene effects?* For every learned model tested so far, no. The additive reference sums the two singles' measured effects in log1p-CP10K and scores $0.961$ in $\Delta$-correlation, with a size-aware error of $0.289$. Under the corrected conventions of round 11, the strongest learned model, the conditioned NB-VAE, scores $0.939$ and $0.455$, significantly behind on both. The co-adapted stack of round 12 scores $0.900$ and $0.472$, and the same stack trained from a random start in round 13 scores $0.921$ and $0.461$.
-- *Can a model generate useful, calibrated populations of perturbed cells?* The additive reference predicts a mean profile, not a population, so it has no score for spread, coverage or distributional distance. On those axes the conditioned NB-VAE remains the strongest model tested. With sampled counts normalized like the data, every model's coverage sits near the nominal $0.80$, and what separates the models is per-gene structure: the conditioned NB-VAE's spread correlation is $0.82$ and its energy distance $0.36$, against $0.70$ to $0.74$ and $0.46$ to $0.56$ for the co-adapted stacks of rounds 12 and 13 and about $0.65$ and $0.9$ to $1.1$ for the flows on the frozen encoder.
+- *Can a model generate useful, calibrated populations of perturbed cells?* The additive reference predicts a mean profile, not a population, so it has no score for spread, coverage or distributional distance. On those axes the conditioned NB-VAE remains the strongest model tested. With sampled counts normalized like the data, every model's coverage sits near the nominal $0.80$, a few points below the $0.835$ that [real held-out cells score](#what-the-population-columns-can-reach), and what separates the models is per-gene structure: the conditioned NB-VAE's spread correlation is $0.82$ and its energy distance $0.36$, against $0.70$ to $0.74$ and $0.46$ to $0.56$ for the co-adapted stacks of rounds 12 and 13 and about $0.65$ and $0.9$ to $1.1$ for the flows on the frozen encoder.
 
 Both answers are scoped to the twenty held-out combinations, to each pair's top 20 genes, and to additivity in log1p-CP10K. Neither says the pairs do not interact. Round 4 measured real interactions on these same pairs, and the correlation endpoint is largely blind to them.
 
@@ -94,7 +94,7 @@ Every configuration evaluated on the twenty held-out Norman combinations, on the
 
 ### Current, under the corrected conventions
 
-Since round 11, the count decoder's likelihood counts the library size over the modeled genes, and sampled populations are normalized like the data at the median real depth over the modeled genes, 4,291. Every number in this table is under those conventions and the measured control. Coverage's target is the nominal $0.80$, and the populations are scored on each pair's top 20 genes.
+Since round 11, the count decoder's likelihood counts the library size over the modeled genes, and sampled populations are normalized like the data at the median real depth over the modeled genes, 4,291. Every number in this table is under those conventions and the measured control. Coverage's target is the nominal $0.80$, and the populations are scored on each pair's top 20 genes. The two reference rows at the end of the table say [what the population columns can reach](#what-the-population-columns-can-reach).
 
 | source | configuration | seeds | $\Delta r$ | $e_p$ ↓ | spread_r ↑ | coverage (nom. 0.80) | W1 ↓ | energy ↓ |
 |---|---|---|---|---|---|---|---|---|
@@ -156,8 +156,21 @@ Since round 11, the count decoder's likelihood counts the library size over the 
 | 12 | *linear readout of the co-adapted encoder* | 3 | *0.916* | *0.383* | | | | |
 | 13 | *linear readout of the encoder co-adapted from a random start, learning rate $10^{-4}$* | 3 | *0.946* | *0.318* | | | | |
 | 13 | *linear readout of the encoder co-adapted from a random start, learning rate $10^{-3}$* | 3 | *0.951* | *0.305* | | | | |
+| — | *real held-out cells: one half of each pair's cells scored against the other half* | — | | | *0.858* | *0.835* | *0.152* | *0.137* |
+| — | *unperturbed control cells, in place of a prediction* | — | | | *0.457* | *0.561* | *0.750* | *2.514* |
 
 The two round-12 pipelines and the transport flow on the frozen encoder are the three arms of round 12 and compare directly. The round-13 rows compare directly with the co-adapted round-12 rows, which round 13 re-read as its pretrained arm. The round-14 and round-15 rows compare directly with each other and with round 14's own control, which round 15 re-read, our frozen encoder read through the same code path: readout ceiling $0.863$, transport-flow pipeline $0.830$ with $e_p$ $0.578$, spread $0.673$, coverage $0.774$, $W_1$ $0.402$ and energy $0.895$. The sixteen round-16 rows compare directly with each other, and each with the transport-flow row on the same encoder, which round 16 re-read. The other rows are read against them through the two references, the conditioned NB-VAE and the additive model. The italic rows are diagnostics handed real held-out cells, not models.
+
+### What the population columns can reach
+
+Spread, coverage, $W_1$ and energy distance have no scale of their own, so the last two rows of the table above supply one. Both use the same twenty pairs, the same top 20 genes and the same 200 cells per pair as every model.
+
+- **Real held-out cells** say what a perfect model would score. Each pair's held-out cells are split in half at random, one half plays the generated population, and it is scored against the other half. Averaged over 20 splits and the twenty pairs, with 95% percentile intervals over the pairs, coverage is $0.835$ $[0.828, 0.843]$, spread $0.858$ $[0.786, 0.910]$, $W_1$ $0.152$ $[0.130, 0.176]$ and energy distance $0.137$ $[0.101, 0.176]$. The distances are above zero because two finite samples of one population never match exactly. The reference is slightly conservative, since it works from half of each pair's cells.
+- **Unperturbed control cells** say what a model would score by predicting that the perturbation does nothing: coverage $0.561$, spread $0.457$, $W_1$ $0.750$ and energy distance $2.514$.
+
+**Why real cells cover more than 0.80.** The nominal target is exact for a quantity that varies continuously, where the central 80% interval leaves 10% of cells out at each end. Single-cell expression has many exact zeros. When at least 10% of cells read zero for a gene, the interval starts at zero, and it then contains every zero, so no cell is left out at the lower end. That is the case for 48% of the scored genes, and real cells cover those at $0.894$. They cover the other genes at $0.781$. The columns keep the nominal $0.80$ they were defined against. A model that generated the right populations would land near $0.835$, so a model at $0.80$ is still slightly short, and coverage above $0.80$ is not by itself a sign of populations that are too wide.
+
+[`28_population_references.py`](../../28_population_references.py) computes both rows and writes `output/population_references.json`.
 
 ### Published, before round 11's correction
 

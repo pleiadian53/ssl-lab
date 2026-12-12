@@ -110,6 +110,9 @@ The intervals are informative, not merely wide. The exponential is ruled out fro
   | `auto` | $0.769$ ($-0.031$) | $0.664$ | $0.351$ | $0.699$ |
   | `tdep` | $0.769$ ($-0.031$) | $0.664$ | $0.350$ | $0.697$ |
   | transport flow | $0.785$ ($-0.015$) | $0.695$ | $0.350$ | $0.678$ |
+  | *real held-out cells, for reference* | $0.835$ ($+0.035$) | $0.858$ | $0.152$ | $0.137$ |
+
+  The last row is what a perfect model would score. Real held-out cells, scored the same way as a generated population, cover $0.835$ rather than $0.80$, because the interval of a gene with many zero readings contains every zero ([the ledger's references](index.md#what-the-population-columns-can-reach)). Every arm is $0.050$ to $0.066$ short of that.
 
   The fields generate slightly worse populations than the operators: `auto` minus `exp` raises the energy distance by $0.046$ $[0.004, 0.092]$, with coverage, spread and $W_1$ moving the same way within their intervals. Most of that comes from `jepa`, where the fields' energy distance is $1.04$ against the operators' $0.93$ and their coverage $0.72$ against $0.74$; on `v2p` the fields are level with the operators or slightly better. The exponential improves every population measure by a small amount, energy by $0.008$ $[0.003, 0.012]$. The transport flow keeps the coverage closest to nominal.
 
@@ -175,7 +178,7 @@ The fields reshape more than the operators, and on every encoder the shape part 
 | `auto` | $-0.013$ $[-0.021, -0.005]$ | $+0.013$ $[+0.004, +0.022]$ | $-0.003$ $[-0.027, +0.019]$ | $-0.010$ $[-0.016, -0.004]$ | $-0.036$ $[-0.060, -0.015]$ |
 | `tdep` | $-0.012$ $[-0.021, -0.005]$ | $+0.012$ $[+0.004, +0.021]$ | $-0.003$ $[-0.028, +0.019]$ | $-0.009$ $[-0.016, -0.004]$ | $-0.035$ $[-0.059, -0.014]$ |
 
-Every sign favors the full transition where its interval excludes zero: the size of the predicted change is about $0.012$ closer in relative error, on values near $0.5$; coverage moves from about $0.76$ toward its nominal $0.80$; and the generated populations sit closer to the real ones in per-gene Wasserstein distance and in joint energy distance. Per encoder, the gain in $e_p$ comes from the co-adapted and Geneformer encoders, $0.009$ to $0.021$; on the frozen JEPA encoder the shape part changes $\Delta r$ and $e_p$ by $0.003$ or less. Under the own-control convention the $\Delta r$ and $e_p$ contrasts agree in sign with the ones above and differ from them by at most $0.004$.
+Every sign favors the full transition where its interval excludes zero: the size of the predicted change is about $0.012$ closer in relative error, on values near $0.5$; coverage moves from about $0.76$ to about $0.77$, toward the nominal $0.80$ and the $0.835$ that real held-out cells score; and the generated populations sit closer to the real ones in per-gene Wasserstein distance and in joint energy distance. Per encoder, the gain in $e_p$ comes from the co-adapted and Geneformer encoders, $0.009$ to $0.021$; on the frozen JEPA encoder the shape part changes $\Delta r$ and $e_p$ by $0.003$ or less. Under the own-control convention the $\Delta r$ and $e_p$ contrasts agree in sign with the ones above and differ from them by at most $0.004$.
 
 ## What it means
 
