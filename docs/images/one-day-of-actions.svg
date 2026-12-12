@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 564" role="img" aria-label="Top: one day of glucose, heart rate and steps for a person with type 1 diabetes, with four meals and two walks marked. Bottom: the same day drawn as six operators applied in order, and a second row in which the afternoon walk and the meal after it swap places."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="card" x="16.0" y="16.0" width="928.0" height="300.0" rx="10" />
+<rect class="card" x="16.0" y="332.0" width="928.0" height="216.0" rx="10" />
+<text class="ink" x="36.0" y="46.0" font-size="18.5" font-weight="650" text-anchor="start">One real day, as the devices recorded it</text>
+<line class="reals" x1="177.9" y1="66.0" x2="177.9" y2="282.0" stroke-width="2" stroke-dasharray="3 4"/>
+<rect class="walk" x="274.9" y="66.0" width="16.8" height="216.0" rx="4" opacity=".55" style="stroke:none"/>
+<line class="reals" x1="481.4" y1="66.0" x2="481.4" y2="282.0" stroke-width="2" stroke-dasharray="3 4"/>
+<rect class="walk" x="620.5" y="66.0" width="8.4" height="216.0" rx="4" opacity=".55" style="stroke:none"/>
+<line class="reals" x1="658.5" y1="66.0" x2="658.5" y2="282.0" stroke-width="2" stroke-dasharray="3 4"/>
+<line class="reals" x1="848.1" y1="66.0" x2="848.1" y2="282.0" stroke-width="2" stroke-dasharray="3 4"/>
+<text class="ink" x="36.0" y="126.0" font-size="14.5" font-weight="650" text-anchor="start">Glucose</text>
+<text class="ink2" x="36.0" y="144.0" font-size="13" font-weight="400" text-anchor="start">mg/dL</text>
+<line class="grid" x1="140.0" y1="157.3" x2="924.0" y2="157.3" stroke-width="1" />
+<text class="ink2" x="132.0" y="161.3" font-size="12" font-weight="400" text-anchor="end">100</text>
+<line class="grid" x1="140.0" y1="120.7" x2="924.0" y2="120.7" stroke-width="1" />
+<text class="ink2" x="132.0" y="124.7" font-size="12" font-weight="400" text-anchor="end">150</text>
+<line class="grid" x1="140.0" y1="84.0" x2="924.0" y2="84.0" stroke-width="1" />
+<text class="ink2" x="132.0" y="88.0" font-size="12" font-weight="400" text-anchor="end">200</text>
+<polyline class="curve" points="140.0,145.6 144.2,146.6 148.4,147.6 152.6,148.5 156.8,148.8 161.1,149.0 165.3,149.3 169.5,149.0 173.7,148.8 177.9,148.5 182.1,147.1 186.4,145.6 190.6,144.1 194.8,144.6 199.0,145.1 203.2,145.6 207.4,144.4 211.7,143.2 215.9,141.9 220.1,141.2 224.3,140.5 228.5,139.7 232.7,137.8 237.0,135.8 241.2,133.9 245.4,131.2 249.6,128.5 253.8,125.8 258.0,123.1 262.3,120.4 266.5,117.7 270.6,118.7 274.9,119.7 279.1,120.7 283.3,124.6 287.5,128.5 291.7,132.4 295.9,132.9 300.2,133.4 304.4,133.9 308.6,130.9 312.8,128.0 317.0,125.1 321.2,121.2 325.5,117.2 329.7,113.3 333.9,113.8 338.1,114.3 342.3,114.8 346.5,116.5 350.8,118.2 355.0,119.9 359.2,123.4 363.4,126.8 367.6,130.2 371.8,133.6 376.1,137.0 380.3,140.5 384.5,142.7 388.7,144.9 392.9,147.1 397.1,150.0 401.4,152.9 405.5,155.9 409.7,157.3 414.0,158.8 418.2,160.3 422.4,159.5 426.6,158.8 430.8,158.1 435.0,157.6 439.3,157.1 443.5,156.6 447.7,157.3 451.9,158.1 456.1,158.8 460.3,158.8 464.6,158.8 468.8,158.8 473.0,160.0 477.2,161.2 481.4,162.5 485.6,162.7 489.9,163.0 494.1,163.2 498.3,161.2 502.5,159.3 506.7,157.3 510.9,154.6 515.2,152.0 519.4,149.3 523.6,145.6 527.8,141.9 532.0,138.3 536.2,140.7 540.4,143.2 544.6,145.6 548.8,146.6 553.1,147.6 557.3,148.5 561.5,147.8 565.7,147.1 569.9,146.3 574.1,144.9 578.4,143.4 582.6,141.9 586.8,139.7 591.0,137.5 595.2,135.3 599.4,134.4 603.7,133.4 607.9,132.4 612.1,132.6 616.3,132.9 620.5,133.1 624.7,133.1 629.0,133.1 633.2,133.1 637.4,128.0 641.6,122.9 645.8,117.7 650.0,114.8 654.3,111.9 658.5,108.9 662.6,107.0 666.9,105.0 671.1,103.1 675.3,100.4 679.5,97.7 683.7,95.0 687.9,93.0 692.2,91.1 696.4,89.1 700.6,89.6 704.8,90.1 709.0,90.6 713.2,90.4 717.5,90.1 721.7,89.9 725.9,89.4 730.1,88.9 734.3,88.4 738.5,89.1 742.8,89.9 747.0,90.6 751.2,91.1 755.4,91.6 759.6,92.1 763.8,91.8 768.1,91.6 772.3,91.3 776.5,91.1 780.7,90.8 784.9,90.6 789.1,90.8 793.4,91.1 797.5,91.3 801.7,91.1 806.0,90.8 810.2,90.6 814.4,91.6 818.6,92.6 822.8,93.5 827.0,96.0 831.3,98.4 835.5,100.9 839.7,101.6 843.9,102.3 848.1,103.1 852.3,102.1 856.6,101.1 860.8,100.1 865.0,100.6 869.2,101.1 873.4,101.6 877.6,106.5 881.9,111.4 886.1,116.3 890.3,122.6 894.5,129.0 898.7,135.3 902.9,138.5 907.2,141.7 911.4,144.9 915.6,144.9 919.8,144.9 924.0,144.9" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<text class="ink" x="36.0" y="205.0" font-size="14.5" font-weight="650" text-anchor="start">Heart rate</text>
+<text class="ink2" x="36.0" y="223.0" font-size="13" font-weight="400" text-anchor="start">beats/min</text>
+<line class="grid" x1="140.0" y1="227.0" x2="924.0" y2="227.0" stroke-width="1" />
+<text class="ink2" x="132.0" y="231.0" font-size="12" font-weight="400" text-anchor="end">60</text>
+<line class="grid" x1="140.0" y1="197.0" x2="924.0" y2="197.0" stroke-width="1" />
+<text class="ink2" x="132.0" y="201.0" font-size="12" font-weight="400" text-anchor="end">120</text>
+<polyline class="curve" points="140.0,227.2 144.2,224.4 148.4,226.1 152.6,225.2 156.8,226.6 161.1,226.8 165.3,225.6 169.5,225.8 173.7,223.7 177.9,226.6 182.1,224.4 186.4,217.8 190.6,212.1 194.8,207.9 199.0,212.6 203.2,220.8 207.4,220.7 211.7,218.5 215.9,220.2 220.1,217.9 224.3,219.4 228.5,218.4 232.7,216.2 237.0,218.7 241.2,205.8 245.4,207.8 249.6,212.2 253.8,214.3 258.0,218.3 262.3,216.1 266.5,212.8 270.6,208.4 274.9,206.6 279.1,188.1 283.3,205.1 287.5,204.8 291.7,199.4 295.9,208.3 300.2,217.8 304.4,219.8 308.6,219.1 312.8,218.8 317.0,221.9 321.2,222.1 325.5,222.6 329.7,222.2 333.9,221.4 338.1,222.8 342.3,222.8 346.5,220.9 350.8,222.8 355.0,217.6 359.2,221.5 363.4,224.6 367.6,222.7 371.8,223.4 376.1,223.5 380.3,220.4 384.5,218.5 388.7,219.8 392.9,220.7 397.1,219.7 401.4,220.3 405.5,222.8 409.7,224.4 414.0,223.8 418.2,224.6 422.4,224.4 426.6,220.4 430.8,222.2 435.0,223.3 439.3,221.4 443.5,221.3 447.7,222.4 451.9,222.3 456.1,223.3 460.3,223.2 464.6,219.2 468.8,220.9 473.0,214.0 477.2,208.7 481.4,215.8 485.6,219.6 489.9,220.2 494.1,218.2 498.3,214.9 502.5,217.6 506.7,219.2 510.9,218.9 515.2,221.4 519.4,219.6 523.6,218.2 527.8,219.4 532.0,219.7 536.2,219.7 540.4,216.4 544.6,217.9 548.8,220.8 553.1,218.5 557.3,217.9 561.5,216.6 565.7,216.7 569.9,218.2 574.1,219.1 578.4,221.3 582.6,213.8 586.8,216.8 591.0,217.7 595.2,214.1 599.4,205.2 603.7,214.4 607.9,201.9 612.1,214.5 616.3,211.4 620.5,193.1 624.7,200.0 629.0,207.2 633.2,213.8 637.4,213.7 641.6,213.1 645.8,214.9 650.0,217.5 654.3,219.6 658.5,222.1 662.6,218.1 666.9,218.7 671.1,220.2 675.3,219.8 679.5,220.3 683.7,217.7 687.9,219.1 692.2,218.7 696.4,220.9 700.6,220.1 704.8,221.0 709.0,217.7 713.2,218.6 717.5,221.4 721.7,217.8 725.9,218.2 730.1,219.2 734.3,219.8 738.5,218.7 742.8,220.3 747.0,220.8 751.2,221.2 755.4,221.1 759.6,220.8 763.8,220.9 768.1,219.9 772.3,217.2 776.5,219.3 780.7,216.6 784.9,217.9 789.1,216.7 793.4,216.4 797.5,216.9 801.7,218.8 806.0,214.2 810.2,216.6 814.4,217.3 818.6,215.7 822.8,212.9 827.0,211.2 831.3,204.3 835.5,210.2 839.7,211.1 843.9,223.4 848.1,221.1 852.3,224.8 856.6,220.6 860.8,219.2 865.0,224.3 869.2,223.6 873.4,219.4 877.6,217.9 881.9,220.2 886.1,223.0 890.3,223.7 894.5,221.5 898.7,219.1 902.9,217.9 907.2,217.8 911.4,217.9 915.6,218.0 919.8,217.3 924.0,220.4" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<text class="ink" x="36.0" y="261.0" font-size="14.5" font-weight="650" text-anchor="start">Steps</text>
+<text class="ink2" x="36.0" y="279.0" font-size="13" font-weight="400" text-anchor="start">per minute</text>
+<rect class="walkf" x="186.4" y="280.8" width="3.4" height="1.2" rx="1" />
+<rect class="walkf" x="190.6" y="280.5" width="3.4" height="1.5" rx="1" />
+<rect class="walkf" x="194.8" y="278.9" width="3.4" height="3.1" rx="1" />
+<rect class="walkf" x="232.7" y="281.5" width="3.4" height="0.5" rx="1" />
+<rect class="walkf" x="237.0" y="280.7" width="3.4" height="1.3" rx="1" />
+<rect class="walkf" x="241.2" y="281.4" width="3.4" height="0.6" rx="1" />
+<rect class="walkf" x="249.6" y="281.5" width="3.4" height="0.5" rx="1" />
+<rect class="walkf" x="262.3" y="281.4" width="3.4" height="0.6" rx="1" />
+<rect class="walkf" x="266.5" y="279.6" width="3.4" height="2.4" rx="1" />
+<rect class="walkf" x="270.6" y="278.0" width="3.4" height="4.0" rx="1" />
+<rect class="walkf" x="274.9" y="262.2" width="3.4" height="19.8" rx="1" />
+<rect class="walkf" x="279.1" y="244.9" width="3.4" height="37.1" rx="1" />
+<rect class="walkf" x="283.3" y="273.9" width="3.4" height="8.1" rx="1" />
+<rect class="walkf" x="287.5" y="258.7" width="3.4" height="23.3" rx="1" />
+<rect class="walkf" x="291.7" y="270.2" width="3.4" height="11.8" rx="1" />
+<rect class="walkf" x="300.2" y="281.1" width="3.4" height="0.9" rx="1" />
+<rect class="walkf" x="380.3" y="278.3" width="3.4" height="3.7" rx="1" />
+<rect class="walkf" x="443.5" y="262.3" width="3.4" height="19.7" rx="1" />
+<rect class="walkf" x="447.7" y="266.9" width="3.4" height="15.1" rx="1" />
+<rect class="walkf" x="451.9" y="278.6" width="3.4" height="3.4" rx="1" />
+<rect class="walkf" x="460.3" y="278.1" width="3.4" height="3.9" rx="1" />
+<rect class="walkf" x="464.6" y="270.9" width="3.4" height="11.1" rx="1" />
+<rect class="walkf" x="468.8" y="274.6" width="3.4" height="7.4" rx="1" />
+<rect class="walkf" x="473.0" y="269.1" width="3.4" height="12.9" rx="1" />
+<rect class="walkf" x="477.2" y="277.8" width="3.4" height="4.2" rx="1" />
+<rect class="walkf" x="498.3" y="268.6" width="3.4" height="13.4" rx="1" />
+<rect class="walkf" x="515.2" y="280.8" width="3.4" height="1.2" rx="1" />
+<rect class="walkf" x="569.9" y="281.3" width="3.4" height="0.7" rx="1" />
+<rect class="walkf" x="595.2" y="267.7" width="3.4" height="14.3" rx="1" />
+<rect class="walkf" x="599.4" y="270.7" width="3.4" height="11.3" rx="1" />
+<rect class="walkf" x="603.7" y="275.6" width="3.4" height="6.4" rx="1" />
+<rect class="walkf" x="607.9" y="256.4" width="3.4" height="25.6" rx="1" />
+<rect class="walkf" x="612.1" y="281.2" width="3.4" height="0.8" rx="1" />
+<rect class="walkf" x="616.3" y="268.4" width="3.4" height="13.6" rx="1" />
+<rect class="walkf" x="620.5" y="253.1" width="3.4" height="28.9" rx="1" />
+<rect class="walkf" x="624.7" y="262.4" width="3.4" height="19.6" rx="1" />
+<rect class="walkf" x="629.0" y="280.1" width="3.4" height="1.9" rx="1" />
+<rect class="walkf" x="637.4" y="279.3" width="3.4" height="2.7" rx="1" />
+<rect class="walkf" x="641.6" y="278.8" width="3.4" height="3.2" rx="1" />
+<rect class="walkf" x="662.6" y="278.1" width="3.4" height="3.9" rx="1" />
+<rect class="walkf" x="772.3" y="278.9" width="3.4" height="3.1" rx="1" />
+<rect class="walkf" x="780.7" y="280.6" width="3.4" height="1.4" rx="1" />
+<rect class="walkf" x="784.9" y="279.6" width="3.4" height="2.4" rx="1" />
+<rect class="walkf" x="793.4" y="280.9" width="3.4" height="1.1" rx="1" />
+<rect class="walkf" x="797.5" y="275.7" width="3.4" height="6.3" rx="1" />
+<rect class="walkf" x="801.7" y="280.9" width="3.4" height="1.1" rx="1" />
+<rect class="walkf" x="806.0" y="280.9" width="3.4" height="1.1" rx="1" />
+<rect class="walkf" x="810.2" y="281.6" width="3.4" height="0.4" rx="1" />
+<rect class="walkf" x="814.4" y="280.9" width="3.4" height="1.1" rx="1" />
+<rect class="walkf" x="818.6" y="274.8" width="3.4" height="7.2" rx="1" />
+<rect class="walkf" x="822.8" y="277.5" width="3.4" height="4.5" rx="1" />
+<rect class="walkf" x="827.0" y="275.4" width="3.4" height="6.6" rx="1" />
+<rect class="walkf" x="831.3" y="274.8" width="3.4" height="7.2" rx="1" />
+<rect class="walkf" x="856.6" y="280.3" width="3.4" height="1.7" rx="1" />
+<line class="grid" x1="140.0" y1="282.0" x2="924.0" y2="282.0" stroke-width="1" />
+<text class="ink2" x="190.6" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">8:00</text>
+<text class="ink2" x="291.7" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">10:00</text>
+<text class="ink2" x="392.9" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">12:00</text>
+<text class="ink2" x="494.1" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">14:00</text>
+<text class="ink2" x="595.2" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">16:00</text>
+<text class="ink2" x="696.4" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">18:00</text>
+<text class="ink2" x="797.5" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">20:00</text>
+<text class="ink2" x="898.7" y="302.0" font-size="12.5" font-weight="400" text-anchor="middle">22:00</text>
+<text class="realt" x="182.9" y="76.0" font-size="12" font-weight="600" text-anchor="start">40 g + insulin</text>
+<text class="walkt" x="283.3" y="76.0" font-size="12.5" font-weight="600" text-anchor="middle">walk</text>
+<text class="realt" x="486.4" y="76.0" font-size="12" font-weight="600" text-anchor="start">50 g + insulin</text>
+<text class="walkt" x="624.7" y="76.0" font-size="12.5" font-weight="600" text-anchor="middle">walk</text>
+<text class="realt" x="663.5" y="76.0" font-size="12" font-weight="600" text-anchor="start">40 g + insulin</text>
+<text class="realt" x="843.1" y="76.0" font-size="12" font-weight="600" text-anchor="end">30 g + insulin</text>
+<text class="ink" x="36.0" y="362.0" font-size="18.5" font-weight="650" text-anchor="start">The same day as a sequence of operators</text>
+<text class="ink2" x="36.0" y="405.0" font-size="14.5" font-weight="400" text-anchor="start">As it happened</text>
+<line class="line" x1="188.0" y1="400.0" x2="881.0" y2="400.0" stroke-width="2" />
+<path class="linef" d="M890.0,400.0 l-11,-6 v12 Z"/>
+<rect class="surface" x="239.0" y="380.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="realbg" x="239.0" y="380.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="275.0" y="405.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<rect class="surface" x="340.0" y="380.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="walk" x="340.0" y="380.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="walkt" x="376.0" y="405.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">walk</tspan></text>
+</g>
+<rect class="surface" x="441.0" y="380.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="realbg" x="441.0" y="380.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="477.0" y="405.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<rect class="surface" x="542.0" y="380.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="walk" x="542.0" y="380.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="walkt" x="578.0" y="405.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">walk</tspan></text>
+</g>
+<rect class="surface" x="643.0" y="380.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="realbg" x="643.0" y="380.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="679.0" y="405.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<rect class="surface" x="744.0" y="380.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="realbg" x="744.0" y="380.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="780.0" y="405.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<circle class="surface" cx="172" cy="400" r="18"/><circle class="curve" cx="172" cy="400" r="16" fill="none" stroke-width="2"/>
+<text class="ink" x="172.0" y="405.0" font-size="15" font-weight="650" text-anchor="middle">s<tspan font-size="10.5" dy="3">0</tspan></text>
+<circle class="surface" cx="908" cy="400" r="18"/><circle class="curve" cx="908" cy="400" r="16" fill="none" stroke-width="2"/>
+<text class="ink" x="908.0" y="405.0" font-size="15" font-weight="650" text-anchor="middle">s<tspan font-size="10.5" dy="3">6</tspan></text>
+<text class="ink2" x="275.0" y="438.0" font-size="13" font-weight="400" text-anchor="middle">7:45</text>
+<text class="ink2" x="376.0" y="438.0" font-size="13" font-weight="400" text-anchor="middle">9:40</text>
+<text class="ink2" x="477.0" y="438.0" font-size="13" font-weight="400" text-anchor="middle">13:45</text>
+<text class="ink2" x="578.0" y="438.0" font-size="13" font-weight="400" text-anchor="middle">16:30</text>
+<text class="ink2" x="679.0" y="438.0" font-size="13" font-weight="400" text-anchor="middle">17:15</text>
+<text class="ink2" x="780.0" y="438.0" font-size="13" font-weight="400" text-anchor="middle">21:00</text>
+<text class="gent" x="36.0" y="485.0" font-size="15" font-weight="650" text-anchor="start">What if?</text>
+<line class="line" x1="188.0" y1="480.0" x2="881.0" y2="480.0" stroke-width="2" />
+<path class="linef" d="M890.0,480.0 l-11,-6 v12 Z"/>
+<rect class="surface" x="239.0" y="460.0" width="72.0" height="40.0" rx="9" />
+<g opacity="0.38">
+<rect class="realbg" x="239.0" y="460.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="275.0" y="485.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<rect class="surface" x="340.0" y="460.0" width="72.0" height="40.0" rx="9" />
+<g opacity="0.38">
+<rect class="walk" x="340.0" y="460.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="walkt" x="376.0" y="485.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">walk</tspan></text>
+</g>
+<rect class="surface" x="441.0" y="460.0" width="72.0" height="40.0" rx="9" />
+<g opacity="0.38">
+<rect class="realbg" x="441.0" y="460.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="477.0" y="485.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<rect class="surface" x="542.0" y="460.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="realbg" x="542.0" y="460.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="578.0" y="485.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<rect class="surface" x="643.0" y="460.0" width="72.0" height="40.0" rx="9" />
+<g opacity="1">
+<rect class="walk" x="643.0" y="460.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="walkt" x="679.0" y="485.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">walk</tspan></text>
+</g>
+<rect class="surface" x="744.0" y="460.0" width="72.0" height="40.0" rx="9" />
+<g opacity="0.38">
+<rect class="realbg" x="744.0" y="460.0" width="72.0" height="40.0" rx="9" stroke-width="2"/>
+<text class="realt" x="780.0" y="485.0" font-size="18" font-weight="650" text-anchor="middle">Ô<tspan font-size="11.5" dy="4">meal</tspan></text>
+</g>
+<circle class="surface" cx="172" cy="480" r="18"/><circle class="curve" cx="172" cy="480" r="16" fill="none" stroke-width="2"/>
+<text class="ink" x="172.0" y="485.0" font-size="15" font-weight="650" text-anchor="middle">s<tspan font-size="10.5" dy="3">0</tspan></text>
+<circle class="surface" cx="908" cy="480" r="18"/><circle class="curve" cx="908" cy="480" r="16" fill="none" stroke-width="2"/>
+<text class="ink" x="908.0" y="485.0" font-size="15" font-weight="650" text-anchor="middle">?</text>
+<rect class="gens" x="532.0" y="450.0" width="193.0" height="60.0" rx="12" fill="none" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text class="gent" x="628.5" y="532.0" font-size="14.5" font-weight="600" text-anchor="middle">eat first, then walk: how would the evening have gone?</text>
+</svg>

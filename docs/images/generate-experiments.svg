@@ -1,0 +1,440 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" role="img" aria-label="Top: three questions, about cells, a person and an RNA sequence, each answered by a generated dataset. Bottom: of the many experiments one could run, a model generates all of them, the lab runs the few most promising, and the results improve the model."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Ask a question, get the dataset the experiment would have produced</text>
+<rect class="card" x="24.0" y="52.0" width="288.0" height="246.0" rx="10" />
+<text class="ink" x="44.0" y="82.0" font-size="16.5" font-weight="650" text-anchor="start">A dish of cells</text>
+<text class="ink2" x="44.0" y="105.0" font-size="15" font-weight="400" text-anchor="start">What if we switch on</text>
+<text class="ink2" x="44.0" y="125.0" font-size="15" font-weight="400" text-anchor="start">two genes at once?</text>
+<circle class="soft" cx="69" cy="189" r="12"/><circle class="old" cx="69" cy="189" r="4.5"/>
+<circle class="soft" cx="97" cy="187" r="12"/><circle class="old" cx="97" cy="187" r="4.5"/>
+<circle class="soft" cx="68" cy="215" r="12"/><circle class="old" cx="68" cy="215" r="4.5"/>
+<circle class="soft" cx="99" cy="214" r="12"/><circle class="old" cx="99" cy="214" r="4.5"/>
+<circle class="soft" cx="84" cy="202" r="12"/><circle class="old" cx="84" cy="202" r="4.5"/>
+<line class="line" x1="127.0" y1="202.0" x2="151.0" y2="202.0" stroke-width="2.5" />
+<path class="linef" d="M160.0,202.0 l-11,-6 v12 Z"/>
+<rect class="genbg" x="168.0" y="152.0" width="124.0" height="100.0" rx="8" stroke-width="1.5"/>
+<rect class="gen" x="176.0" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.53"/>
+<rect class="gen" x="189.6" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.49"/>
+<rect class="gen" x="203.2" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.42"/>
+<rect class="gen" x="216.8" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.66"/>
+<rect class="gen" x="230.4" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.08"/>
+<rect class="gen" x="244.0" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.52"/>
+<rect class="gen" x="257.6" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="271.2" y="159.0" width="12.0" height="11.0" rx="1.5" opacity="0.81"/>
+<rect class="gen" x="176.0" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="189.6" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="1.00"/>
+<rect class="gen" x="203.2" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="0.39"/>
+<rect class="gen" x="216.8" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="0.69"/>
+<rect class="gen" x="230.4" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="0.10"/>
+<rect class="gen" x="244.0" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="0.44"/>
+<rect class="gen" x="257.6" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="271.2" y="171.5" width="12.0" height="11.0" rx="1.5" opacity="0.79"/>
+<rect class="gen" x="176.0" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.28"/>
+<rect class="gen" x="189.6" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.86"/>
+<rect class="gen" x="203.2" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.50"/>
+<rect class="gen" x="216.8" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.72"/>
+<rect class="gen" x="230.4" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.15"/>
+<rect class="gen" x="244.0" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.80"/>
+<rect class="gen" x="257.6" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.19"/>
+<rect class="gen" x="271.2" y="184.0" width="12.0" height="11.0" rx="1.5" opacity="0.77"/>
+<rect class="gen" x="176.0" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.17"/>
+<rect class="gen" x="189.6" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.99"/>
+<rect class="gen" x="203.2" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.66"/>
+<rect class="gen" x="216.8" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.71"/>
+<rect class="gen" x="230.4" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.11"/>
+<rect class="gen" x="244.0" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.71"/>
+<rect class="gen" x="257.6" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="271.2" y="196.5" width="12.0" height="11.0" rx="1.5" opacity="0.80"/>
+<rect class="gen" x="176.0" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.34"/>
+<rect class="gen" x="189.6" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.99"/>
+<rect class="gen" x="203.2" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.36"/>
+<rect class="gen" x="216.8" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.86"/>
+<rect class="gen" x="230.4" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="244.0" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.71"/>
+<rect class="gen" x="257.6" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="271.2" y="209.0" width="12.0" height="11.0" rx="1.5" opacity="0.58"/>
+<rect class="gen" x="176.0" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="0.24"/>
+<rect class="gen" x="189.6" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="1.00"/>
+<rect class="gen" x="203.2" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="0.28"/>
+<rect class="gen" x="216.8" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="0.58"/>
+<rect class="gen" x="230.4" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="0.15"/>
+<rect class="gen" x="244.0" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="0.54"/>
+<rect class="gen" x="257.6" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="0.32"/>
+<rect class="gen" x="271.2" y="221.5" width="12.0" height="11.0" rx="1.5" opacity="0.97"/>
+<rect class="gen" x="176.0" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="0.23"/>
+<rect class="gen" x="189.6" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="1.00"/>
+<rect class="gen" x="203.2" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="0.32"/>
+<rect class="gen" x="216.8" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="0.60"/>
+<rect class="gen" x="230.4" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="0.24"/>
+<rect class="gen" x="244.0" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="0.64"/>
+<rect class="gen" x="257.6" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="0.07"/>
+<rect class="gen" x="271.2" y="234.0" width="12.0" height="11.0" rx="1.5" opacity="0.72"/>
+<text class="gent" x="230.0" y="274.0" font-size="13.5" font-weight="650" text-anchor="middle">generated:</text>
+<text class="ink2" x="230.0" y="290.0" font-size="13" font-weight="400" text-anchor="middle">gene activity, cell by cell</text>
+<rect class="card" x="336.0" y="52.0" width="288.0" height="246.0" rx="10" />
+<text class="ink" x="356.0" y="82.0" font-size="16.5" font-weight="650" text-anchor="start">A person with diabetes</text>
+<text class="ink2" x="356.0" y="105.0" font-size="15" font-weight="400" text-anchor="start">What if they go for a walk</text>
+<text class="ink2" x="356.0" y="125.0" font-size="15" font-weight="400" text-anchor="start">after dinner?</text>
+<circle class="soft" cx="396" cy="202" r="22"/><circle class="old" cx="396" cy="196.5" r="5.9"/><path class="old" d="M385.0,215.2 a11.0,10.1 0 0 1 22,0 Z"/>
+<line class="line" x1="439.0" y1="202.0" x2="463.0" y2="202.0" stroke-width="2.5" />
+<path class="linef" d="M472.0,202.0 l-11,-6 v12 Z"/>
+<rect class="genbg" x="480.0" y="152.0" width="124.0" height="100.0" rx="8" stroke-width="1.5"/>
+<polyline class="gens" points="488.0,230.4 491.7,226.0 495.4,222.6 499.2,220.0 502.9,218.1 506.6,216.8 510.3,216.0 514.1,215.6 517.8,215.5 521.5,215.7 525.2,216.2 529.0,216.9 532.7,217.7 536.4,218.6 540.1,219.6 543.9,220.7 547.6,221.9 551.3,223.1 555.0,224.3 558.8,225.5 562.5,226.8 566.2,228.0 569.9,229.2 573.7,230.4 577.4,231.6 581.1,232.7 584.8,233.9 588.6,235.0 592.3,236.0 596.0,237.1" fill="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>
+<polyline class="gens" points="488.0,230.4 491.7,224.9 495.4,220.5 499.2,217.1 502.9,214.5 506.6,212.7 510.3,211.4 514.1,210.7 517.8,210.3 521.5,210.3 525.2,210.6 529.0,211.1 532.7,211.8 536.4,212.7 540.1,213.7 543.9,214.7 547.6,215.8 551.3,217.0 555.0,218.2 558.8,219.4 562.5,220.6 566.2,221.8 569.9,223.0 573.7,224.2 577.4,225.4 581.1,226.5 584.8,227.6 588.6,228.6 592.3,229.7 596.0,230.7" fill="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>
+<polyline class="gens" points="488.0,230.4 491.7,223.7 495.4,218.4 499.2,214.2 502.9,210.9 506.6,208.6 510.3,206.9 514.1,205.7 517.8,205.1 521.5,204.9 525.2,205.0 529.0,205.4 532.7,206.0 536.4,206.8 540.1,207.7 543.9,208.7 547.6,209.8 551.3,210.9 555.0,212.1 558.8,213.3 562.5,214.5 566.2,215.7 569.9,216.9 573.7,218.0 577.4,219.2 581.1,220.2 584.8,221.3 588.6,222.3 592.3,223.3 596.0,224.2" fill="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>
+<polyline class="gens" points="488.0,230.4 491.7,222.5 495.4,216.2 499.2,211.2 502.9,207.4 506.6,204.4 510.3,202.3 514.1,200.8 517.8,199.9 521.5,199.5 525.2,199.4 529.0,199.7 532.7,200.2 536.4,200.9 540.1,201.7 543.9,202.7 547.6,203.8 551.3,204.9 555.0,206.0 558.8,207.2 562.5,208.4 566.2,209.6 569.9,210.7 573.7,211.8 577.4,212.9 581.1,214.0 584.8,215.0 588.6,216.0 592.3,216.9 596.0,217.8" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polyline class="gens" points="488.0,230.4 491.7,221.4 495.4,214.1 499.2,208.3 502.9,203.8 506.6,200.3 510.3,197.7 514.1,195.9 517.8,194.7 521.5,194.1 525.2,193.8 529.0,194.0 532.7,194.4 536.4,195.0 540.1,195.8 543.9,196.7 547.6,197.7 551.3,198.8 555.0,200.0 558.8,201.1 562.5,202.3 566.2,203.4 569.9,204.6 573.7,205.7 577.4,206.7 581.1,207.8 584.8,208.7 588.6,209.7 592.3,210.6 596.0,211.4" fill="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>
+<polyline class="gens" points="488.0,230.4 491.7,220.2 495.4,212.0 499.2,205.4 502.9,200.2 506.6,196.2 510.3,193.2 514.1,191.0 517.8,189.6 521.5,188.7 525.2,188.3 529.0,188.2 532.7,188.5 536.4,189.1 540.1,189.8 543.9,190.7 547.6,191.7 551.3,192.8 555.0,193.9 558.8,195.0 562.5,196.1 566.2,197.3 569.9,198.4 573.7,199.5 577.4,200.5 581.1,201.5 584.8,202.5 588.6,203.3 592.3,204.2 596.0,205.0" fill="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>
+<polyline class="gens" points="488.0,230.4 491.7,219.1 495.4,209.8 499.2,202.5 502.9,196.6 506.6,192.1 510.3,188.6 514.1,186.1 517.8,184.4 521.5,183.3 525.2,182.7 529.0,182.5 532.7,182.7 536.4,183.2 540.1,183.8 543.9,184.7 547.6,185.6 551.3,186.7 555.0,187.8 558.8,188.9 562.5,190.0 566.2,191.1 569.9,192.2 573.7,193.3 577.4,194.3 581.1,195.3 584.8,196.2 588.6,197.0 592.3,197.8 596.0,198.5" fill="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>
+<text class="gent" x="542.0" y="274.0" font-size="13.5" font-weight="650" text-anchor="middle">generated:</text>
+<text class="ink2" x="542.0" y="290.0" font-size="13" font-weight="400" text-anchor="middle">glucose over the evening</text>
+<rect class="card" x="648.0" y="52.0" width="288.0" height="246.0" rx="10" />
+<text class="ink" x="668.0" y="82.0" font-size="16.5" font-weight="650" text-anchor="start">A stretch of RNA</text>
+<text class="ink2" x="668.0" y="105.0" font-size="15" font-weight="400" text-anchor="start">What if one letter</text>
+<text class="ink2" x="668.0" y="125.0" font-size="15" font-weight="400" text-anchor="start">changes?</text>
+<rect class="soft" x="671.0" y="191.0" width="14.0" height="22.0" rx="3" />
+<text class="ink2" x="678.0" y="207.0" font-size="13" font-weight="400" text-anchor="middle">G</text>
+<rect class="soft" x="686.0" y="191.0" width="14.0" height="22.0" rx="3" />
+<text class="ink2" x="693.0" y="207.0" font-size="13" font-weight="400" text-anchor="middle">T</text>
+<rect class="realbg" x="701.0" y="191.0" width="14.0" height="22.0" rx="3" />
+<text class="realt" x="708.0" y="207.0" font-size="13" font-weight="650" text-anchor="middle">A</text>
+<rect class="soft" x="716.0" y="191.0" width="14.0" height="22.0" rx="3" />
+<text class="ink2" x="723.0" y="207.0" font-size="13" font-weight="400" text-anchor="middle">A</text>
+<rect class="soft" x="731.0" y="191.0" width="14.0" height="22.0" rx="3" />
+<text class="ink2" x="738.0" y="207.0" font-size="13" font-weight="400" text-anchor="middle">G</text>
+<line class="line" x1="751.0" y1="202.0" x2="775.0" y2="202.0" stroke-width="2.5" />
+<path class="linef" d="M784.0,202.0 l-11,-6 v12 Z"/>
+<rect class="genbg" x="792.0" y="152.0" width="124.0" height="100.0" rx="8" stroke-width="1.5"/>
+<line class="gens" x1="802.0" y1="176.0" x2="870.0" y2="176.0" stroke-width="2" />
+<rect class="gen" x="802.0" y="167.0" width="16.0" height="18.0" rx="3" />
+<rect class="gen" x="828.0" y="167.0" width="16.0" height="18.0" rx="3" />
+<rect class="gen" x="854.0" y="167.0" width="16.0" height="18.0" rx="3" />
+<text class="gent" x="893.0" y="181.0" font-size="14" font-weight="650" text-anchor="middle">30%</text>
+<line class="gens" x1="802.0" y1="222.0" x2="870.0" y2="222.0" stroke-width="2" />
+<rect class="gen" x="802.0" y="213.0" width="16.0" height="18.0" rx="3" />
+<rect class="gen" x="854.0" y="213.0" width="16.0" height="18.0" rx="3" />
+<text class="gent" x="893.0" y="227.0" font-size="14" font-weight="650" text-anchor="middle">70%</text>
+<text class="gent" x="854.0" y="274.0" font-size="13.5" font-weight="650" text-anchor="middle">generated:</text>
+<text class="ink2" x="854.0" y="290.0" font-size="13" font-weight="400" text-anchor="middle">which pieces are kept</text>
+<text class="ink" x="24.0" y="338.0" font-size="20" font-weight="650" text-anchor="start">Why it helps: the computer explores, the lab confirms</text>
+<rect class="card" x="24.0" y="356.0" width="912.0" height="232.0" rx="10" />
+<rect class="soft" x="56.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="75.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="94.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="113.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="132.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="151.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="170.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="189.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="208.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="227.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="246.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="265.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="56.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="75.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="94.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="113.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="132.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="151.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="170.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="189.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="208.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="227.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="246.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="265.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="56.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="75.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="94.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="113.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="132.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="151.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="170.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="189.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="208.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="227.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="246.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="265.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="56.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="75.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="94.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="113.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="132.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="151.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="170.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="189.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="208.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="227.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="246.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="265.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="56.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="75.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="94.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="113.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="132.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="151.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="170.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="189.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="208.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="227.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="246.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="265.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="56.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="75.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="94.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="113.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="132.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="151.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="170.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="189.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="208.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="227.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="246.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="265.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<text class="ink" x="169.0" y="384.0" font-size="16" font-weight="650" text-anchor="middle">Every experiment you could run</text>
+<text class="ink2" x="169.0" y="404.0" font-size="13.5" font-weight="400" text-anchor="middle">far too many to do them all</text>
+<rect class="soft" x="366.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="366.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.34"/>
+<rect class="soft" x="385.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="385.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.13"/>
+<rect class="soft" x="404.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="404.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="1.00"/>
+<rect class="soft" x="423.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="423.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.28"/>
+<rect class="soft" x="442.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="442.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.30"/>
+<rect class="soft" x="461.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="461.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.18"/>
+<rect class="soft" x="480.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="480.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.50"/>
+<rect class="soft" x="499.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="499.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.14"/>
+<rect class="soft" x="518.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="518.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.22"/>
+<rect class="soft" x="537.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="537.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.14"/>
+<rect class="soft" x="556.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="556.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.62"/>
+<rect class="soft" x="575.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="575.0" y="416.0" width="16.0" height="16.0" rx="3" opacity="0.43"/>
+<rect class="soft" x="366.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="366.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.32"/>
+<rect class="soft" x="385.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="385.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="1.00"/>
+<rect class="soft" x="404.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="404.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.17"/>
+<rect class="soft" x="423.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="423.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.17"/>
+<rect class="soft" x="442.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="442.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.71"/>
+<rect class="soft" x="461.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="461.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.57"/>
+<rect class="soft" x="480.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="480.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.21"/>
+<rect class="soft" x="499.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="499.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.25"/>
+<rect class="soft" x="518.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="518.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.11"/>
+<rect class="soft" x="537.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="537.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.43"/>
+<rect class="soft" x="556.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="556.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.53"/>
+<rect class="soft" x="575.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="575.0" y="435.0" width="16.0" height="16.0" rx="3" opacity="0.44"/>
+<rect class="soft" x="366.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="366.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.47"/>
+<rect class="soft" x="385.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="385.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.34"/>
+<rect class="soft" x="404.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="404.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.35"/>
+<rect class="soft" x="423.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="423.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.56"/>
+<rect class="soft" x="442.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="442.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.61"/>
+<rect class="soft" x="461.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="461.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.23"/>
+<rect class="soft" x="480.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="480.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.54"/>
+<rect class="soft" x="499.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="499.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.22"/>
+<rect class="soft" x="518.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="518.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.28"/>
+<rect class="soft" x="537.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="537.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.82"/>
+<rect class="soft" x="556.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="556.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.12"/>
+<rect class="soft" x="575.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="575.0" y="454.0" width="16.0" height="16.0" rx="3" opacity="0.48"/>
+<rect class="soft" x="366.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="366.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.24"/>
+<rect class="soft" x="385.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="385.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.38"/>
+<rect class="soft" x="404.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="404.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.24"/>
+<rect class="soft" x="423.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="423.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.41"/>
+<rect class="soft" x="442.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="442.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.35"/>
+<rect class="soft" x="461.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="461.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="1.00"/>
+<rect class="soft" x="480.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="480.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.28"/>
+<rect class="soft" x="499.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="499.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.54"/>
+<rect class="soft" x="518.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="518.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.68"/>
+<rect class="soft" x="537.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="537.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.23"/>
+<rect class="soft" x="556.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="556.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.12"/>
+<rect class="soft" x="575.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="575.0" y="473.0" width="16.0" height="16.0" rx="3" opacity="0.41"/>
+<rect class="soft" x="366.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="366.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.24"/>
+<rect class="soft" x="385.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="385.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.15"/>
+<rect class="soft" x="404.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="404.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.16"/>
+<rect class="soft" x="423.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="423.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.45"/>
+<rect class="soft" x="442.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="442.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.60"/>
+<rect class="soft" x="461.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="461.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.75"/>
+<rect class="soft" x="480.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="480.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.83"/>
+<rect class="soft" x="499.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="499.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.61"/>
+<rect class="soft" x="518.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="518.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.17"/>
+<rect class="soft" x="537.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="537.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.51"/>
+<rect class="soft" x="556.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="556.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.35"/>
+<rect class="soft" x="575.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="575.0" y="492.0" width="16.0" height="16.0" rx="3" opacity="0.39"/>
+<rect class="soft" x="366.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="366.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.83"/>
+<rect class="soft" x="385.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="385.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.44"/>
+<rect class="soft" x="404.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="404.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.62"/>
+<rect class="soft" x="423.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="423.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.50"/>
+<rect class="soft" x="442.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="442.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.50"/>
+<rect class="soft" x="461.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="461.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.14"/>
+<rect class="soft" x="480.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="480.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.24"/>
+<rect class="soft" x="499.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="499.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.21"/>
+<rect class="soft" x="518.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="518.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.76"/>
+<rect class="soft" x="537.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="537.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.15"/>
+<rect class="soft" x="556.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="556.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.40"/>
+<rect class="soft" x="575.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="gen" x="575.0" y="511.0" width="16.0" height="16.0" rx="3" opacity="0.53"/>
+<text class="ink" x="479.0" y="384.0" font-size="16" font-weight="650" text-anchor="middle">Generate them all</text>
+<text class="ink2" x="479.0" y="404.0" font-size="13.5" font-weight="400" text-anchor="middle">the stronger the color, the more promising</text>
+<rect class="soft" x="676.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="695.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="714.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="real" x="714.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="733.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="752.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="771.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="790.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="809.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="828.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="847.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="866.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="885.0" y="416.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="676.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="695.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="real" x="695.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="714.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="733.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="752.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="771.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="790.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="809.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="828.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="847.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="866.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="885.0" y="435.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="676.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="695.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="714.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="733.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="752.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="771.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="790.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="809.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="828.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="847.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="866.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="885.0" y="454.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="676.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="695.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="714.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="733.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="752.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="771.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="real" x="771.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="790.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="809.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="828.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="847.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="866.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="885.0" y="473.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="676.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="695.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="714.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="733.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="752.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="771.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="790.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="real" x="790.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="809.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="828.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="847.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="866.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="885.0" y="492.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="676.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="695.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="714.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="733.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="752.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="771.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="790.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="809.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="828.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="847.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="866.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<rect class="soft" x="885.0" y="511.0" width="16.0" height="16.0" rx="3" />
+<text class="ink" x="789.0" y="384.0" font-size="16" font-weight="650" text-anchor="middle">Run the best few for real</text>
+<text class="ink2" x="789.0" y="404.0" font-size="13.5" font-weight="400" text-anchor="middle">and save the rest of the budget</text>
+<line class="line" x1="300.0" y1="472.0" x2="341.0" y2="472.0" stroke-width="2.5" />
+<path class="linef" d="M350.0,472.0 l-11,-6 v12 Z"/>
+<line class="line" x1="610.0" y1="472.0" x2="651.0" y2="472.0" stroke-width="2.5" />
+<path class="linef" d="M660.0,472.0 l-11,-6 v12 Z"/>
+<path class="line" d="M789,536 V558 H479 V547" fill="none" stroke-width="2.5" stroke-linejoin="round"/><path class="linef" d="M479,536 l-6,11 h12 Z"/>
+<text class="ink2" x="634.0" y="578.0" font-size="14" font-weight="400" text-anchor="middle">the new measurements check the model and improve it</text>
+</svg>
