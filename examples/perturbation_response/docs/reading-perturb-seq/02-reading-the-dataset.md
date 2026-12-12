@@ -93,7 +93,7 @@ The label is the raw material of the condition $z_p$. Crucially it has **structu
 
 A dataset split is where the *scientific question* becomes a *measurable task*. The pipeline writes two splits; the headline one is `combo`, built to test genetic-interaction generalization.
 
-The rule: **hold out whole combinations whose two singles are both seen in training.** That way the model goes into the test having learned each gene's solo effect, and is asked to predict what they do *together*, which (Part 1) is roughly half emergent and cannot be reached by adding the singles. Control and singles always go to training (the baseline and the building blocks must be available).
+The rule: **hold out whole combinations whose two singles are both seen in training.** That way the model goes into the test having learned each gene's solo effect, and is asked to predict what they do *together*, which (Part 1) is close to the sum of the two solo effects but departs from it, most visibly in size. Control and singles always go to training (the baseline and the building blocks must be available).
 
 In the slice that yields:
 
@@ -103,7 +103,7 @@ In the slice that yields:
 | **val** | **CEBPE+RUNX1T1** | 396 |
 | **test** | **TBX2+TBX3** | 393 |
 
-Read the test row as the actual exam question: *the model has seen TBX2 alone and TBX3 alone during training, but never TBX2+TBX3. Predict the distribution of cell states that combination produces.* Success means anticipating the emergent half of the response, scored by effect size (Part 4). The split is **at the perturbation level**, not the cell level: every cell of `TBX2+TBX3` is held out together, so there is no leakage of the combination into training. (The pipeline also writes a simpler `cells` split, a random per-cell hold-out where all perturbations are seen, as a sanity baseline; the `combo` split is the real benchmark.)
+Read the test row as the actual exam question: *the model has seen TBX2 alone and TBX3 alone during training, but never TBX2+TBX3. Predict the distribution of cell states that combination produces.* Success is scored by effect size (Part 4), and the demanding part is doing better than adding the two singles, which means anticipating the interaction. The split is **at the perturbation level**, not the cell level: every cell of `TBX2+TBX3` is held out together, so there is no leakage of the combination into training. (The pipeline also writes a simpler `cells` split, a random per-cell hold-out where all perturbations are seen, as a sanity baseline; the `combo` split is the real benchmark.)
 
 > **Why so few in val/test here.** With only three combinations in the slice, the split gives one combination each to val and test. The full Norman run has **131 combinations**, so the same rule produces a properly populated split. The slice is for understanding the *mechanism*; the production run is where the numbers get statistically meaningful.
 
@@ -114,6 +114,6 @@ Read the test row as the actual exam question: *the model has seen TBX2 alone an
 - The model sees, per cell: raw integer **`counts`** (70% zeros from dropout, biological and technical), a **`libsize`** covariate (a 10× technical depth spread, median 14,200), a **`pert_id`** label (structured: combos are made of singles), and an **`is_control`** flag.
 - **Raw counts are kept** because the decoder's likelihood and the success metric live in count space; **normalized `hvg_X`** (log1p-CP10K) is what feeds tokens.
 - **Controls** supply the baseline $z_b$ (population-level, because the assay is destructive) and the reference for every "what changed" comparison.
-- The **`combo` split** operationalizes the genetic-interaction question: hold out whole combinations whose singles are seen, and ask the model to predict the emergent joint response.
+- The **`combo` split** operationalizes the genetic-interaction question: hold out whole combinations whose singles are seen, and ask the model to predict the joint response, where the bar is the sum of the two singles.
 
 Next: [Part 3: from a cell to tokens](03-tokenization.md), where the 2,000-gene normalized vector becomes the `(50, 40)` token tensor the JEPA encoder reads.

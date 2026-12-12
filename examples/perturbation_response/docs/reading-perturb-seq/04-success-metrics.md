@@ -57,7 +57,9 @@ flowchart LR
     class CORR accent;
 ```
 
-**The exam question, concretely.** Recall the slice's held-out test combination, **TBX2+TBX3** (Part 2). The model trained on TBX2 alone and TBX3 alone, never the pair. At test time it predicts the pair's effect $\hat\Delta_{\text{TBX2+TBX3}}$, and we score it against the true $\Delta$ on the combination's top-DE genes. Since roughly **half of those top genes are emergent**, that is, present in the combination but in neither single (Part 1), a model that merely adds the two single effects is *guaranteed* to miss them and score poorly. Effect size on a held-out combination is the sharpest test of whether the model learned genetic interaction.
+**The exam question, concretely.** Recall the slice's held-out test combination, **TBX2+TBX3** (Part 2). The model trained on TBX2 alone and TBX3 alone, never the pair. At test time it predicts the pair's effect $\hat\Delta_{\text{TBX2+TBX3}}$, and we score it against the true $\Delta$ on the combination's top-DE genes. The answer to beat needs no model at all: add the two single effects. It is a strong answer, because the singles already point to most of the genes the pair moves (Part 1). On the full dataset's twenty held-out pairs it scores an average correlation of $0.961$, and $0.99$ on TBX2+TBX3 itself, and no learned model in this project has passed it yet ([round 7 of the results](../results/round-07-additive-reference.md)).
+
+Two lessons follow. A high correlation on a held-out pair does not by itself show that a model learned genetic interaction, so every model is read against the additive answer. And correlation ignores size, which is where much of the interaction lives: TBX2+TBX3 moves only about 80% as far as its singles add up to, and the correlation cannot see that. The project therefore also reports a size-aware error, $e_p = \lVert \hat\Delta_p - \Delta_p \rVert / \lVert \Delta_p \rVert$ over the same genes, the length of the prediction's error as a fraction of the length of the true change. Predicting no change scores $1$ and a perfect prediction scores $0$. The additive answer averages $0.289$, and what is left of that after sampling noise is the interaction a model would have to learn ([round 8](../results/round-08-size-aware-endpoint.md)).
 
 ---
 
@@ -99,7 +101,7 @@ A single number hides which failure you are in. Effect size is the **headline**:
 
 Across four chapters we read Norman 2019 end to end:
 
-- **[Part 1](01-what-is-perturb-seq.md).** The experiment: CRISPR-*activate* genes in identical K562 cells, read whole-transcriptome counts; single and paired perturbations; the **intervention** is "drive gene(s) up," and combinations exist to measure **genetic interaction** (roughly half the combination response is emergent).
+- **[Part 1](01-what-is-perturb-seq.md).** The experiment: CRISPR-*activate* genes in identical K562 cells, read whole-transcriptome counts; single and paired perturbations; the **intervention** is "drive gene(s) up," and combinations exist to measure **genetic interaction**, how far a pair's response departs from the sum of its singles.
 - **[Part 2](02-reading-the-dataset.md).** The data as arrays: integer **counts** (70% dropout), the **library-size** covariate (median 14,200), **controls** as the population baseline $z_b$, structured perturbation labels, and the **`combo` split** that holds out whole unseen combinations.
 - **[Part 3](03-tokenization.md).** A cell's 2,000-gene vector becomes **50 tokens × 40 genes** via a deterministic gene partition (the gene-space `patchify`), enabling masked-prediction pretraining and yielding **one latent $z$ per cell**.
 - **[Part 4](04-success-metrics.md).** Score the **change, not the state**: **effect size** (Pearson of predicted vs true differential expression on top-DE genes), kept honest by **calibration** and **data efficiency**.

@@ -59,7 +59,7 @@ Activate gene A alone: you get some response. Activate gene B alone: another res
 
 This is **epistasis**, genes acting non-additively, and it is everywhere in biology (it is why drug combinations can do more than either drug, and why disease often needs more than one hit). Norman built the dataset to *measure* it at scale: by profiling singles and their pairs in the same experiment, you can ask, for each pair, "is the combination additive, or emergent?"
 
-> **A worked example from the slice.** Take the pair **TBX2+TBX3** (two related developmental transcription factors). We can ask how much of the combination's strongest response is "explained" by its two singles. Of the combination's top 25 differentially-expressed genes, i.e. the 25 genes it moved most, only **11 are shared with either single's top genes; 14 are novel**, appearing in the *combination* that neither TBX2 nor TBX3 produced alone. The pair drives the cell somewhere new. (CEBPE+RUNX1T1 and CNN1+ETS2 show the same pattern: roughly half emergent.) That emergent half is the signal a model that merely *adds* single-gene effects would miss entirely.
+> **A worked example from the slice.** Take the pair **TBX2+TBX3** (two related developmental transcription factors). We can ask how much of the combination's strongest response is "explained" by its two singles. Of the combination's top 25 differentially-expressed genes, **21 are already among the top 25 of TBX2 alone or TBX3 alone**. So the singles tell you most of *which* genes move. What they get wrong is *how far*. Add the two single effects together and you overshoot: along the direction the singles point, the pair moves only about 80% as far as the sum, and the error of the additive guess is a little over a quarter of the size of the pair's whole effect. The two genes are closely related, and overlapping targets would be a natural explanation, though this measurement alone cannot show it. CEBPE+RUNX1T1 shows the same thing more strongly, moving about two thirds as far as the sum. CNN1+ETS2 comes closer to adding up, at about 94%. Genetic interaction in these pairs is mostly a matter of *how much*, on top of a pattern the singles already draw.
 
 ```mermaid
 flowchart LR
@@ -68,7 +68,7 @@ flowchart LR
     AB["activate TBX2+TBX3<br/>(combination)"] --> RAB["response AB"]
     RA -.->|"additive guess:<br/>A + B"| GUESS["predicted AB"]
     RB -.-> GUESS
-    GUESS -->|"~14 of top-25 genes<br/>NOT predicted"| EMERGE["emergent response<br/>(genetic interaction)"]
+    GUESS -->|"right genes,<br/>about 25% too large"| EMERGE["the difference<br/>(genetic interaction)"]
     RAB --> EMERGE
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
@@ -76,7 +76,7 @@ flowchart LR
     class EMERGE accent;
 ```
 
-This is why the dataset's headline test, built into our pipeline's data split (Chapter 2), is **predict an unseen combination from its seen singles.** A model that has learned real biology should anticipate at least some of the emergent half; a model that only memorized single-gene effects cannot. It is the sharpest possible probe of whether a model understands genetic interaction, and it is exactly the [combinatorial generalization](../../../../docs/generative_jepa/11-application-computational-biology.md) the generative JEPA is meant to demonstrate.
+This is why the dataset's headline test, built into our pipeline's data split (Chapter 2), is **predict an unseen combination from its seen singles.** Simply adding the singles is already a strong answer to that test, strong enough that no learned model in this project has beaten it yet ([round 7 of the results](../results/round-07-additive-reference.md)). What a model can add is the interaction: how far the pair departs from the sum, in size and, for some pairs, in direction. Predicting that departure is what would show a model understands how genes work together, and it is exactly the [combinatorial generalization](../../../../docs/generative_jepa/11-application-computational-biology.md) the generative JEPA is meant to demonstrate.
 
 ---
 
@@ -97,6 +97,6 @@ But the interesting biology is the *rest* of the cascade: the genes that move be
 - **Perturb-seq** = activate specific genes in otherwise-identical cells, then read every cell's whole-transcriptome counts. Norman 2019: K562 cells, CRISPR *activation*, 287 perturbations as the paper counts guide constructs, which merge to 237 perturbation classes once a gene's two guide orientations are treated as one: 105 singles, 131 pairs, and the control.
 - The **intervention** is "drive gene X (and maybe Y) up." It shows up first as X's own expression rising, then as a coordinated downstream cascade, which is the thing worth predicting.
 - **Identical cells, variable responses** is why the model must predict a *distribution* (Gap G1), not a point.
-- **Combinations** exist to measure **genetic interaction**: the emergent, non-additive response a pair produces. "Predict an unseen combination" is the dataset's sharpest generalization test. In our slice, combinations are roughly half emergent.
+- **Combinations** exist to measure **genetic interaction**: the emergent, non-additive response a pair produces. "Predict an unseen combination" is the dataset's sharpest generalization test. In our slice, the singles already point to most of the genes a pair moves, and the interaction lies mainly in how far those genes move.
 
 Next: [Part 2: reading the dataset as model input](02-reading-the-dataset.md), where these ideas become concrete arrays: counts, library size, dropout, controls, and the split that turns "predict an unseen combination" into a train/test partition.
