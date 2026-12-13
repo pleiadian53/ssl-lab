@@ -1,0 +1,291 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 712" role="img" aria-label="Top: the model turns untreated cells into vectors with an encoder, moves the vectors with a transition that knows which genes are switched on, and turns them into generated cells with a decoder. Below: the two references, a conditional VAE trained from scratch and the sum of the two single-gene effects. Right: predicted and measured changes compared, with scores 0.921, 0.939 and 0.961. Bottom: the model is improved by changing one stage, training with three seeds, scoring on the same twenty pairs and keeping real gains."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="712.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Three ways to predict an experiment nobody has run</text>
+<rect class="card" x="24.0" y="52.0" width="640.0" height="248.0" rx="10" />
+<text class="ink" x="44.0" y="82.0" font-size="17" font-weight="650" text-anchor="start">Our model, in three stages</text>
+<circle class="soft" cx="63" cy="159" r="12"/><circle class="old" cx="63" cy="159" r="4.5"/>
+<circle class="soft" cx="91" cy="157" r="12"/><circle class="old" cx="91" cy="157" r="4.5"/>
+<circle class="soft" cx="62" cy="185" r="12"/><circle class="old" cx="62" cy="185" r="4.5"/>
+<circle class="soft" cx="93" cy="184" r="12"/><circle class="old" cx="93" cy="184" r="4.5"/>
+<circle class="soft" cx="78" cy="172" r="12"/><circle class="old" cx="78" cy="172" r="4.5"/>
+<text class="ink2" x="78.0" y="222.0" font-size="13.5" font-weight="400" text-anchor="middle">untreated</text>
+<text class="ink2" x="78.0" y="238.0" font-size="13.5" font-weight="400" text-anchor="middle">cells</text>
+<line class="line" x1="112.0" y1="172.0" x2="125.0" y2="172.0" stroke-width="2.5" />
+<path class="linef" d="M134.0,172.0 l-11,-6 v12 Z"/>
+<rect class="genbg" x="138.0" y="144.0" width="84.0" height="56.0" rx="8" stroke-width="1.8"/>
+<text class="gent" x="180.0" y="177.0" font-size="15.5" font-weight="650" text-anchor="middle">encoder</text>
+<line class="line" x1="226.0" y1="172.0" x2="239.0" y2="172.0" stroke-width="2.5" />
+<path class="linef" d="M248.0,172.0 l-11,-6 v12 Z"/>
+<rect class="soft" x="252.0" y="112.0" width="168.0" height="120.0" rx="8" />
+<line class="gens" x1="282.1" y1="191.1" x2="362.5" y2="133.5" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="282.1" cy="191.1" r="4"/><circle class="gen" cx="362.5" cy="133.5" r="4.5"/>
+<line class="gens" x1="286.4" y1="205.9" x2="373.1" y2="140.4" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="286.4" cy="205.9" r="4"/><circle class="gen" cx="373.1" cy="140.4" r="4.5"/>
+<line class="gens" x1="303.0" y1="205.9" x2="388.3" y2="141.2" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="303.0" cy="205.9" r="4"/><circle class="gen" cx="388.3" cy="141.2" r="4.5"/>
+<line class="gens" x1="293.9" y1="216.6" x2="383.5" y2="154.2" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="293.9" cy="216.6" r="4"/><circle class="gen" cx="383.5" cy="154.2" r="4.5"/>
+<line class="gens" x1="273.2" y1="206.5" x2="367.2" y2="137.2" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="273.2" cy="206.5" r="4"/><circle class="gen" cx="367.2" cy="137.2" r="4.5"/>
+<line class="gens" x1="288.0" y1="208.1" x2="375.9" y2="142.5" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="288.0" cy="208.1" r="4"/><circle class="gen" cx="375.9" cy="142.5" r="4.5"/>
+<line class="gens" x1="282.4" y1="192.1" x2="373.5" y2="121.6" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="282.4" cy="192.1" r="4"/><circle class="gen" cx="373.5" cy="121.6" r="4.5"/>
+<line class="gens" x1="289.3" y1="222.0" x2="376.0" y2="160.9" stroke-width="1.2" opacity=".45"/>
+<circle class="old" cx="289.3" cy="222.0" r="4"/><circle class="gen" cx="376.0" cy="160.9" r="4.5"/>
+<text class="gent" x="336.0" y="102.0" font-size="15.5" font-weight="650" text-anchor="middle">transition</text>
+<rect class="walk" x="269.0" y="236.0" width="134.0" height="28.0" rx="14" stroke-width="1.5"/>
+<text class="walkt" x="336.0" y="255.0" font-size="13.5" font-weight="600" text-anchor="middle">switch on A and B</text>
+<line class="line" x1="424.0" y1="172.0" x2="437.0" y2="172.0" stroke-width="2.5" />
+<path class="linef" d="M446.0,172.0 l-11,-6 v12 Z"/>
+<rect class="genbg" x="450.0" y="144.0" width="84.0" height="56.0" rx="8" stroke-width="1.8"/>
+<text class="gent" x="492.0" y="177.0" font-size="15.5" font-weight="650" text-anchor="middle">decoder</text>
+<line class="line" x1="538.0" y1="172.0" x2="551.0" y2="172.0" stroke-width="2.5" />
+<path class="linef" d="M560.0,172.0 l-11,-6 v12 Z"/>
+<rect class="gen" x="566.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.73"/>
+<rect class="gen" x="577.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.73"/>
+<rect class="gen" x="588.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.53"/>
+<rect class="gen" x="599.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.21"/>
+<rect class="gen" x="610.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.82"/>
+<rect class="gen" x="621.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.49"/>
+<rect class="gen" x="632.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="643.0" y="139.0" width="9.5" height="9.5" rx="1.5" opacity="0.52"/>
+<rect class="gen" x="566.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="1.00"/>
+<rect class="gen" x="577.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="0.71"/>
+<rect class="gen" x="588.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="0.42"/>
+<rect class="gen" x="599.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="610.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="0.60"/>
+<rect class="gen" x="621.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="0.54"/>
+<rect class="gen" x="632.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="0.11"/>
+<rect class="gen" x="643.0" y="150.0" width="9.5" height="9.5" rx="1.5" opacity="0.53"/>
+<rect class="gen" x="566.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="1.00"/>
+<rect class="gen" x="577.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="0.53"/>
+<rect class="gen" x="588.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="0.47"/>
+<rect class="gen" x="599.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="0.14"/>
+<rect class="gen" x="610.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="0.58"/>
+<rect class="gen" x="621.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="0.57"/>
+<rect class="gen" x="632.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="0.14"/>
+<rect class="gen" x="643.0" y="161.0" width="9.5" height="9.5" rx="1.5" opacity="0.65"/>
+<rect class="gen" x="566.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.75"/>
+<rect class="gen" x="577.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.78"/>
+<rect class="gen" x="588.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.46"/>
+<rect class="gen" x="599.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.10"/>
+<rect class="gen" x="610.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.81"/>
+<rect class="gen" x="621.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.71"/>
+<rect class="gen" x="632.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.28"/>
+<rect class="gen" x="643.0" y="172.0" width="9.5" height="9.5" rx="1.5" opacity="0.57"/>
+<rect class="gen" x="566.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.92"/>
+<rect class="gen" x="577.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.64"/>
+<rect class="gen" x="588.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.38"/>
+<rect class="gen" x="599.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.24"/>
+<rect class="gen" x="610.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.60"/>
+<rect class="gen" x="621.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.46"/>
+<rect class="gen" x="632.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.41"/>
+<rect class="gen" x="643.0" y="183.0" width="9.5" height="9.5" rx="1.5" opacity="0.53"/>
+<rect class="gen" x="566.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.77"/>
+<rect class="gen" x="577.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.84"/>
+<rect class="gen" x="588.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.47"/>
+<rect class="gen" x="599.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.22"/>
+<rect class="gen" x="610.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.59"/>
+<rect class="gen" x="621.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.59"/>
+<rect class="gen" x="632.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="643.0" y="194.0" width="9.5" height="9.5" rx="1.5" opacity="0.30"/>
+<text class="gent" x="609.0" y="222.0" font-size="13.5" font-weight="650" text-anchor="middle">generated</text>
+<text class="gent" x="609.0" y="238.0" font-size="13.5" font-weight="650" text-anchor="middle">cells</text>
+<path class="gens" d="M180,206 V278 H492 V206" fill="none" stroke-width="1.8" stroke-dasharray="4 4"/>
+<text class="gent" x="336.0" y="294.0" font-size="13.5" font-weight="600" text-anchor="middle">co-adaptation: encoder and decoder trained together</text>
+<rect class="card" x="24.0" y="314.0" width="640.0" height="118.0" rx="10" />
+<text class="ink" x="44.0" y="342.0" font-size="17" font-weight="650" text-anchor="start">Reference 1: a conditional VAE, trained from scratch</text>
+<rect class="walk" x="44.0" y="374.0" width="134.0" height="28.0" rx="14" stroke-width="1.5"/>
+<text class="walkt" x="111.0" y="393.0" font-size="13.5" font-weight="600" text-anchor="middle">switch on A and B</text>
+<line class="line" x1="184.0" y1="388.0" x2="213.0" y2="388.0" stroke-width="2.5" />
+<path class="linef" d="M222.0,388.0 l-11,-6 v12 Z"/>
+<rect class="soft" x="228.0" y="364.0" width="286.0" height="48.0" rx="8" />
+<text class="ink" x="371.0" y="393.0" font-size="15" font-weight="600" text-anchor="middle">one network, trained in one go</text>
+<line class="line" x1="520.0" y1="388.0" x2="551.0" y2="388.0" stroke-width="2.5" />
+<path class="linef" d="M560.0,388.0 l-11,-6 v12 Z"/>
+<rect class="gen" x="566.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.80"/>
+<rect class="gen" x="577.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.59"/>
+<rect class="gen" x="588.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.61"/>
+<rect class="gen" x="599.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.40"/>
+<rect class="gen" x="610.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.57"/>
+<rect class="gen" x="621.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.75"/>
+<rect class="gen" x="632.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="643.0" y="355.0" width="9.5" height="9.5" rx="1.5" opacity="0.53"/>
+<rect class="gen" x="566.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.73"/>
+<rect class="gen" x="577.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.41"/>
+<rect class="gen" x="588.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.41"/>
+<rect class="gen" x="599.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.06"/>
+<rect class="gen" x="610.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.70"/>
+<rect class="gen" x="621.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.53"/>
+<rect class="gen" x="632.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.30"/>
+<rect class="gen" x="643.0" y="366.0" width="9.5" height="9.5" rx="1.5" opacity="0.57"/>
+<rect class="gen" x="566.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.95"/>
+<rect class="gen" x="577.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.75"/>
+<rect class="gen" x="588.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.58"/>
+<rect class="gen" x="599.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.08"/>
+<rect class="gen" x="610.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.69"/>
+<rect class="gen" x="621.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.60"/>
+<rect class="gen" x="632.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.28"/>
+<rect class="gen" x="643.0" y="377.0" width="9.5" height="9.5" rx="1.5" opacity="0.65"/>
+<rect class="gen" x="566.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.97"/>
+<rect class="gen" x="577.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.70"/>
+<rect class="gen" x="588.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.44"/>
+<rect class="gen" x="599.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.15"/>
+<rect class="gen" x="610.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.52"/>
+<rect class="gen" x="621.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.80"/>
+<rect class="gen" x="632.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.15"/>
+<rect class="gen" x="643.0" y="388.0" width="9.5" height="9.5" rx="1.5" opacity="0.57"/>
+<rect class="gen" x="566.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="1.00"/>
+<rect class="gen" x="577.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="0.60"/>
+<rect class="gen" x="588.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="0.48"/>
+<rect class="gen" x="599.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="0.23"/>
+<rect class="gen" x="610.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="0.72"/>
+<rect class="gen" x="621.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="0.50"/>
+<rect class="gen" x="632.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="0.20"/>
+<rect class="gen" x="643.0" y="399.0" width="9.5" height="9.5" rx="1.5" opacity="0.33"/>
+<rect class="gen" x="566.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="1.00"/>
+<rect class="gen" x="577.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="0.58"/>
+<rect class="gen" x="588.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="0.52"/>
+<rect class="gen" x="599.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="0.37"/>
+<rect class="gen" x="610.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="0.98"/>
+<rect class="gen" x="621.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="0.64"/>
+<rect class="gen" x="632.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="0.22"/>
+<rect class="gen" x="643.0" y="410.0" width="9.5" height="9.5" rx="1.5" opacity="0.69"/>
+<rect class="card" x="24.0" y="446.0" width="640.0" height="132.0" rx="10" />
+<text class="ink" x="44.0" y="474.0" font-size="17" font-weight="650" text-anchor="start">Reference 2: a simple sum, nothing to train</text>
+<line class="line" x1="72.0" y1="518.0" x2="172.0" y2="518.0" stroke-width="1.2" />
+<rect class="old" x="76.0" y="498.5" width="8.0" height="19.5" rx="1.5" />
+<rect class="old" x="88.0" y="518.0" width="8.0" height="2.6" rx="1.5" />
+<rect class="old" x="100.0" y="508.9" width="8.0" height="9.1" rx="1.5" />
+<rect class="old" x="112.0" y="518.0" width="8.0" height="11.7" rx="1.5" />
+<rect class="old" x="124.0" y="516.7" width="8.0" height="1.3" rx="1.5" />
+<rect class="old" x="136.0" y="510.2" width="8.0" height="7.8" rx="1.5" />
+<rect class="old" x="148.0" y="518.0" width="8.0" height="3.9" rx="1.5" />
+<rect class="old" x="160.0" y="515.4" width="8.0" height="2.6" rx="1.5" />
+<text class="ink2" x="122.0" y="564.0" font-size="13.5" font-weight="400" text-anchor="middle">measured: A alone</text>
+<line class="line" x1="268.0" y1="518.0" x2="368.0" y2="518.0" stroke-width="1.2" />
+<rect class="old" x="272.0" y="515.4" width="8.0" height="2.6" rx="1.5" />
+<rect class="old" x="284.0" y="505.0" width="8.0" height="13.0" rx="1.5" />
+<rect class="old" x="296.0" y="518.0" width="8.0" height="3.9" rx="1.5" />
+<rect class="old" x="308.0" y="518.0" width="8.0" height="6.5" rx="1.5" />
+<rect class="old" x="320.0" y="502.4" width="8.0" height="15.6" rx="1.5" />
+<rect class="old" x="332.0" y="518.0" width="8.0" height="1.3" rx="1.5" />
+<rect class="old" x="344.0" y="518.0" width="8.0" height="10.4" rx="1.5" />
+<rect class="old" x="356.0" y="514.1" width="8.0" height="3.9" rx="1.5" />
+<text class="ink2" x="318.0" y="564.0" font-size="13.5" font-weight="400" text-anchor="middle">measured: B alone</text>
+<line class="line" x1="496.0" y1="518.0" x2="596.0" y2="518.0" stroke-width="1.2" />
+<rect class="gen" x="500.0" y="495.9" width="8.0" height="22.1" rx="1.5" />
+<rect class="gen" x="512.0" y="507.6" width="8.0" height="10.4" rx="1.5" />
+<rect class="gen" x="524.0" y="512.8" width="8.0" height="5.2" rx="1.5" />
+<rect class="gen" x="536.0" y="518.0" width="8.0" height="18.2" rx="1.5" />
+<rect class="gen" x="548.0" y="501.1" width="8.0" height="16.9" rx="1.5" />
+<rect class="gen" x="560.0" y="511.5" width="8.0" height="6.5" rx="1.5" />
+<rect class="gen" x="572.0" y="518.0" width="8.0" height="14.3" rx="1.5" />
+<rect class="gen" x="584.0" y="511.5" width="8.0" height="6.5" rx="1.5" />
+<text class="gent" x="546.0" y="564.0" font-size="13.5" font-weight="650" text-anchor="middle">predicted: A and B</text>
+<text class="ink" x="222.0" y="526.0" font-size="24" font-weight="600" text-anchor="middle">+</text>
+<text class="ink" x="434.0" y="526.0" font-size="24" font-weight="600" text-anchor="middle">=</text>
+<rect class="card" x="680.0" y="52.0" width="256.0" height="526.0" rx="10" />
+<text class="ink" x="700.0" y="82.0" font-size="17" font-weight="650" text-anchor="start">Scored against the lab</text>
+<circle class="gen" cx="705" cy="103" r="5"/>
+<text class="gent" x="715.0" y="108.0" font-size="13.5" font-weight="600" text-anchor="start">predicted</text>
+<circle class="real" cx="800" cy="103" r="5"/>
+<text class="realt" x="810.0" y="108.0" font-size="13.5" font-weight="600" text-anchor="start">measured</text>
+<line class="line" x1="670.0" y1="172.0" x2="695.0" y2="172.0" stroke-width="2.5" />
+<path class="linef" d="M704.0,172.0 l-11,-6 v12 Z"/>
+<line class="line" x1="712.0" y1="172.0" x2="848.0" y2="172.0" stroke-width="1.2" />
+<rect class="gen" x="714.0" y="145.3" width="6.0" height="26.7" rx="1.2" />
+<rect class="real" x="721.0" y="139.7" width="6.0" height="32.3" rx="1.2" />
+<rect class="gen" x="731.0" y="159.9" width="6.0" height="12.1" rx="1.2" />
+<rect class="real" x="738.0" y="161.8" width="6.0" height="10.2" rx="1.2" />
+<rect class="gen" x="748.0" y="172.0" width="6.0" height="1.1" rx="1.2" />
+<rect class="real" x="755.0" y="167.9" width="6.0" height="4.1" rx="1.2" />
+<rect class="gen" x="765.0" y="172.0" width="6.0" height="17.9" rx="1.2" />
+<rect class="real" x="772.0" y="172.0" width="6.0" height="27.2" rx="1.2" />
+<rect class="gen" x="782.0" y="166.6" width="6.0" height="5.4" rx="1.2" />
+<rect class="real" x="789.0" y="155.0" width="6.0" height="17.0" rx="1.2" />
+<rect class="gen" x="799.0" y="158.2" width="6.0" height="13.8" rx="1.2" />
+<rect class="real" x="806.0" y="160.4" width="6.0" height="11.6" rx="1.2" />
+<rect class="gen" x="816.0" y="172.0" width="6.0" height="13.5" rx="1.2" />
+<rect class="real" x="823.0" y="172.0" width="6.0" height="21.1" rx="1.2" />
+<rect class="gen" x="833.0" y="163.0" width="6.0" height="9.0" rx="1.2" />
+<rect class="real" x="840.0" y="165.2" width="6.0" height="6.8" rx="1.2" />
+<text class="ink" x="892.0" y="180.0" font-size="22" font-weight="700" text-anchor="middle">0.921</text>
+<line class="line" x1="670.0" y1="388.0" x2="695.0" y2="388.0" stroke-width="2.5" />
+<path class="linef" d="M704.0,388.0 l-11,-6 v12 Z"/>
+<line class="line" x1="712.0" y1="388.0" x2="848.0" y2="388.0" stroke-width="1.2" />
+<rect class="gen" x="714.0" y="360.5" width="6.0" height="27.5" rx="1.2" />
+<rect class="real" x="721.0" y="355.7" width="6.0" height="32.3" rx="1.2" />
+<rect class="gen" x="731.0" y="383.2" width="6.0" height="4.8" rx="1.2" />
+<rect class="real" x="738.0" y="377.8" width="6.0" height="10.2" rx="1.2" />
+<rect class="gen" x="748.0" y="381.3" width="6.0" height="6.7" rx="1.2" />
+<rect class="real" x="755.0" y="383.9" width="6.0" height="4.1" rx="1.2" />
+<rect class="gen" x="765.0" y="388.0" width="6.0" height="20.1" rx="1.2" />
+<rect class="real" x="772.0" y="388.0" width="6.0" height="27.2" rx="1.2" />
+<rect class="gen" x="782.0" y="371.7" width="6.0" height="16.3" rx="1.2" />
+<rect class="real" x="789.0" y="371.0" width="6.0" height="17.0" rx="1.2" />
+<rect class="gen" x="799.0" y="382.8" width="6.0" height="5.2" rx="1.2" />
+<rect class="real" x="806.0" y="376.4" width="6.0" height="11.6" rx="1.2" />
+<rect class="gen" x="816.0" y="388.0" width="6.0" height="14.8" rx="1.2" />
+<rect class="real" x="823.0" y="388.0" width="6.0" height="21.1" rx="1.2" />
+<rect class="gen" x="833.0" y="381.9" width="6.0" height="6.1" rx="1.2" />
+<rect class="real" x="840.0" y="381.2" width="6.0" height="6.8" rx="1.2" />
+<text class="ink" x="892.0" y="396.0" font-size="22" font-weight="700" text-anchor="middle">0.939</text>
+<line class="line" x1="670.0" y1="518.0" x2="695.0" y2="518.0" stroke-width="2.5" />
+<path class="linef" d="M704.0,518.0 l-11,-6 v12 Z"/>
+<line class="line" x1="712.0" y1="518.0" x2="848.0" y2="518.0" stroke-width="1.2" />
+<rect class="gen" x="714.0" y="489.1" width="6.0" height="28.9" rx="1.2" />
+<rect class="real" x="721.0" y="485.7" width="6.0" height="32.3" rx="1.2" />
+<rect class="gen" x="731.0" y="504.4" width="6.0" height="13.6" rx="1.2" />
+<rect class="real" x="738.0" y="507.8" width="6.0" height="10.2" rx="1.2" />
+<rect class="gen" x="748.0" y="511.2" width="6.0" height="6.8" rx="1.2" />
+<rect class="real" x="755.0" y="513.9" width="6.0" height="4.1" rx="1.2" />
+<rect class="gen" x="765.0" y="518.0" width="6.0" height="23.8" rx="1.2" />
+<rect class="real" x="772.0" y="518.0" width="6.0" height="27.2" rx="1.2" />
+<rect class="gen" x="782.0" y="495.9" width="6.0" height="22.1" rx="1.2" />
+<rect class="real" x="789.0" y="501.0" width="6.0" height="17.0" rx="1.2" />
+<rect class="gen" x="799.0" y="509.5" width="6.0" height="8.5" rx="1.2" />
+<rect class="real" x="806.0" y="506.4" width="6.0" height="11.6" rx="1.2" />
+<rect class="gen" x="816.0" y="518.0" width="6.0" height="18.7" rx="1.2" />
+<rect class="real" x="823.0" y="518.0" width="6.0" height="21.1" rx="1.2" />
+<rect class="gen" x="833.0" y="509.5" width="6.0" height="8.5" rx="1.2" />
+<rect class="real" x="840.0" y="511.2" width="6.0" height="6.8" rx="1.2" />
+<text class="ink" x="892.0" y="526.0" font-size="22" font-weight="700" text-anchor="middle">0.961</text>
+<text class="ink2" x="808.0" y="240.0" font-size="13.5" font-weight="400" text-anchor="middle">change of each gene,</text>
+<text class="ink2" x="808.0" y="257.0" font-size="13.5" font-weight="400" text-anchor="middle">predicted and measured,</text>
+<text class="ink2" x="808.0" y="274.0" font-size="13.5" font-weight="400" text-anchor="middle">for 20 unseen gene pairs</text>
+<text class="ink2" x="808.0" y="291.0" font-size="13.5" font-weight="400" text-anchor="middle">(1 is a perfect match)</text>
+<rect class="card" x="24.0" y="592.0" width="912.0" height="104.0" rx="10" />
+<text class="ink" x="44.0" y="620.0" font-size="17" font-weight="650" text-anchor="start">How we improve our model, round after round</text>
+<rect class="soft" x="44.0" y="636.0" width="198.0" height="40.0" rx="8" />
+<text class="ink" x="143.0" y="661.0" font-size="14" font-weight="600" text-anchor="middle">change one stage</text>
+<line class="line" x1="244.0" y1="656.0" x2="258.0" y2="656.0" stroke-width="2" />
+<path class="linef" d="M267.0,656.0 l-11,-6 v12 Z"/>
+<rect class="soft" x="268.0" y="636.0" width="198.0" height="40.0" rx="8" />
+<text class="ink" x="367.0" y="661.0" font-size="14" font-weight="600" text-anchor="middle">train with three seeds</text>
+<line class="line" x1="468.0" y1="656.0" x2="482.0" y2="656.0" stroke-width="2" />
+<path class="linef" d="M491.0,656.0 l-11,-6 v12 Z"/>
+<rect class="soft" x="492.0" y="636.0" width="198.0" height="40.0" rx="8" />
+<text class="ink" x="591.0" y="661.0" font-size="14" font-weight="600" text-anchor="middle">score on the same 20 pairs</text>
+<line class="line" x1="692.0" y1="656.0" x2="706.0" y2="656.0" stroke-width="2" />
+<path class="linef" d="M715.0,656.0 l-11,-6 v12 Z"/>
+<rect class="soft" x="716.0" y="636.0" width="198.0" height="40.0" rx="8" />
+<text class="ink" x="815.0" y="661.0" font-size="14" font-weight="600" text-anchor="middle">keep it if the gain is real</text>
+</svg>
