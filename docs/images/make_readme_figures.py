@@ -101,6 +101,7 @@ def sequence(x, y):
 
 def generate_experiments():
     rng = np.random.default_rng(3)
+    rect(0, 0, W, 604, "surface", 12)  # the headings sit outside the cards, so give them a background too
     text(24, 34, "Ask a question, get the dataset the experiment would have produced", "ink", 20, 650, "start")
     cols = [(24, "A dish of cells", ("What if we switch on", "two genes at once?"), "gene activity, cell by cell"),
             (336, "A person with diabetes", ("What if they go for a walk", "after dinner?"), "glucose over the evening"),

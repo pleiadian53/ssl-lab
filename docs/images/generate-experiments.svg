@@ -15,6 +15,7 @@
     .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
   }
 </style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="604.0" rx="12" />
 <text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Ask a question, get the dataset the experiment would have produced</text>
 <rect class="card" x="24.0" y="52.0" width="288.0" height="246.0" rx="10" />
 <text class="ink" x="44.0" y="82.0" font-size="16.5" font-weight="650" text-anchor="start">A dish of cells</text>
