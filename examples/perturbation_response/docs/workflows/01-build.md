@@ -90,7 +90,7 @@ A from-scratch conditional NB-VAE with no JEPA and no flow, trained end to end o
 python examples/perturbation_response/08_train_cvae_baseline.py --experiment norman_combo --split combo --epochs 60
 ```
 
-It shares the condition encoder deliberately, so the comparison isolates the generative machinery rather than the compositional embedding. Note it is *not* an ablation of the method; it is a control, and [Chapter 4](../../../../docs/experimental-method/04-ablations-and-controls.md) of the methodology series is about why that difference matters.
+It shares the condition encoder deliberately, so the comparison isolates the generative machinery rather than the compositional embedding. Note it is *not* an ablation of the method; it is a control, and [Chapter 6](../../../../docs/experimental-method/06-ablations-and-controls.md) of the methodology series is about why that difference matters.
 
 ## The frozen-encoder invariant
 

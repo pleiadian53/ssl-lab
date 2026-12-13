@@ -1,6 +1,6 @@
-# Chapter 7a — Probes, and other deliberately weak instruments
+# Chapter 9a — Probes, and other deliberately weak instruments
 
-*A companion to [Chapter 7](07-the-ceiling.md). The ceiling used a linear readout to prove that the loss lived in the decoder rather than the representation. That instrument was not invented for the occasion; it is a standard tool with a long history, and it belongs to a family. This chapter is about the family, and about the property that makes any of its members worth trusting: a good diagnostic is one that **cannot be right for the wrong reason**.*
+*A companion to [Chapter 9](09-the-ceiling.md). The ceiling used a linear readout to prove that the loss lived in the decoder rather than the representation. That instrument was not invented for the occasion; it is a standard tool with a long history, and it belongs to a family. This chapter is about the family, and about the property that makes any of its members worth trusting: a good diagnostic is one that **cannot be right for the wrong reason**.*
 
 ---
 
@@ -31,11 +31,11 @@ Worth being precise about the lineage, because it is easy to mis-file: probing c
 
 ## 2. The rule that makes a diagnostic worth trusting
 
-Here is the property shared by every instrument in this chapter, and it is the same property [Chapter 2](02-the-scoring-seam.md) called *self-guarding*:
+Here is the property shared by every instrument in this chapter, and it is the same property [Chapter 3](03-the-scoring-seam.md) called *self-guarding*:
 
 > **A diagnostic is only informative if it is structurally unable to give you a good answer for the wrong reason.**
 
-The Wilcoxon $z$ of Chapter 2 earns its place because a silent gene *cannot* post a large rank statistic. The oracle of Chapter 7 earns its place because a perfect stage *cannot* score better than perfect. And the linear probe earns its place because a linear map **cannot manufacture structure that is not already in the representation**.
+The Wilcoxon $z$ of Chapter 3 earns its place because a silent gene *cannot* post a large rank statistic. The oracle of Chapter 9 earns its place because a perfect stage *cannot* score better than perfect. And the linear probe earns its place because a linear map **cannot manufacture structure that is not already in the representation**.
 
 That is why the probe's weakness is the argument rather than a limitation of it. Three consequences follow, and the second is the one people miss.
 
@@ -53,7 +53,7 @@ The same rule carries over from representations to dynamics, and Phase 0 of this
 
 **A probe is a lower bound on accessible information, not an upper bound on information.** This is the limitation of the ceiling's own loss budget, and it is worth stating plainly. The gap from $1.000$ to $0.852$ was described as "the encoder's ceiling," but it is really *the encoder's ceiling given a linear readout*. Those missing $0.148$ are either information the encoder genuinely destroyed when compressing $5000$ genes into $256$ dimensions, or information it kept but stored **nonlinearly**, where a linear map cannot reach. A linear probe cannot tell those apart, and the distinction matters: the first says the encoder is a hard wall, the second says even that residue is recoverable with a better-shaped readout.
 
-**A probe is not a model.** The ridge was handed the *real* held-out latents, which a deployed system cannot produce, and it emits only a mean, so it cannot be scored on calibration at all. Its $0.852$ sat above the original baseline's $0.766$, but "the linear probe beats the baseline" is a statement about headroom, not a system you can ship. Confusing the two is the failure mode Chapter 7 named as *reporting a skyline as a result*, and it is tempting precisely because the number is good. The baseline has since been strengthened to $0.858$, which leaves the probe roughly level with it, and the caution applies with the same force either way.
+**A probe is not a model.** The ridge was handed the *real* held-out latents, which a deployed system cannot produce, and it emits only a mean, so it cannot be scored on calibration at all. Its $0.852$ sat above the original baseline's $0.766$, but "the linear probe beats the baseline" is a statement about headroom, not a system you can ship. Confusing the two is the failure mode Chapter 9 named as *reporting a skyline as a result*, and it is tempting precisely because the number is good. The baseline has since been strengthened to $0.858$, which leaves the probe roughly level with it, and the caution applies with the same force either way.
 
 **Fit on train, apply to held-out.** A probe is a supervised model and leaks like one. Ours is fit on the training cells, which exclude the twenty held-out combinations, and applied to held-out latents.
 
@@ -81,9 +81,9 @@ A representation of nominal width $256$ whose variance lives in $10$ directions 
 
 ### Where is the bottleneck?
 
-**The oracle ladder.** The subject of [Chapter 7](07-the-ceiling.md). Replace a stage with the ground truth it was trying to produce, and read the headroom. Cannot be faked because a perfect stage cannot score better than perfect.
+**The oracle ladder.** The subject of [Chapter 9](09-the-ceiling.md). Replace a stage with the ground truth it was trying to produce, and read the headroom. Cannot be faked because a perfect stage cannot score better than perfect.
 
-**Ablations and controls.** [Chapter 4](04-ablations-and-controls.md). An ablation removes one component; a control changes the setup to answer a different question. Confusing them is how a whole-method gap gets charged to one part.
+**Ablations and controls.** [Chapter 6](06-ablations-and-controls.md). An ablation removes one component; a control changes the setup to answer a different question. Confusing them is how a whole-method gap gets charged to one part.
 
 ### Is the generator actually generating?
 
@@ -103,7 +103,7 @@ $$\mathrm{Var}[x_g] = \underbrace{\mathbb{E}_z[\mathrm{Var}(x_g \mid z)]}_{\sigm
 
 The first term is the readout's noise; the second is the generator actually doing its job. This project's [`11_diagnose_variance.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/11_diagnose_variance.py) computes exactly this, and the split turned a vague "calibration is bad" into a sharp claim: coverage can be fixed by growing either term, but growing $\sigma^2_{\text{dec}}$ makes the generator *less* visible while growing $\sigma^2_{\text{bio}}$ makes it more so. A single coverage number could never have said that.
 
-**Calibration and coverage.** Does the model's claimed uncertainty match reality? Form a central interval at nominal level and count how much real data falls inside. Read [Chapter 2](02-the-scoring-seam.md) before trusting it, since coverage is the metric that was pinned at exactly $1.00$ by a broken gene list for months.
+**Calibration and coverage.** Does the model's claimed uncertainty match reality? Form a central interval at nominal level and count how much real data falls inside. Read [Chapter 3](03-the-scoring-seam.md) before trusting it, since coverage is the metric that was pinned at exactly $1.00$ by a broken gene list for months.
 
 ### Is the training doing what you think?
 
@@ -125,4 +125,4 @@ The corollary, and the reason this companion sits next to the ceiling chapter ra
 
 ---
 
-*Up: [Running an experiment you can trust](index.md). The chapter this companion serves: [The ceiling](07-the-ceiling.md). The scoring-seam chapter that first argued for structurally self-guarding criteria: [Chapter 2](02-the-scoring-seam.md).*
+*Up: [Running an experiment you can trust](index.md). The chapter this companion serves: [The ceiling](09-the-ceiling.md). The scoring-seam chapter that first argued for structurally self-guarding criteria: [Chapter 3](03-the-scoring-seam.md).*

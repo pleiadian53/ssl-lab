@@ -130,10 +130,12 @@ nav:
   - Running an Experiment You Can Trust:
       - Overview: experimental-method/index.md
       - 1 · What are you actually measuring?: experimental-method/01-what-are-you-measuring.md
-      - 2 · The scoring seam: experimental-method/02-the-scoring-seam.md
-      - 3 · Seeds, and the noise you cannot see: experimental-method/03-seeds-and-noise.md
-      - 4 · Ablations and controls: experimental-method/04-ablations-and-controls.md
-      - 5 · From a difference to a verdict: experimental-method/05-from-difference-to-verdict.md
-      - 6 · Failure modes: experimental-method/06-failure-modes.md
-      - "7 · The ceiling: how good could this get?": experimental-method/07-the-ceiling.md
-      - "7a · Probes, and other weak instruments": experimental-method/07a-probes-and-weak-instruments.md
+      - 2 · Evaluation metrics: experimental-method/02-evaluation-metrics.md
+      - 3 · The scoring seam: experimental-method/03-the-scoring-seam.md
+      - 4 · Building a benchmark: experimental-method/04-benchmarking.md
+      - 5 · Seeds, and the noise you cannot see: experimental-method/05-seeds-and-noise.md
+      - 6 · Ablations and controls: experimental-method/06-ablations-and-controls.md
+      - 7 · From a difference to a verdict: experimental-method/07-from-difference-to-verdict.md
+      - 8 · Failure modes: experimental-method/08-failure-modes.md
+      - "9 · The ceiling: how good could this get?": experimental-method/09-the-ceiling.md
+      - "9a · Probes, and other weak instruments": experimental-method/09a-probes-and-weak-instruments.md

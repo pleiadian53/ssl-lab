@@ -29,7 +29,7 @@ Four arms, each removing one suspect:
 
 What it found here, and why the project changed course: the oracle scores $0.679$ while the actual flow scores $0.648$, so **the transition is at $96\%$ of its ceiling** and at most $0.03$ was ever available there. Meanwhile a plain linear readout of the same frozen latents scores $0.852$, above the original from-scratch baseline's $0.766$ and just below the $0.858$ of the strongest learned baseline that round 6 of the [results ledger](../results/round-06-conditioned-encoder.md) later set. The training-free additive reference of round 7, $0.961$, sits above both. The representation is information-rich; the decoder is where the effect is lost.
 
-Three rounds of work went into the stage with $0.03$ of headroom. **Run this before you build a lever, not after.** The general form of the technique, and how to build the equivalent rung for a retrieval pipeline, an agent, or an RL policy, is [Chapter 7 of the methodology series](../../../../docs/experimental-method/07-the-ceiling.md).
+Three rounds of work went into the stage with $0.03$ of headroom. **Run this before you build a lever, not after.** The general form of the technique, and how to build the equivalent rung for a retrieval pipeline, an agent, or an RL policy, is [Chapter 9 of the methodology series](../../../../docs/experimental-method/09-the-ceiling.md).
 
 ## `02`, the probe: is the frozen encoder any good?
 
@@ -41,7 +41,7 @@ python examples/perturbation_response/02_probe_cell_encoder.py --experiment norm
 
 Run it immediately after Stage A, as a gate. It is the same instrument as the ceiling's `linear` arm wearing a classification head instead of a regression head: freeze the representation, fit the simplest possible map, read the result.
 
-**Always read a probe against a floor.** $5.2\%$ looks like failure until you notice chance is $0.42\%$, which makes it roughly twelve times chance on a $237$-way problem. Absolute probe numbers carry no information; only the ratio to a floor does. The reasoning behind weak instruments, and the rest of the diagnostic family, is [Chapter 7a](../../../../docs/experimental-method/07a-probes-and-weak-instruments.md).
+**Always read a probe against a floor.** $5.2\%$ looks like failure until you notice chance is $0.42\%$, which makes it roughly twelve times chance on a $237$-way problem. Absolute probe numbers carry no information; only the ratio to a floor does. The reasoning behind weak instruments, and the rest of the diagnostic family, is [Chapter 9a](../../../../docs/experimental-method/09a-probes-and-weak-instruments.md).
 
 ## `11`, the variance decomposition: whose spread is wrong?
 

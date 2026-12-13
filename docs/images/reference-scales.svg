@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 474" role="img" aria-label="Two scales, worst on the left. Correlation of the change: same average for every pair 0.711, our model with a frozen encoder 0.837, co-adapted 0.921, conditional VAE 0.939, sum of single genes 0.961, real cells 0.978. Size error: no effect 1, same average 0.803, frozen encoder 0.591, co-adapted 0.461, conditional VAE 0.455, sum of single genes 0.289, real cells 0.174."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="474.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">A score means something once you know what is below and above it</text>
+<rect class="card" x="24.0" y="52.0" width="912.0" height="196.0" rx="10" />
+<rect class="card" x="24.0" y="262.0" width="912.0" height="196.0" rx="10" />
+<text class="ink" x="44.0" y="80.0" font-size="17" font-weight="650" text-anchor="start">Is the pattern right? Correlation of the change, Δr</text>
+<text class="ink2" x="916.0" y="80.0" font-size="14" font-weight="400" text-anchor="end">better →</text>
+<line class="line" x1="64.0" y1="172.0" x2="896.0" y2="172.0" stroke-width="2" />
+<line class="line" x1="144.6" y1="172.0" x2="144.6" y2="142.0" stroke-width="1.2" />
+<circle class="old" cx="144.6" cy="172" r="7.5"/>
+<text class="ink" x="144.6" y="120.0" font-size="13.5" font-weight="600" text-anchor="middle">same average for every pair</text>
+<text class="ink2" x="144.6" y="137.0" font-size="13.5" font-weight="400" text-anchor="middle">0.711</text>
+<line class="line" x1="472.2" y1="172.0" x2="472.2" y2="202.0" stroke-width="1.2" />
+<circle class="gen" cx="472.2" cy="172" r="7.5"/>
+<text class="ink" x="472.2" y="217.0" font-size="13.5" font-weight="600" text-anchor="middle">our model, frozen encoder</text>
+<text class="ink2" x="472.2" y="234.0" font-size="13.5" font-weight="400" text-anchor="middle">0.837</text>
+<line class="line" x1="690.6" y1="172.0" x2="690.6" y2="142.0" stroke-width="1.2" />
+<circle class="gen" cx="690.6" cy="172" r="7.5"/>
+<text class="ink" x="698.6" y="120.0" font-size="13.5" font-weight="600" text-anchor="end">our model, co-adapted</text>
+<text class="ink2" x="698.6" y="137.0" font-size="13.5" font-weight="400" text-anchor="end">0.921</text>
+<line class="line" x1="737.4" y1="172.0" x2="737.4" y2="202.0" stroke-width="1.2" />
+<circle class="walkf" cx="737.4" cy="172" r="7.5"/>
+<text class="ink" x="745.4" y="217.0" font-size="13.5" font-weight="600" text-anchor="end">conditional VAE</text>
+<text class="ink2" x="745.4" y="234.0" font-size="13.5" font-weight="400" text-anchor="end">0.939</text>
+<line class="line" x1="794.6" y1="172.0" x2="794.6" y2="142.0" stroke-width="1.2" />
+<circle class="walkf" cx="794.6" cy="172" r="7.5"/>
+<text class="ink" x="794.6" y="120.0" font-size="13.5" font-weight="600" text-anchor="middle">sum of single genes</text>
+<text class="ink2" x="794.6" y="137.0" font-size="13.5" font-weight="400" text-anchor="middle">0.961</text>
+<line class="line" x1="838.8" y1="172.0" x2="838.8" y2="202.0" stroke-width="1.2" />
+<circle class="real" cx="838.8" cy="172" r="7.5"/>
+<text class="ink" x="838.8" y="217.0" font-size="13.5" font-weight="600" text-anchor="middle">real cells</text>
+<text class="ink2" x="838.8" y="234.0" font-size="13.5" font-weight="400" text-anchor="middle">0.978</text>
+<text class="ink" x="44.0" y="290.0" font-size="17" font-weight="650" text-anchor="start">Is the size right? Error as a share of the change</text>
+<text class="ink2" x="916.0" y="290.0" font-size="14" font-weight="400" text-anchor="end">better →</text>
+<line class="line" x1="64.0" y1="382.0" x2="896.0" y2="382.0" stroke-width="2" />
+<line class="line" x1="82.1" y1="382.0" x2="82.1" y2="352.0" stroke-width="1.2" />
+<circle class="old" cx="82.1" cy="382" r="7.5"/>
+<text class="ink" x="74.1" y="330.0" font-size="13.5" font-weight="600" text-anchor="start">no effect</text>
+<text class="ink2" x="74.1" y="347.0" font-size="13.5" font-weight="400" text-anchor="start">1</text>
+<line class="line" x1="260.2" y1="382.0" x2="260.2" y2="412.0" stroke-width="1.2" />
+<circle class="old" cx="260.2" cy="382" r="7.5"/>
+<text class="ink" x="260.2" y="427.0" font-size="13.5" font-weight="600" text-anchor="middle">same average for every pair</text>
+<text class="ink2" x="260.2" y="444.0" font-size="13.5" font-weight="400" text-anchor="middle">0.803</text>
+<line class="line" x1="452.0" y1="382.0" x2="452.0" y2="352.0" stroke-width="1.2" />
+<circle class="gen" cx="452.0" cy="382" r="7.5"/>
+<text class="ink" x="460.0" y="330.0" font-size="13.5" font-weight="600" text-anchor="end">our model, frozen encoder</text>
+<text class="ink2" x="460.0" y="347.0" font-size="13.5" font-weight="400" text-anchor="end">0.591</text>
+<line class="line" x1="569.5" y1="382.0" x2="569.5" y2="412.0" stroke-width="1.2" />
+<circle class="gen" cx="569.5" cy="382" r="7.5"/>
+<text class="ink" x="577.5" y="427.0" font-size="13.5" font-weight="600" text-anchor="end">our model, co-adapted</text>
+<text class="ink2" x="577.5" y="444.0" font-size="13.5" font-weight="400" text-anchor="end">0.461</text>
+<line class="line" x1="575.0" y1="382.0" x2="575.0" y2="352.0" stroke-width="1.2" />
+<circle class="walkf" cx="575.0" cy="382" r="7.5"/>
+<text class="ink" x="575.0" y="330.0" font-size="13.5" font-weight="600" text-anchor="middle">conditional VAE</text>
+<text class="ink2" x="575.0" y="347.0" font-size="13.5" font-weight="400" text-anchor="middle">0.455</text>
+<line class="line" x1="725.1" y1="382.0" x2="725.1" y2="412.0" stroke-width="1.2" />
+<circle class="walkf" cx="725.1" cy="382" r="7.5"/>
+<text class="ink" x="725.1" y="427.0" font-size="13.5" font-weight="600" text-anchor="middle">sum of single genes</text>
+<text class="ink2" x="725.1" y="444.0" font-size="13.5" font-weight="400" text-anchor="middle">0.289</text>
+<line class="line" x1="829.1" y1="382.0" x2="829.1" y2="352.0" stroke-width="1.2" />
+<circle class="real" cx="829.1" cy="382" r="7.5"/>
+<text class="ink" x="829.1" y="330.0" font-size="13.5" font-weight="600" text-anchor="middle">real cells</text>
+<text class="ink2" x="829.1" y="347.0" font-size="13.5" font-weight="400" text-anchor="middle">0.174</text>
+</svg>

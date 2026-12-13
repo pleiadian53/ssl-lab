@@ -1,4 +1,4 @@
-# Chapter 3 — Seeds, and the noise you cannot see
+# Chapter 5 — Seeds, and the noise you cannot see
 
 *What a random seed actually controls, why a single-seed comparison is a narrator you cannot trust, and the distinction that matters more than either: the noise in your **training** is not the same as the noise in your **measurement**, and confusing them will cost you compute you did not need to spend.*
 
@@ -60,7 +60,7 @@ Everything above is standard advice, competently followed. Here is the part that
 
 We had a noise floor of $0.061$. The natural reading of that number is: *training is noisy, that is the nature of stochastic optimization on a small dataset, and if we want statistical power we will have to buy it with more seeds.* That reading feels obviously correct. It is also, in our case, mostly wrong.
 
-Chapter 2 tells the story of the scoring seam: the metric was being computed on a **support**, a selected subset of genes, and the code that selected that subset was choosing them by a plausible-looking criterion that in fact selected almost entirely the wrong genes. The gene list the metric scored was largely degenerate. The metric did not crash. It returned numbers. The numbers were plausible and they went on a scoreboard.
+Chapter 3 tells the story of the scoring seam: the metric was being computed on a **support**, a selected subset of genes, and the code that selected that subset was choosing them by a plausible-looking criterion that in fact selected almost entirely the wrong genes. The gene list the metric scored was largely degenerate. The metric did not crash. It returned numbers. The numbers were plausible and they went on a scoreboard.
 
 When the seam was fixed, we re-ran the seed sweep. Same models. Same architectures. Same seeds. Same training procedure, same data, same everything. The only thing that had changed was *how the output was scored*.
 
@@ -124,4 +124,4 @@ The next chapter takes up the other half of a trustworthy comparison. A seed swe
 
 ---
 
-*[Series index](index.md) | Previous: [The scoring seam](02-the-scoring-seam.md) | Next: [Ablations and controls](04-ablations-and-controls.md)*
+*[Series index](index.md) | Previous: [Building a benchmark](04-benchmarking.md) | Next: [Ablations and controls](06-ablations-and-controls.md)*

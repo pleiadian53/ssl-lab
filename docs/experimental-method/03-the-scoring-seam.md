@@ -1,4 +1,4 @@
-# Chapter 2 — The scoring seam
+# Chapter 3 — The scoring seam
 
 *This is the most important chapter in the series. It is about a piece of code that almost nobody reads, that sits upstream of every metric you compute, that looks like data preparation, and that can silently decide what your entire benchmark is capable of seeing.*
 
@@ -191,4 +191,4 @@ So the practice is simple, and it is a practice rather than a check, because it 
 
 ---
 
-*Previous: [What are you actually measuring?](01-what-are-you-measuring.md). Up: [Running an experiment you can trust](index.md). Next: [Seeds, and the noise you cannot see](03-seeds-and-noise.md).*
+*Previous: [Evaluation metrics](02-evaluation-metrics.md). Up: [Running an experiment you can trust](index.md). Next: [Building a benchmark](04-benchmarking.md).*

@@ -1,4 +1,4 @@
-# Chapter 6 — Failure modes
+# Chapter 8 — Failure modes
 
 *A catalogue of the ways an experiment lies to you. Every one of these is real and every one of them happened on this project, most of them more than once. They are not presented as confessions. They are presented as specimens, because each has a recognisable shape, a general form that has nothing to do with biology, and a countermeasure that costs less than the mistake did.*
 
@@ -12,7 +12,7 @@ This is the project's signature failure. It happened **three separate times**, i
 
 The first instance was **optimal-transport coupling**. Our generative model is trained by flow matching, which learns a velocity field carrying one distribution to another, and the training signal depends on how you pair up source and target samples inside a minibatch. Under independent coupling the pairing is random, so the regression target is noisy: a randomly chosen control cell paired with a randomly chosen perturbed cell can point in a direction that helps nobody. Minibatch optimal transport reorders each batch so that each source is matched to its nearest target, which straightens the paths and lowers the variance of the regression target. This is not a hack. It is a well-motivated, theoretically clean improvement, and it is standard practice.
 
-It worked exactly as advertised. The flow-matching training loss fell from about $1.96$ to about $1.48$, a large and unambiguous improvement. And the effect-size score, the thing we actually care about, got **significantly worse**: $-0.021$, with a simultaneous 95% interval of $[-0.039, -0.002]$ that excludes zero. Not "no better". Worse, by the strict standard of [Chapter 5](05-from-difference-to-verdict.md).
+It worked exactly as advertised. The flow-matching training loss fell from about $1.96$ to about $1.48$, a large and unambiguous improvement. And the effect-size score, the thing we actually care about, got **significantly worse**: $-0.021$, with a simultaneous 95% interval of $[-0.039, -0.002]$ that excludes zero. Not "no better". Worse, by the strict standard of [Chapter 7](07-from-difference-to-verdict.md).
 
 The second instance was a **dispersion anchor** in the count decoder, a term added to make the decoder's predicted variance match the observed variance more closely, and built specifically to improve calibration. It improved the negative-binomial likelihood, with the negative log-likelihood falling from $2879$ to $2852$. It **failed entirely to move the calibration metric it was designed to target.** The likelihood, which is the objective, got better. The quantity the objective was a proxy for did not move.
 
@@ -50,7 +50,7 @@ This one is not about statistics or modeling at all. It is about a shell command
 
 The setup is ordinary and probably describes your project too. Experiments run on a remote GPU, results land on a remote volume, and you pull them back to your laptop for analysis with a directory sync. Ours was a blanket `rsync` of the remote output tree onto the local one.
 
-The remote volume held a **stale copy of the feature-selection artifact**, the file that determines which genes the metric is computed over, which [Chapter 2](02-the-scoring-seam.md) calls the **support**. So the reports generated on the remote machine were computed on the wrong support: correct code, correct models, correct data, wrong scoring seam, and therefore wrong numbers that looked entirely normal.
+The remote volume held a **stale copy of the feature-selection artifact**, the file that determines which genes the metric is computed over, which [Chapter 3](03-the-scoring-seam.md) calls the **support**. So the reports generated on the remote machine were computed on the wrong support: correct code, correct models, correct data, wrong scoring seam, and therefore wrong numbers that looked entirely normal.
 
 Then the blanket sync ran, and it did what a blanket sync does. It **silently overwrote seven locally correct result files with the stale remote ones.** No error, no warning, no prompt. The local results had been right. After the fetch, they were wrong, and nothing anywhere in the system recorded that a substitution had taken place.
 
@@ -118,6 +118,6 @@ That is the whole discipline, and it fits in a sentence. **Make each stage the l
 
 ---
 
-*Previous: [Chapter 5, From a difference to a verdict](05-from-difference-to-verdict.md). Up: [Running an experiment you can trust](index.md). Next: [The ceiling](07-the-ceiling.md).*
+*Previous: [Chapter 7, From a difference to a verdict](07-from-difference-to-verdict.md). Up: [Running an experiment you can trust](index.md). Next: [The ceiling](09-the-ceiling.md).*
 
 *The project these failures are drawn from is written up in full at [conditional-flow + JEPA](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/index.md), and its running scoreboard, including the standing negative result, is the [results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md).*

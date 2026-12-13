@@ -1,4 +1,4 @@
-# Chapter 5 — From a difference to a verdict
+# Chapter 7 — From a difference to a verdict
 
 *You have two arms and a per-item metric. Arm A scores higher than arm B. That is a difference, and a difference is not a verdict. This chapter is about the machinery that turns one into the other: the paired bootstrap, why pairing is not optional when your test set is small, why contrasts that share arms have to be resampled together, and how a single critical value can be made to police an entire family of comparisons at once. It ends with a finding we announced and then took back, because the machinery said we should not have believed it.*
 
@@ -183,6 +183,6 @@ And there is one more thing, which no amount of statistics will fix. **The boots
 
 ---
 
-*Previous: [Chapter 4, Ablations and controls](04-ablations-and-controls.md). Next: [Chapter 6, Failure modes](06-failure-modes.md). Up: [Running an experiment you can trust](index.md).*
+*Previous: [Chapter 6, Ablations and controls](06-ablations-and-controls.md). Next: [Chapter 8, Failure modes](08-failure-modes.md). Up: [Running an experiment you can trust](index.md).*
 
 *The implementation of everything in this chapter is a single script, [`12_compare_arms.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/12_compare_arms.py), which loads each arm's per-item reports, seed-averages them, intersects the arms onto a common support, draws one shared resample, and prints the primary family with simultaneous intervals and the secondary family without verdicts.*

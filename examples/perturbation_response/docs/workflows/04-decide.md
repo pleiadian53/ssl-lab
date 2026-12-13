@@ -59,4 +59,4 @@ Both of these belong in the write-up. A negative result with a named cause is fa
 
 ---
 
-*Previous: [Diagnose](03-diagnose.md). Next: [Vary](05-vary.md). Up: [the workflow map](index.md). The statistics in full: [From a difference to a verdict](../../../../docs/experimental-method/05-from-difference-to-verdict.md).*
+*Previous: [Diagnose](03-diagnose.md). Next: [Vary](05-vary.md). Up: [the workflow map](index.md). The statistics in full: [From a difference to a verdict](../../../../docs/experimental-method/07-from-difference-to-verdict.md).*

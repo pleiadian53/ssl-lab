@@ -1,4 +1,4 @@
-# Chapter 4 — Ablations and controls
+# Chapter 6 — Ablations and controls
 
 *An A/B test changes exactly one thing. A **control** changes everything and asks a different question. They are not two flavors of the same experiment, and reading one as if it were the other is how a whole-method gap gets blamed on a single component. Plus the structural property that makes ablations cheap, and the one-lever rule we broke and then could not un-break.*
 
@@ -16,7 +16,7 @@ Our project ran several, and they are worth naming because they show the range o
 
 **Flow source.** The generative model (Stage B) transports a starting point to a target latent. In one arm, the starting point is a draw from a standard Gaussian, which is the textbook choice. In the other, it is a *real control-cell latent*, so the model learns to transport an actual unperturbed cell to its perturbed counterpart rather than conjuring it from noise. That is one lever: where the trajectory starts. Everything downstream is identical, and the difference between $0.612$ and $0.648$ is therefore attributable to it.
 
-**Minibatch coupling.** Within a batch, the pairing between source points and target points can be assigned independently (a random matching) or by solving an optimal-transport problem to pair each source with a nearby target. One lever, one line of config. The result was instructive and is discussed in Chapter 6: OT coupling *lowered the training loss* and *hurt the metric*, dropping the score from $0.648$ to $0.627$.
+**Minibatch coupling.** Within a batch, the pairing between source points and target points can be assigned independently (a random matching) or by solving an optimal-transport problem to pair each source with a nearby target. One lever, one line of config. The result was instructive and is discussed in Chapter 8: OT coupling *lowered the training loss* and *hurt the metric*, dropping the score from $0.648$ to $0.627$.
 
 **Decoder flags.** The count decoder (Stage C) has a handful of independent switches governing how it forms its mean and its dispersion. Each one is its own arm.
 
@@ -54,7 +54,7 @@ The NB-VAE beats us by $0.118$. The NB-VAE does not use a JEPA encoder. *Therefo
 
 That inference is invalid, and it is invalid in a way that will send a research program down a hole for a month. The gap is a **joint** property of every difference between the two systems. It might be the frozen encoder. It might be that a flow prior over a frozen latent is a harder learning problem than an ELBO over a co-adapted one. It might be that the decoder, trained against latents it did not shape, is the bottleneck. It might be capacity, or optimization, or three of these interacting. The control has entangled all of them and hands you one number.
 
-The number is *true*. It is the honest measurement of the gap, and Chapter 5 shows the gap survives correction for the entire family of comparisons we ran. What is not true is any story about *which component* the gap belongs to, and the seductive thing about the mistake is that the number's credibility launders the story's. You did the statistics correctly on the gap, so the attribution feels like it inherited the rigor. It did not. **A rigorous measurement of the wrong quantity is still the wrong quantity.**
+The number is *true*. It is the honest measurement of the gap, and Chapter 7 shows the gap survives correction for the entire family of comparisons we ran. What is not true is any story about *which component* the gap belongs to, and the seductive thing about the mistake is that the number's credibility launders the story's. You did the statistics correctly on the gap, so the attribution feels like it inherited the rigor. It did not. **A rigorous measurement of the wrong quantity is still the wrong quantity.**
 
 If you want the attribution, you have to earn it with ablations: hold the JEPA encoder and swap the prior, hold the prior and swap the encoder, and see which one moves. That is a different experiment. It is a *cheaper* experiment than you probably think, and the reason is the subject of the next section.
 
@@ -122,7 +122,7 @@ Everything above assumes the arms are comparable in the first place. That assump
 
 **Same test set.** The identical twenty held-out combinations, with the identical split, for every arm. Any arm that saw any test perturbation during any of its three training stages is disqualified, and the frozen-encoder design means you must check *Stage A* for this too. A self-supervised encoder trained on all the data has seen the test cells, and if it saw them with their labels, the split has already leaked before Stage B started.
 
-**Same seeds.** Chapter 3 covers why. Every arm gets a sweep, and where possible the arms share seed values so that the comparison is paired, which Chapter 5 shows is what makes a small test set tractable at all.
+**Same seeds.** Chapter 5 covers why. Every arm gets a sweep, and where possible the arms share seed values so that the comparison is paired, which Chapter 7 shows is what makes a small test set tractable at all.
 
 **Same reference.** The $\Delta$ in $\Delta$-correlation is computed against a control profile, and every arm must use the *same* control profile. Changing the reference changes the metric, and an arm scored against a more favorable reference is not scoring better, it is being graded differently.
 
@@ -170,4 +170,4 @@ The next chapter takes the last step. We have a difference, and we know it is bi
 
 ---
 
-*[Series index](index.md) | Previous: [Seeds, and the noise you cannot see](03-seeds-and-noise.md) | Next: [From a difference to a verdict](05-from-difference-to-verdict.md)*
+*[Series index](index.md) | Previous: [Seeds, and the noise you cannot see](05-seeds-and-noise.md) | Next: [From a difference to a verdict](07-from-difference-to-verdict.md)*
