@@ -100,6 +100,29 @@ The perturbation scores say how well the pattern of predicted changes across gen
 
 **[Running an experiment you can trust](experimental-method/index.md)** is a series on the part of research that decides whether the rest of it meant anything. It asks what a metric is actually computed on, why a single seed is a narrator you cannot trust, how an *ablation* differs from a *control*, and how to turn a difference into a verdict. It also shows how to tell whether a component is worth improving before you spend a month improving it. It is written for method development in general, not only for biology. Read it before you trust a number, including your own.
 
+## How the series fit together
+
+Everything on this site is about a **state**: a compact description, learned by a model, of a cell, a person or a physical system. Each series asks what can happen to that state, and each one adds something the previous one left out.
+
+```mermaid
+flowchart LR
+    G["Generative JEPA<br/>learn the state,<br/>generate data from it"] --> T["Time-Series JEPA<br/>the state changes<br/>as time passes"]
+    T --> A["Action Operators<br/>something acts<br/>on the state"]
+    A --> W["Operator World Models<br/>many actions,<br/>one after another"]
+    A --> N["Neural Operators<br/>the state spreads<br/>over space"]
+
+    classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
+    class G,T,A,W,N accent;
+```
+
+1. **[Generative JEPA](generative_jepa/index.md)** learns the state and turns it back into data. This is how a model can produce the cells in Figure 2.
+2. **[Time-Series JEPA](time_series_jepa/index.md)** puts the state on a clock. It predicts where a signal is heading, but it cannot say why the signal changed.
+3. **[Action Operators](action_operator/00-from-actions-to-operators.md)** supply the missing reason. An operator describes what one action does to the state. The last chapter, [the algebra of composition](action_operator/03-the-algebra-of-composition.md), applies two in a row and measures how much their order matters.
+4. **[Operator World Models](operator_world_models/index.md)** string many actions together, so that a day like the one in Figure 3 can be replayed with a change.
+5. **[Neural Operators](neural_operators/index.md)** take up states that are spread over space, such as the temperature over a continent or the electrical wave that crosses the heart with every beat. The name is similar, but the job is different: an action operator moves a system from one state to the next, while a neural operator turns one whole map, such as today's temperatures, into another, such as tomorrow's.
+
+Alongside all of them runs **[Running an experiment you can trust](experimental-method/index.md)**, because every one of these ideas has to prove itself on data. The story is still growing. The neural operators series is the newest branch, and how it joins the action operators is one of the things we are working out.
+
 ## Where to go next
 
 | If you want to | Start with |
@@ -107,6 +130,7 @@ The perturbation scores say how well the pattern of predicted changes across gen
 | Run something now | [Quickstart](project/quickstart.md), the whole generative stack in minutes on a laptop |
 | Learn how a JEPA can generate data | [Generative JEPA](generative_jepa/index.md), from what a generative model is to the conditional flow prior |
 | Understand action operators from the ground up | [From actions to operators](action_operator/00-from-actions-to-operators.md), then [JEPA with action operators](action_operator/01-jepa-action-operators.md), [a gallery of operators](action_operator/02-operator-gallery.md) and [what happens when you apply two of them](action_operator/03-the-algebra-of-composition.md) |
+| Model something that varies over space | [What is a neural operator?](neural_operators/00-what-is-a-neural-operator.md) |
 | See operators applied to a person over time | [A personal world model for diabetes](operator_world_models/05-worked-example-diabetes.md) |
 | Follow the experiments round by round | [Results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md) |
 | Find your way around the code | [Repository layout](project/repository-layout.md) |

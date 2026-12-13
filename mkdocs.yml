@@ -110,6 +110,7 @@ nav:
       - From actions to operators: action_operator/00-from-actions-to-operators.md
       - Augmenting JEPA with Action Operators: action_operator/01-jepa-action-operators.md
       - A gallery of operators (what θ does): action_operator/02-operator-gallery.md
+      - The algebra of composition (two actions in a row): action_operator/03-the-algebra-of-composition.md
       - Notation reference: action_operator/notation.md
   - Operator World Models:
       - Overview: operator_world_models/index.md
@@ -120,3 +121,19 @@ nav:
       - Generator bases and the operator in code: operator_world_models/04-generator-bases-and-the-operator-in-code.md
       - "Worked example: a personal world model for diabetes": operator_world_models/05-worked-example-diabetes.md
       - Notation reference: operator_world_models/notation.md
+  - Neural Operators:
+      - Overview: neural_operators/index.md
+      - 0 · What is a neural operator?: neural_operators/00-what-is-a-neural-operator.md
+      - 1 · The operator-learning problem: neural_operators/01-the-operator-learning-problem.md
+      - 2 · DeepONet: neural_operators/02-deeponet.md
+      - 3 · The Fourier Neural Operator: neural_operators/03-the-fourier-neural-operator.md
+  - Running an Experiment You Can Trust:
+      - Overview: experimental-method/index.md
+      - 1 · What are you actually measuring?: experimental-method/01-what-are-you-measuring.md
+      - 2 · The scoring seam: experimental-method/02-the-scoring-seam.md
+      - 3 · Seeds, and the noise you cannot see: experimental-method/03-seeds-and-noise.md
+      - 4 · Ablations and controls: experimental-method/04-ablations-and-controls.md
+      - 5 · From a difference to a verdict: experimental-method/05-from-difference-to-verdict.md
+      - 6 · Failure modes: experimental-method/06-failure-modes.md
+      - "7 · The ceiling: how good could this get?": experimental-method/07-the-ceiling.md
+      - "7a · Probes, and other weak instruments": experimental-method/07a-probes-and-weak-instruments.md
