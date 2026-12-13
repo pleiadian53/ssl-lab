@@ -4,19 +4,32 @@
 
 ---
 
-## 1. Three rounds of the wrong question
+## 1. Which stage should you improve next?
 
-The flow-based generative JEPA we developed for capturing cell perturbation responses (see the [conditional-flow + JEPA](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/index.md) method series) had a pipeline in three stages. An encoder turns a cell into a latent vector. A middle stage, call it the transition, turns a perturbation into a cloud of predicted latents. A decoder turns each latent into predicted gene counts. The benchmark scores the transition: given a perturbation the model has never seen, how well does its predicted response correlate with the real one.
+Most systems are built from stages, and at any moment you are working on one of them. The usual test of that work is to compare the new version of the stage with the old one. That tells you which version is better. It does not tell you whether the stage matters, and a better version of a stage that does not matter leaves the final score almost where it was.
 
-The transition was improved three times. First a generator that mapped noise to outcome, scoring $0.612$. Then a reformulation that transported a real control cell to its perturbed state, $0.648$. Then an action operator with a carefully chosen inductive bias, $0.645$. Each round compared the new transition to the previous one and to a from-scratch baseline that scored $0.766$, and each round asked the same question: is this transition better than the last transition?
+The question to ask first is a different one:
 
-Not one round asked the question that turns out to decide everything:
+> **If this stage were perfect and everything else stayed as it is, what would the score be?**
 
-> **Given this encoder and this decoder, what is the best score that *any* transition could achieve?**
+That number is the stage's **ceiling**. If your current score is already close to it, improving the stage cannot help much, however clever the improvement. If the ceiling is far above, the stage is worth your time.
 
-That number is a ceiling, and it is measurable without training anything. When we finally measured it, it was $0.679$. The best transition physically possible, on this encoder and this decoder, scores $0.679$. The transition we already had scored $0.648$. Every round of the previous three months had been fighting over the last three percent of a budget that was capped far below the goal, and no amount of cleverness in that stage was ever going to reach the baseline, because the stage was not where the loss was.
+The example in this chapter is the [cell perturbation model](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/index.md) from the [introduction](index.md), which has three stages. The encoder turns a cell into a latent vector, the transition moves untreated cells' latents to where the perturbation would take them, and the decoder turns the moved latents into gene counts.
 
-This chapter is about the experiment that produces that number, why it is almost free, and how to read it.
+```mermaid
+flowchart LR
+    X(["untreated cell"]) --> E["encoder"] --> T["transition"] --> D["decoder"] --> S(["score"])
+    R(["real perturbed cell"]) --> E2["encoder"] -. "the true answer replaces<br/>the transition's output" .-> D
+
+    classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
+    classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
+    class E,T,D,E2 accent;
+    class X,R,S io;
+```
+
+Take the transition, the stage that holds most of the modeling ideas. In the first version of the model, with a frozen encoder and its original decoder, three designs of the transition scored $0.612$, $0.648$ and $0.645$ in $\Delta r$, the correlation between the predicted and the measured change. A transition that reproduced the real perturbed latents exactly would have scored $0.679$. The best design was therefore already within $0.031$ of a perfect transition, while the from-scratch baseline stood at $0.766$. No fourth design could have closed that gap. The room was elsewhere, and the rest of the chapter shows how to find out where.
+
+The measurements in §3 and §5 come from that first version. §4 ends with what they led to and with the ceilings of the current models.
 
 ## 2. The idea: replace the component with an oracle
 
@@ -48,19 +61,19 @@ Read as a budget, from a perfect $1.000$ down to what the real transition achiev
 | decoder | $0.852$ | $0.679$ | $0.173$ | what the trained decoder loses relative to a plain linear readout of the same latent |
 | transition | $0.679$ | $0.648$ | $0.031$ | what the real transition loses relative to the perfect one |
 
-The stage everyone had been improving was responsible for $0.031$ of the loss. The decoder row was $0.173$, almost six times as much, and §4 explains what that row turned out to measure. The ladder did not just measure a ceiling. It pointed away from the stage under active development, and toward the readout.
+The transition is responsible for $0.031$ of the loss. The decoder row is $0.173$, almost six times as much, and §4 explains what that row measures. So the ladder does more than measure one ceiling. It shows how the loss is divided between the stages, and here it points away from the transition and toward the readout.
 
 Read the first row's qualifier carefully, because it is doing real work and it is easy to drop. That $0.148$ is **not** "information the encoder destroyed." It is what a *linear* map cannot pull back out, and those are different claims. The missing information might have been discarded when $5000$ genes were compressed into $256$ dimensions, or it might have been kept and stored **nonlinearly**, where a linear readout cannot reach. A linear probe cannot distinguish the two, so this row bounds the encoder only under the readout used to measure it. The distinction matters: the first case makes the encoder a hard wall, the second says even that residue is recoverable with a better-shaped readout. Separating them takes a different instrument, and [Chapter 7a](07a-probes-and-weak-instruments.md) names it.
 
-## 4. The reading that changes the project
+## 4. What the ladder tells you
 
 Two conclusions follow directly, and a third one is a surprise the ladder was not built to find.
 
-**The transition is saturated.** It scores $0.648$ against a ceiling of $0.679$. There is at most $0.031$ of headroom in that stage, no matter how it is modeled. The three rounds of work were real and the reformulation genuinely helped, but the stage is now within a whisker of the best it can do given what feeds it and what consumes it. A fourth round aimed at the transition is a round aimed at three percent. This is the single most useful thing to know when deciding what to build next, and it was available for the cost of one script that trains nothing.
+**The transition is saturated.** It scores $0.648$ against a ceiling of $0.679$, which leaves at most $0.031$ of headroom in that stage however it is modeled. Its design still matters, since moving from the first design to the second gained $0.036$. But it is now close to the best it can do given what feeds it and what consumes it. When you are deciding what to build next, this is the most useful thing to know, and it comes from one script that trains none of the model's stages.
 
-**The readout is where the score is lost, and what it loses is the absolute level.** The largest row in the budget, $0.173$, is the trained decoder scoring below a plain linear map on the very same latents. The first reading was that the decoder's output parameterization attenuates the effect. A later check of magnitude found a simpler cause. The decoder predicts the control profile itself about $0.55$ below the measured one on the scored genes, in log-normalized units, and compressed: across genes it rises only about $0.67$ for each unit of measured expression. That miscalibration is the same for every condition, and because the benchmark takes each predicted change against the *measured* control mean, it sits inside every predicted change. Read against the decoder's own prediction for the control cells instead, the roundtrip rung scores $0.860$ and the linear rung $0.831$, and the gap is not established ([round 10 of the results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-10-control-reference.md)). The decoder is not discarding the effect. It is reporting it on a shifted, compressed scale, and the ladder's reference counted the shift as lost effect. So the readout was the stage to work on, and the thing to repair was the decoder's scale, not its ability to recover information. The end of this section tells how that went.
+**The readout is where the score is lost, and what it loses is the scale.** The largest row in the budget, $0.173$, is the trained decoder scoring below a plain linear map on the very same latents. A row like this says where to look, not what is wrong. Here the effect is present in the decoder's output, but on a shifted and compressed scale. On the scored genes, the decoder reads expression about $0.55$ too low in log-normalized units, and across genes its reading rises only about $0.67$ for each unit of measured expression. The error is the same for every condition, and because the benchmark takes each predicted change against the *measured* control mean, it sits inside every predicted change. Taken against the decoder's own prediction for the control cells instead, the roundtrip rung scores $0.860$ and the linear rung $0.831$, and the gap is no longer established ([round 10 of the results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-10-control-reference.md)). So the thing to repair is the decoder's scale, and the end of this section shows how that was done.
 
-**The representation is better than the whole project's headline said.** The linear rung scored $0.852$. The from-scratch baseline that had been beating the method scored $0.766$ at the time. A linear readout of the frozen representation, on held-out perturbations, sat well *above* that baseline. A later round strengthened the baseline by letting its encoder read the perturbation too, which raised it to $0.858$. That put the linear readout roughly level with the strongest learned baseline of the time rather than above it, and both below the training-free additive reference of $0.961$ from round 7 ([results ledger, round 6](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-06-conditioned-encoder.md)). The reading survives the change, because it never rested on the baseline: it rests on what a readout can recover from the frozen latents, and both readouts recover most of the effect once each is read against its own control. The information the method needed was in the latent the whole time. What went wrong was downstream, at the decoder's calibration, not upstream at the representation. The headline result of the project up to that point had been that the elaborate representation did not earn its keep. The ceiling says the representation was fine and the readout was the problem, which is a completely different project with a completely different next step.
+**The representation holds most of the signal.** The linear rung scores $0.852$ on held-out perturbations, reading nothing but the frozen latents, while the full pipeline scores $0.648$ from the same encoder. Most of what the task needs is therefore in the latents, and more of it is lost after them than in them. This is easy to get wrong without the ladder. When a pipeline built on a learned representation scores below a simpler baseline, the natural suspect is the representation, and the natural next step is to rebuild the encoder first. The linear rung costs almost nothing and says to look at the decoder first.
 
 That third conclusion is exactly why the experiment is worth making a habit. It is not only a go/no-go on the current stage. It relocates the problem.
 
@@ -74,7 +87,7 @@ Picture a restaurant bill split by percentages. The percentages have to add up t
 
 That was still a hypothesis, so it got the treatment from [Chapter 4](04-ablations-and-controls.md): change one thing, hold everything else fixed, and retrain both versions side by side with three seeds each. The one thing was to add up the library size over the genes the decoder actually models. On control cells, the distance between the decoder's reading and the measured expression of the most active genes went from $-0.68$ to $-0.05$, in log-normalized units. The ceiling rose from $0.718$ to $0.865$, a gain of $0.147$ with a simultaneous interval of $[+0.053, +0.241]$. The $0.718$ is the old recipe retrained for this comparison, which is why it differs a little from the $0.679$ of the original decoder. The trained decoder now reads the latents about as well as the linear map does, so the largest row of the loss budget is gone ([round 11](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-11-library-size.md)).
 
-The transition was not retrained at all. The same flow, producing the same latents, scored $0.686$ through the retrained old decoder and $0.837$ through the corrected one, a gain of $0.151$. Three rounds of work on the transition itself had added less than $0.04$. The baseline carried the same fault, and it rose as well, from $0.858$ to $0.939$. This is worth expecting: when a fault sits in something two models share, fixing it helps both, and the comparison between them has to be read again from the start.
+The transition was not retrained at all. The same flow, producing the same latents, scored $0.686$ through the retrained old decoder and $0.837$ through the corrected one, a gain of $0.151$. For comparison, the three designs of the transition differ by less than $0.04$. The baseline carried the same fault, and it rose as well, from $0.858$ to $0.939$. This is worth expecting: when a fault sits in something two models share, fixing it helps both, and the comparison between them has to be read again from the start.
 
 ### Then ask the ceiling again
 
@@ -117,7 +130,7 @@ There is also a small genuine discovery hiding in the latent-mean rung. It score
 
 [Chapter 4](04-ablations-and-controls.md) drew the line between an ablation, which removes one component to measure its contribution, and a control, which changes the whole setup to answer a different question. An oracle rung is a control of a particular kind: it replaces one stage with a privileged, impossible-in-practice version and asks what the rest of the pipeline would then do. The privilege is the point. You are deliberately giving the stage information it could never have, precisely so that its own limitations drop out of the measurement and you can see everything else clearly.
 
-And it is cheap in the way that matters, which is that it trains nothing. The expensive thing in research is fitting models, and every rung on the ladder is a substitution followed by a forward pass. The real latents are one encode of data you already have. The identity rung is a lookup. The linear rung is a closed-form least-squares solve, seconds of arithmetic, not a training run. The entire ladder in this project ran on a laptop in minutes and replaced a decision that would otherwise have been made by building a fourth transition over a week and discovering it also scored around $0.65$. The asymmetry is the argument: an afternoon of substitution against a week of training, and the substitution is the one that can tell you the training was pointless before you do it.
+And it is cheap in the way that matters, which is that it trains nothing. The expensive thing in research is fitting models, and every rung on the ladder is a substitution followed by a forward pass. The real latents are one encode of data you already have. The identity rung is a lookup. The linear rung is a closed-form least-squares solve, seconds of arithmetic, not a training run. The entire ladder in this project ran on a laptop in minutes and answered a question that would otherwise have taken a week: building a fourth transition, only to find that it also scores around $0.65$. The asymmetry is the argument: an afternoon of substitution against a week of training, and the substitution is the one that can tell you the training was pointless before you do it.
 
 The pre-commitment discipline from [Chapter 1](01-what-are-you-measuring.md) applies here too, and it is what keeps the ceiling honest. Decide the decision rule before you read the number. Ours was written down in advance: if the roundtrip ceiling comes back near the current score, the transition is saturated and we stop improving it; if it comes back near the goal, the transition has headroom and is worth another round. Writing that down first is what stops the ceiling from becoming a number you rationalize after the fact. A ceiling read honestly redirects the project. A ceiling read motivatedly just joins the results table as one more plausible number.
 
@@ -139,7 +152,7 @@ In every one of these, the recipe is identical. Find a stage. Ask what it is sup
 
 So the practice, stated as a practice:
 
-**Before you improve a stage, oracle it.** Substitute the ground truth for that stage's output and measure the ceiling. It trains nothing and it takes an afternoon.
+**Before you improve a stage, oracle it.** Substitute the ground truth for that stage's output and measure the ceiling. It trains none of your stages and it takes an afternoon.
 
 **Build the ladder, not the single rung.** One oracle gives you a ceiling. A sequence of them, each substituting one more stage, gives you the loss budget and names the bottleneck instead of merely bounding it.
 
