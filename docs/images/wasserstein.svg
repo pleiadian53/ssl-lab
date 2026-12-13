@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 404" role="img" aria-label="Left: twelve generated and twelve measured cells for PNMT, each group sorted and joined in order by lines; their average length is 0.39. Right: three drawn predictions, one shifted, one too narrow and one split into two groups, all at a distance of 0.30 from the measured curve."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="404.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Wasserstein distance: how far do the cells have to move?</text>
+<rect class="card" x="24.0" y="52.0" width="452.0" height="336.0" rx="10" />
+<text class="ink" x="44.0" y="82.0" font-size="17" font-weight="650" text-anchor="start">Twelve cells of each kind, for the gene PNMT</text>
+<line class="line" x1="60.0" y1="112.0" x2="60.0" y2="112.0" stroke-width="2" />
+<circle class="gen" cx="60.0" cy="112.0" r="5.2"/><circle class="real" cx="60.0" cy="112.0" r="5.2"/>
+<line class="line" x1="60.0" y1="129.5" x2="60.0" y2="129.5" stroke-width="2" />
+<circle class="gen" cx="60.0" cy="129.5" r="5.2"/><circle class="real" cx="60.0" cy="129.5" r="5.2"/>
+<line class="line" x1="60.0" y1="147.0" x2="176.1" y2="147.0" stroke-width="2" />
+<circle class="gen" cx="60.0" cy="147.0" r="5.2"/><circle class="real" cx="176.1" cy="147.0" r="5.2"/>
+<line class="line" x1="182.8" y1="164.5" x2="206.9" y2="164.5" stroke-width="2" />
+<circle class="gen" cx="182.8" cy="164.5" r="5.2"/><circle class="real" cx="206.9" cy="164.5" r="5.2"/>
+<line class="line" x1="186.1" y1="182.0" x2="233.8" y2="182.0" stroke-width="2" />
+<circle class="gen" cx="186.1" cy="182.0" r="5.2"/><circle class="real" cx="233.8" cy="182.0" r="5.2"/>
+<line class="line" x1="187.3" y1="199.5" x2="249.7" y2="199.5" stroke-width="2" />
+<circle class="gen" cx="187.3" cy="199.5" r="5.2"/><circle class="real" cx="249.7" cy="199.5" r="5.2"/>
+<line class="line" x1="189.7" y1="217.0" x2="262.8" y2="217.0" stroke-width="2" />
+<circle class="gen" cx="189.7" cy="217.0" r="5.2"/><circle class="real" cx="262.8" cy="217.0" r="5.2"/>
+<line class="line" x1="241.0" y1="234.5" x2="274.8" y2="234.5" stroke-width="2" />
+<circle class="gen" cx="241.0" cy="234.5" r="5.2"/><circle class="real" cx="274.8" cy="234.5" r="5.2"/>
+<line class="line" x1="244.0" y1="252.0" x2="288.0" y2="252.0" stroke-width="2" />
+<circle class="gen" cx="244.0" cy="252.0" r="5.2"/><circle class="real" cx="288.0" cy="252.0" r="5.2"/>
+<line class="line" x1="277.8" y1="269.5" x2="305.8" y2="269.5" stroke-width="2" />
+<circle class="gen" cx="277.8" cy="269.5" r="5.2"/><circle class="real" cx="305.8" cy="269.5" r="5.2"/>
+<line class="line" x1="283.1" y1="287.0" x2="324.5" y2="287.0" stroke-width="2" />
+<circle class="gen" cx="283.1" cy="287.0" r="5.2"/><circle class="real" cx="324.5" cy="287.0" r="5.2"/>
+<line class="line" x1="327.3" y1="304.5" x2="354.0" y2="304.5" stroke-width="2" />
+<circle class="gen" cx="327.3" cy="304.5" r="5.2"/><circle class="real" cx="354.0" cy="304.5" r="5.2"/>
+<line class="line" x1="52.0" y1="322.0" x2="452.0" y2="322.0" stroke-width="1.2" />
+<text class="ink2" x="60.0" y="339.0" font-size="12.5" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="165.6" y="339.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
+<text class="ink2" x="271.1" y="339.0" font-size="12.5" font-weight="400" text-anchor="middle">2</text>
+<text class="ink2" x="376.7" y="339.0" font-size="12.5" font-weight="400" text-anchor="middle">3</text>
+<circle class="gen" cx="310" cy="113" r="5"/>
+<text class="gent" x="321.0" y="118.0" font-size="14" font-weight="600" text-anchor="start">generated, sorted</text>
+<circle class="real" cx="310" cy="135" r="5"/>
+<text class="realt" x="321.0" y="140.0" font-size="14" font-weight="600" text-anchor="start">measured, sorted</text>
+<text class="ink" x="250.0" y="370.0" font-size="15.5" font-weight="700" text-anchor="middle">average length of the gray lines = 0.39</text>
+<rect class="card" x="492.0" y="52.0" width="444.0" height="336.0" rx="10" />
+<text class="ink" x="512.0" y="82.0" font-size="17" font-weight="650" text-anchor="start">Three different mistakes, the same distance</text>
+<line class="line" x1="632.0" y1="172.0" x2="924.0" y2="172.0" stroke-width="1.2" />
+<polyline class="reals" points="638.8,171.9 645.9,171.7 653.0,171.5 660.2,171.3 667.3,170.8 674.5,170.3 681.6,169.4 688.8,168.2 695.9,166.7 703.0,164.7 710.2,162.3 717.3,159.5 724.5,156.3 731.6,152.9 738.7,149.3 745.9,145.9 753.0,142.7 760.1,140.1 767.3,138.3 774.4,137.3 781.6,137.3 788.7,138.2 795.9,140.1 803.0,142.7 810.1,145.8 817.3,149.3 824.4,152.9 831.5,156.4 838.7,159.5 845.8,162.3 853.0,164.7 860.1,166.7 867.2,168.2 874.4,169.4 881.5,170.3 888.7,170.8 895.8,171.3 902.9,171.5 910.1,171.7 917.2,171.9" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<polyline class="gens" points="638.8,171.9 645.9,171.9 653.0,171.8 660.2,171.7 667.3,171.5 674.5,171.2 681.6,170.7 688.8,170.1 695.9,169.2 703.0,167.9 710.2,166.2 717.3,164.2 724.5,161.7 731.6,158.8 738.7,155.6 745.9,152.1 753.0,148.5 760.1,145.1 767.3,142.0 774.4,139.6 781.6,137.9 788.7,137.2 795.9,137.4 803.0,138.6 810.1,140.7 817.3,143.4 824.4,146.7 831.5,150.1 838.7,153.7 845.8,157.1 853.0,160.2 860.1,162.9 867.2,165.2 874.4,167.1 881.5,168.5 888.7,169.6 895.8,170.4 902.9,171.0 910.1,171.4 917.2,171.6" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<text class="ink" x="512.0" y="148.0" font-size="14" font-weight="600" text-anchor="start">all values too high</text>
+<text class="ink2" x="512.0" y="167.0" font-size="14" font-weight="400" text-anchor="start">distance 0.30</text>
+<line class="line" x1="632.0" y1="260.0" x2="924.0" y2="260.0" stroke-width="1.2" />
+<polyline class="reals" points="638.8,259.9 645.9,259.7 653.0,259.5 660.2,259.3 667.3,258.8 674.5,258.3 681.6,257.4 688.8,256.2 695.9,254.7 703.0,252.7 710.2,250.3 717.3,247.5 724.5,244.3 731.6,240.9 738.7,237.3 745.9,233.9 753.0,230.7 760.1,228.1 767.3,226.3 774.4,225.3 781.6,225.3 788.7,226.2 795.9,228.1 803.0,230.7 810.1,233.8 817.3,237.3 824.4,240.9 831.5,244.4 838.7,247.5 845.8,250.3 853.0,252.7 860.1,254.7 867.2,256.2 874.4,257.4 881.5,258.3 888.7,258.8 895.8,259.3 902.9,259.5 910.1,259.7 917.2,259.9" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<polyline class="gens" points="638.8,260.0 645.9,260.0 653.0,260.0 660.2,260.0 667.3,260.0 674.5,260.0 681.6,259.9 688.8,259.8 695.9,259.5 703.0,258.9 710.2,257.8 717.3,255.8 724.5,252.6 731.6,247.8 738.7,241.2 745.9,233.1 753.0,224.3 760.1,215.9 767.3,209.2 774.4,205.4 781.6,205.4 788.7,209.1 795.9,215.9 803.0,224.4 810.1,233.2 817.3,241.2 824.4,247.8 831.5,252.6 838.7,255.8 845.8,257.8 853.0,258.9 860.1,259.5 867.2,259.8 874.4,259.9 881.5,260.0 888.7,260.0 895.8,260.0 902.9,260.0 910.1,260.0 917.2,260.0" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<text class="ink" x="512.0" y="236.0" font-size="14" font-weight="600" text-anchor="start">values too alike</text>
+<text class="ink2" x="512.0" y="255.0" font-size="14" font-weight="400" text-anchor="start">distance 0.30</text>
+<line class="line" x1="632.0" y1="348.0" x2="924.0" y2="348.0" stroke-width="1.2" />
+<polyline class="reals" points="638.8,347.9 645.9,347.7 653.0,347.5 660.2,347.3 667.3,346.8 674.5,346.3 681.6,345.4 688.8,344.2 695.9,342.7 703.0,340.7 710.2,338.3 717.3,335.5 724.5,332.3 731.6,328.9 738.7,325.3 745.9,321.9 753.0,318.7 760.1,316.1 767.3,314.3 774.4,313.3 781.6,313.3 788.7,314.2 795.9,316.1 803.0,318.7 810.1,321.8 817.3,325.3 824.4,328.9 831.5,332.4 838.7,335.5 845.8,338.3 853.0,340.7 860.1,342.7 867.2,344.2 874.4,345.4 881.5,346.3 888.7,346.8 895.8,347.3 902.9,347.5 910.1,347.7 917.2,347.9" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<polyline class="gens" points="638.8,348.0 645.9,348.0 653.0,348.0 660.2,348.0 667.3,348.0 674.5,348.0 681.6,348.0 688.8,348.0 695.9,347.7 703.0,346.2 710.2,340.6 717.3,328.7 724.5,313.1 731.6,301.3 738.7,299.2 745.9,306.3 753.0,318.1 760.1,330.4 767.3,340.0 774.4,345.4 781.6,345.4 788.7,340.0 795.9,330.3 803.0,318.1 810.1,306.3 817.3,299.2 824.4,301.3 831.5,313.1 838.7,328.8 845.8,340.7 853.0,346.2 860.1,347.7 867.2,348.0 874.4,348.0 881.5,348.0 888.7,348.0 895.8,348.0 902.9,348.0 910.1,348.0 917.2,348.0" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<text class="ink" x="512.0" y="324.0" font-size="14" font-weight="600" text-anchor="start">two groups, not one</text>
+<text class="ink2" x="512.0" y="343.0" font-size="14" font-weight="400" text-anchor="start">distance 0.30</text>
+</svg>

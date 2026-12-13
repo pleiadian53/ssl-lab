@@ -12,13 +12,13 @@ Our model generates a population of cells after a perturbation, here two genes s
 
 **Is the population right?** Cells that receive the same perturbation do not all respond alike. Some respond strongly and some hardly at all. Four metrics compare the generated cells with the measured ones as populations, three of them one gene at a time and one with all genes together.
 
-![Top: predicted and measured change of eight genes, three examples. Right genes at half the size give a correlation of 1.00 and a size error of 0.50. The right size on the wrong genes gives a correlation near 0 and a size error of 1.34. A close prediction gives 0.99 and 0.11. Bottom left: one gene whose generated cells vary too little, with coverage 0.51. Bottom right: two genes that match one at a time but are not linked in the prediction, which gives a Wasserstein distance of 0 and an energy distance of 0.08.](../images/what-metrics-see.svg)
-
-***Figure 1.** What each metric looks at. The data are drawn for illustration, and the scores are computed from what is drawn.*
-
 Throughout the chapter, $p$ is one held-out gene pair and $g$ is a gene. Expression is measured on a logarithmic scale after correcting for how many molecules were captured from each cell. Each pair is scored on the twenty genes that respond to it most.
 
 ## 2. The average change
+
+![Predicted and measured change of eight genes, three examples. Right genes at half the size give a correlation of 1.00 and a size error of 0.50. The right size on the wrong genes gives a correlation near 0 and a size error of 1.34. A close prediction gives 0.99 and 0.11.](../images/pattern-and-size.svg)
+
+***Figure 1.** The two scores of the average change. The bars are drawn for illustration, and the scores are computed from them.*
 
 ### Pattern: the correlation of the change, $\Delta r$
 
@@ -52,40 +52,97 @@ Because $e_p$ reacts to both the pattern and the size, the two metrics are most 
 
 For the next three metrics, take one gene and compare its values across the generated cells with its values across the measured cells. Coverage and the Wasserstein distance are then averaged over the twenty genes, spread correlation combines the genes into one correlation, and all three are averaged over the pairs.
 
+The figures from here on show real cells from two held-out gene pairs, together with cells that two models generated for them.
+
 ### Spread correlation: which genes vary?
 
-Some genes respond almost identically in every cell, and others vary widely. Compute the standard deviation of each gene across the generated cells and across the measured cells, then correlate the two lists:
+Some genes respond almost identically in every cell, and others vary widely. The left side of Figure 2 shows one of each. GAPDH, a gene that every cell needs all the time, reads close to $4$ everywhere. AIF1 is silent in a third of the cells and clearly active in others.
+
+![Left: sixty measured cells for GAPDH, all close to 4, and for AIF1, spread between 0 and 3. Right: the spread of twenty genes among measured and among generated cells. For the conditional VAE the points follow the diagonal, with correlation 0.94. For our frozen-encoder model they scatter more, with correlation 0.63.](../images/spread-correlation.svg)
+
+***Figure 2.** Spread correlation for the pair FOSB+UBASH3B. On the right, every dot is one of the twenty scored genes.*
+
+To score this, compute the standard deviation of each gene across the generated cells and across the measured cells, then correlate the two lists:
 
 $$\mathrm{spread}_p = \mathrm{corr}_g\left( \mathrm{std}_g(\mathrm{generated}), \mathrm{std}_g(\mathrm{measured}) \right).$$
 
-A value near $1$ means the model knows which genes vary most. Like any correlation, it says nothing about whether the overall amount of variation is right.
+A value near $1$ means the model knows which genes vary most, as the VAE does here. Our frozen-encoder model makes some steady genes too variable and some variable ones too steady.
+
+**What it misses: the overall amount of variation.** Like any correlation, it does not change when every spread is halved. All the dots would move down together and stay in line.
 
 ### Coverage: is the amount of variation right?
 
-Take the generated cells and find the interval that holds the middle 80% of their values, from the 10th to the 90th percentile. Then count how many *measured* cells fall inside it. If the generated population varies as much as the real one and sits in the right place, the answer is about 80%.
+Coverage turns the question around. The generated cells say where they expect real cells to be, and we count how many are there.
 
-- **Well below $0.80$:** the generated cells are too much alike, or they are in the wrong place.
-- **Well above $0.80$:** the generated cells vary too much.
+Take the generated cells for one gene and find the interval that holds the middle 80% of them. This leaves out the lowest tenth and the highest tenth. Then count the *measured* cells inside that interval.
 
-**Two things to know before reading it.** First, the target shifts when the data contain many exact zeros, which single-cell data do. If more than 10% of the cells read zero for a gene, the interval starts at zero and includes all of them, so it holds more than 80%. For our data, real cells scored against other real cells give about $0.83$, and that is the value to aim for. Second, coverage can look right for the wrong reason, because a population that is too wide and in the wrong place can still reach $0.80$. Read it together with the next metric.
+![Fifty measured cells for the gene S100A11, with the interval holding the middle 80% of the generated cells in three cases. If the generated cells are too alike, the interval is narrow and 27 of 50 real cells are inside. If they vary like real ones, 39 of 50 are inside. If they vary too much, the interval is wide and 48 of 50 are inside.](../images/coverage.svg)
+
+***Figure 3.** The same fifty measured cells against three predictions. The middle one is made of other real cells of the same pair, AHR+KLF1. For the left and the right one, we squeezed and stretched those cells around their average.*
+
+If the generated cells vary like real ones, their middle 80% is also the middle 80% of the real cells. So the target is $0.80$, and a higher value is not better:
+
+- **Well below $0.80$:** the generated cells are too much alike, or they are in the wrong place. Reality keeps surprising the model.
+- **Well above $0.80$:** the generated cells vary too much. The model is hardly ever wrong, because it commits to so little.
+
+**Why 80%?** The level is a choice, and other levels are just as valid. What has to agree is the share you ask for and the share you find. We can check what the choice does by repeating the test with real cells and with squeezed and stretched ones:
+
+![Share of measured cells inside the interval at three levels. Middle 50%: 22% for cells that are too alike, 56% for real cells, 72% for cells that vary too much. Middle 80%: 40%, 83% and 95%. Middle 95%: 55%, 95% and 99%.](../images/coverage-levels.svg)
+
+***Figure 4.** Coverage at three levels, averaged over all genes and held-out pairs. Cells that are too alike vary half as much as real ones, and cells that vary too much 1.5 times as much.*
+
+- At **95%**, a population that varies far too much looks almost perfect, $99\%$ against $95\%$, because there is no room left above. The edges are also uncertain: with two hundred generated cells, only five lie beyond each end.
+- At **50%**, both mistakes are easy to see, but the test says nothing about the outer half of the cells, where the unusual ones are.
+- At **80%**, both mistakes are still clearly visible, most of the population is tested, and twenty cells lie beyond each end, which is enough to place the edges well.
+
+So $80\%$ is a practical middle, not a law. If calibration is the main claim of your project, report several levels. A model whose intervals are right at 50%, 80% and 95% has the whole range right.
+
+**Zeros move the target.** In single-cell data many values are exactly zero. If more than 10% of the generated cells read zero for a gene, the interval starts at zero and includes all of those cells, so it holds more than 80% of them. This is why real cells scored against other real cells reach $0.83$ in Figure 4. For our data, that is the value to aim for.
+
+**What it misses: two errors that cancel.** A population that is too wide and also in the wrong place can still reach $0.80$. The next metric notices.
+
+### Similar, but not the same cells
+
+Figure 3 raises a question about the goal itself. Should generated cells match real ones, or should they be allowed to differ?
+
+The population should match. The single cells should not be expected to. If the laboratory repeated the experiment, it would get different cells from the same population, and a good model behaves like such a repetition. Its cells are new, and taken together they cannot be told apart from another batch of real ones. For this reason real cells scored against other real cells are our reference for a perfect score, and not a distance of zero.
+
+It follows that the 20% outside the interval are not a tolerance for errors. One in five *real* cells lies outside the middle 80% of real cells too. The model should produce those unusual cells as well, about as often as they occur.
+
+Two further properties matter, and coverage tests neither.
+
+- **Is each generated cell plausible?** Every gene can be in its usual range while the combination never occurs in a living cell. This calls for metrics that look at whole cells, which is the subject of section 4.
+- **Is each generated cell new?** A model that stored its training cells and returned them would score very well on every metric in this chapter. Testing on gene pairs that were held out of training protects against this, because there is nothing to copy. If you test on conditions the model has seen, also measure how far each generated cell is from its nearest training cell. It should be about as far as a real cell that was not used in training.
 
 ### Wasserstein distance: how far apart are the two distributions?
 
-Picture the generated values of one gene as a pile of sand and the measured values as another. The **1-Wasserstein distance** $W_1$ is the average distance each grain has to travel to turn the first pile into the second. When both samples have the same number of cells, it has a very simple recipe: sort both lists and average the absolute differences.
+Suppose you could take each generated cell and move its value until the group matches the measured one. The **1-Wasserstein distance** $W_1$ is the average distance you would have to move them, if you did it in the most economical way. For a single gene, that way is simple: sort both groups and match them in order, the lowest with the lowest and the highest with the highest.
 
-$W_1$ is zero only when the two distributions are identical, and it is in the same units as the data. If every generated cell is $0.3$ too high for a gene and otherwise correct, then $W_1 = 0.3$. It reacts to a wrong average, a wrong amount of variation and a wrong shape alike, which makes it a good single summary for one gene. The price is that the number alone does not say which of the three is wrong, and spread correlation and coverage help with that.
+![Left: twelve generated and twelve measured values for the gene PNMT, sorted and joined in order. The average length of the joining lines is 0.39. Right: three predictions at the same distance of 0.30 from the measured curve. One is shifted upward, one is too narrow, and one has two groups in place of one.](../images/wasserstein.svg)
+
+***Figure 5.** Left: PNMT in AHR+KLF1, measured and generated by the conditional VAE, with twelve evenly spaced cells standing for each group. Right: three drawn examples.*
+
+$W_1$ is zero only when the two distributions are identical, and it has the same units as the data. In Figure 5 the VAE's cells read PNMT about $0.4$ too low.
+
+It reacts to a wrong average, a wrong amount of variation and a wrong shape alike. This makes it a good single summary for one gene. The price is shown on the right of the figure: three quite different mistakes have the same distance. The number says how much is wrong, and spread correlation, coverage and a plot help to find out what.
 
 **What all three miss: how genes vary together.** They look at genes separately, so they cannot tell whether the cells with high values of one gene are also the cells with high values of another.
 
 ## 4. The population, all genes together
 
-Treat each cell as a point with twenty coordinates, one per scored gene. The generated cells form one cloud and the measured cells another. The **energy distance** compares the clouds by averaging distances between points:
+Treat each cell as a point with twenty coordinates, one per scored gene. The generated cells form one cloud and the measured cells another. If the clouds are well mixed, then a generated cell is on average as far from a measured cell as two measured cells are from each other. The **energy distance** tests exactly this:
 
 $$\mathcal{E} = 2 \mathbb{E}\lVert X - Y \rVert - \mathbb{E}\lVert X - X' \rVert - \mathbb{E}\lVert Y - Y' \rVert .$$
 
-Here $X$ and $X'$ are two randomly chosen generated cells, $Y$ and $Y'$ are two randomly chosen measured cells, and $\mathbb{E}$ is the average over such choices. In words, take the typical distance *between* the clouds, counted twice, and subtract the typical distance *within* each of them. If the clouds are the same, the two parts cancel and the result is zero. Otherwise it is positive.
+Here $X$ and $X'$ are two randomly chosen generated cells, $Y$ and $Y'$ are two randomly chosen measured cells, and $\mathbb{E}$ is the average over such choices. The first term measures distances between the clouds and the other two measure distances within each of them. If the clouds are the same, the terms cancel and the result is zero. Otherwise it is positive.
 
-Because it uses whole cells, the energy distance can notice when each gene looks right and the combination does not, as in the bottom right of Figure 1. It also reacts to everything the gene-by-gene metrics react to, and those effects are usually larger. A high energy distance therefore says "the populations differ", and a low one, with good scores elsewhere, says that the joint structure is right too.
+![Top: the energy distance is twice the average distance between generated and measured cells, minus the average distance within each group. Bottom: four predictions for the genes HBZ and HBG2 against measured cells. Other real cells score 0.01, the conditional VAE 0.05, real cells with the two genes unlinked 0.04, and untreated cells 1.62.](../images/energy-distance.svg)
+
+***Figure 6.** Top: the three averages. Bottom: two hemoglobin genes in the pair AHR+KLF1, shown for four predictions. Every dot is one cell.*
+
+Figure 6 uses two genes so that the clouds can be drawn. HBZ and HBG2 both belong to hemoglobin and rise and fall together, so the measured cells form a slanted cloud, with a correlation of $0.73$ between the genes. The third panel shows what happens if we shuffle each gene on its own. Every gene keeps exactly its real values, so spread, coverage and $W_1$ see nothing wrong. The cloud loses its slant, and the energy distance rises from $0.01$ to $0.04$. The VAE's cells keep most of the link, with a correlation of $0.59$.
+
+The last panel puts these numbers in proportion. Untreated cells, which are simply in the wrong place, score $1.62$. The energy distance reacts to everything the gene-by-gene metrics react to, and those effects are usually much larger than a lost link. A high energy distance therefore says "the populations differ", and a low one, with good scores elsewhere, says that the genes also vary together as they should.
 
 ## 5. Which mistake does each metric catch?
 
@@ -98,13 +155,14 @@ The surest way to learn what a metric sees is to give it a known mistake. We too
 | Change at twice its size | $0.98$ | $\mathbf{1.05}$ | $0.86$ | $\mathbf{0.61}$ | $\mathbf{0.78}$ | $\mathbf{2.31}$ |
 | Change on the wrong genes | $\mathbf{-0.01}$ | $\mathbf{1.26}$ | $0.86$ | $\mathbf{0.55}$ | $\mathbf{0.82}$ | $\mathbf{3.49}$ |
 | Every cell equal to the average cell | $0.98$ | $0.17$ | undefined | $\mathbf{0.00}$ | $\mathbf{0.71}$ | $\mathbf{2.39}$ |
+| Cells vary half as much as they should | $0.98$ | $0.17$ | $0.86$ | $\mathbf{0.40}$ | $\mathbf{0.38}$ | $\mathbf{0.59}$ |
 | Cells vary 1.5 times too much | $0.98$ | $0.17$ | $0.86$ | $\mathbf{0.95}$ | $\mathbf{0.40}$ | $\mathbf{0.41}$ |
 | Each gene right, genes not linked | $0.98$ | $0.17$ | $0.86$ | $0.83$ | $0.15$ | $\mathbf{0.19}$ |
 | No effect: control cells | $\mathbf{0.00}$ | $\mathbf{1.00}$ | $\mathbf{0.45}$ | $\mathbf{0.56}$ | $\mathbf{0.75}$ | $\mathbf{2.53}$ |
 
 Bold marks the scores that noticed. Three things stand out.
 
-- **No single metric catches everything.** $\Delta r$ stays at $0.98$ in five of the seven damaged rows.
+- **No single metric catches everything.** $\Delta r$ stays at $0.98$ in six of the eight damaged rows.
 - **Only the energy distance notices unlinked genes**, and the signal is small: $0.19$ against $0.14$. It is in the same direction for 19 of the 20 pairs. If links between genes are your main question, use a metric aimed at them, for example by comparing the two gene-by-gene correlation matrices directly.
 - **A perfect model does not score zero.** Two samples of the same population always differ a little, so $W_1$ and the energy distance have a floor, here $0.15$ and $0.14$. Scores are easier to judge between this row and the last one.
 
@@ -126,7 +184,7 @@ Here are the current models on the same twenty pairs. The sum of single-gene eff
 Each group of columns adds something.
 
 - **The size error narrows the gap.** The conditional VAE is ahead of our best model on the pattern, $0.939$ against $0.921$. On size the two are about level, $0.455$ against $0.461$.
-- **Coverage hardly separates the models.** All of them are between $0.77$ and $0.81$, so all generate roughly the right amount of variation.
+- **Coverage hardly separates the models.** All of them are between $0.77$ and $0.81$, close to the $0.83$ of real cells, so all generate roughly the right amount of variation.
 - **The distances do separate them.** Co-adaptation, which trains the encoder and the decoder together, takes the energy distance from $0.919$ to $0.478$. Real cells score $0.14$, so there is still room for every model.
 
 ## 7. Choosing metrics for your own project

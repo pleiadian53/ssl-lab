@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 306" role="img" aria-label="Predicted and measured change of eight genes, three examples. The right genes at half the size score a correlation of 1.00 and a size error of 0.50. The right size on the wrong genes fails both. A close prediction scores 0.99 and 0.11."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="306.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Two scores for the average change: is the pattern right, is the size right?</text>
+<rect class="card" x="24.0" y="52.0" width="912.0" height="238.0" rx="10" />
+<circle class="gen" cx="44" cy="75" r="5"/>
+<text class="gent" x="55.0" y="80.0" font-size="14" font-weight="600" text-anchor="start">predicted</text>
+<circle class="real" cx="156" cy="75" r="5"/>
+<text class="realt" x="167.0" y="80.0" font-size="14" font-weight="600" text-anchor="start">measured</text>
+<text class="ink2" x="916.0" y="80.0" font-size="13.5" font-weight="400" text-anchor="end">eight genes, one pair of bars each</text>
+<text class="ink" x="158.0" y="122.0" font-size="14" font-weight="600" text-anchor="middle">right genes, half the size</text>
+<line class="line" x1="60.0" y1="184.0" x2="256.0" y2="184.0" stroke-width="1.2" />
+<rect class="gen" x="66.0" y="162.2" width="8.0" height="21.8" rx="1.5" />
+<rect class="real" x="75.0" y="140.3" width="8.0" height="43.7" rx="1.5" />
+<rect class="gen" x="90.0" y="171.3" width="8.0" height="12.7" rx="1.5" />
+<rect class="real" x="99.0" y="158.7" width="8.0" height="25.3" rx="1.5" />
+<rect class="gen" x="114.0" y="179.4" width="8.0" height="4.6" rx="1.5" />
+<rect class="real" x="123.0" y="174.8" width="8.0" height="9.2" rx="1.5" />
+<rect class="gen" x="138.0" y="184.0" width="8.0" height="17.2" rx="1.5" />
+<rect class="real" x="147.0" y="184.0" width="8.0" height="34.5" rx="1.5" />
+<rect class="gen" x="162.0" y="174.8" width="8.0" height="9.2" rx="1.5" />
+<rect class="real" x="171.0" y="165.6" width="8.0" height="18.4" rx="1.5" />
+<rect class="gen" x="186.0" y="169.1" width="8.0" height="15.0" rx="1.5" />
+<rect class="real" x="195.0" y="154.1" width="8.0" height="29.9" rx="1.5" />
+<rect class="gen" x="210.0" y="184.0" width="8.0" height="10.3" rx="1.5" />
+<rect class="real" x="219.0" y="184.0" width="8.0" height="20.7" rx="1.5" />
+<rect class="gen" x="234.0" y="184.0" width="8.0" height="4.6" rx="1.5" />
+<rect class="real" x="243.0" y="184.0" width="8.0" height="9.2" rx="1.5" />
+<text class="ink" x="158.0" y="250.0" font-size="17" font-weight="700" text-anchor="middle">Δr = 1.00</text>
+<text class="ink" x="158.0" y="272.0" font-size="17" font-weight="700" text-anchor="middle">size error = 0.50</text>
+<text class="ink" x="464.0" y="122.0" font-size="14" font-weight="600" text-anchor="middle">right size, wrong genes</text>
+<line class="line" x1="366.0" y1="184.0" x2="562.0" y2="184.0" stroke-width="1.2" />
+<rect class="gen" x="372.0" y="154.1" width="8.0" height="29.9" rx="1.5" />
+<rect class="real" x="381.0" y="140.3" width="8.0" height="43.7" rx="1.5" />
+<rect class="gen" x="396.0" y="174.8" width="8.0" height="9.2" rx="1.5" />
+<rect class="real" x="405.0" y="158.7" width="8.0" height="25.3" rx="1.5" />
+<rect class="gen" x="420.0" y="184.0" width="8.0" height="34.5" rx="1.5" />
+<rect class="real" x="429.0" y="174.8" width="8.0" height="9.2" rx="1.5" />
+<rect class="gen" x="444.0" y="184.0" width="8.0" height="9.2" rx="1.5" />
+<rect class="real" x="453.0" y="184.0" width="8.0" height="34.5" rx="1.5" />
+<rect class="gen" x="468.0" y="184.0" width="8.0" height="20.7" rx="1.5" />
+<rect class="real" x="477.0" y="165.6" width="8.0" height="18.4" rx="1.5" />
+<rect class="gen" x="492.0" y="165.6" width="8.0" height="18.4" rx="1.5" />
+<rect class="real" x="501.0" y="154.1" width="8.0" height="29.9" rx="1.5" />
+<rect class="gen" x="516.0" y="140.3" width="8.0" height="43.7" rx="1.5" />
+<rect class="real" x="525.0" y="184.0" width="8.0" height="20.7" rx="1.5" />
+<rect class="gen" x="540.0" y="158.7" width="8.0" height="25.3" rx="1.5" />
+<rect class="real" x="549.0" y="184.0" width="8.0" height="9.2" rx="1.5" />
+<text class="ink" x="464.0" y="250.0" font-size="17" font-weight="700" text-anchor="middle">Δr = 0.02</text>
+<text class="ink" x="464.0" y="272.0" font-size="17" font-weight="700" text-anchor="middle">size error = 1.34</text>
+<text class="ink" x="770.0" y="122.0" font-size="14" font-weight="600" text-anchor="middle">close on both</text>
+<line class="line" x1="672.0" y1="184.0" x2="868.0" y2="184.0" stroke-width="1.2" />
+<rect class="gen" x="678.0" y="137.5" width="8.0" height="46.5" rx="1.5" />
+<rect class="real" x="687.0" y="140.3" width="8.0" height="43.7" rx="1.5" />
+<rect class="gen" x="702.0" y="162.4" width="8.0" height="21.6" rx="1.5" />
+<rect class="real" x="711.0" y="158.7" width="8.0" height="25.3" rx="1.5" />
+<rect class="gen" x="726.0" y="172.5" width="8.0" height="11.5" rx="1.5" />
+<rect class="real" x="735.0" y="174.8" width="8.0" height="9.2" rx="1.5" />
+<rect class="gen" x="750.0" y="184.0" width="8.0" height="31.3" rx="1.5" />
+<rect class="real" x="759.0" y="184.0" width="8.0" height="34.5" rx="1.5" />
+<rect class="gen" x="774.0" y="168.4" width="8.0" height="15.6" rx="1.5" />
+<rect class="real" x="783.0" y="165.6" width="8.0" height="18.4" rx="1.5" />
+<rect class="gen" x="798.0" y="152.3" width="8.0" height="31.7" rx="1.5" />
+<rect class="real" x="807.0" y="154.1" width="8.0" height="29.9" rx="1.5" />
+<rect class="gen" x="822.0" y="184.0" width="8.0" height="23.0" rx="1.5" />
+<rect class="real" x="831.0" y="184.0" width="8.0" height="20.7" rx="1.5" />
+<rect class="gen" x="846.0" y="184.0" width="8.0" height="5.5" rx="1.5" />
+<rect class="real" x="855.0" y="184.0" width="8.0" height="9.2" rx="1.5" />
+<text class="ink" x="770.0" y="250.0" font-size="17" font-weight="700" text-anchor="middle">Δr = 0.99</text>
+<text class="ink" x="770.0" y="272.0" font-size="17" font-weight="700" text-anchor="middle">size error = 0.11</text>
+</svg>
