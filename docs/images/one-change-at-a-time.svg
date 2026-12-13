@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-label="Five comparisons. Four change one component each: the decoder's total, gain 0.147; the encoder's training, gain 0.071; the encoder's starting weights, 0.012, no clear difference; and the form of the transition, 0.002, no real difference. The conditional VAE differs in every component, so its lead of 0.017 cannot be assigned to one of them."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="430.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">What changed, and so what the result can tell you</text>
+<rect class="card" x="24.0" y="52.0" width="912.0" height="362.0" rx="10" />
+<text class="ink2" x="300.0" y="84.0" font-size="13.5" font-weight="600" text-anchor="middle">Encoder's start</text>
+<text class="ink2" x="444.0" y="84.0" font-size="13.5" font-weight="600" text-anchor="middle">Encoder's training</text>
+<text class="ink2" x="588.0" y="84.0" font-size="13.5" font-weight="600" text-anchor="middle">Transition</text>
+<text class="ink2" x="732.0" y="84.0" font-size="13.5" font-weight="600" text-anchor="middle">Decoder</text>
+<text class="ink2" x="870.0" y="84.0" font-size="13.5" font-weight="600" text-anchor="middle">Result</text>
+<text class="ink" x="44.0" y="130.0" font-size="14" font-weight="650" text-anchor="start">Count the right total</text>
+<rect class="soft" x="232.0" y="102.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="298.0" y="130.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="soft" x="376.0" y="102.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="442.0" y="130.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="soft" x="520.0" y="102.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="586.0" y="130.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="genbg" x="664.0" y="102.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="730.0" y="122.0" font-size="12.5" font-weight="600" text-anchor="middle">all genes</text>
+<text class="gent" x="730.0" y="138.0" font-size="12.5" font-weight="600" text-anchor="middle">→ modeled genes</text>
+<text class="ink" x="870.0" y="122.0" font-size="15.5" font-weight="700" text-anchor="middle">+0.147</text>
+<text class="ink2" x="870.0" y="140.0" font-size="12" font-weight="400" text-anchor="middle">due to the decoder</text>
+<text class="ink" x="44.0" y="188.0" font-size="14" font-weight="650" text-anchor="start">Train the encoder too</text>
+<rect class="soft" x="232.0" y="160.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="298.0" y="188.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="genbg" x="376.0" y="160.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="442.0" y="180.0" font-size="12.5" font-weight="600" text-anchor="middle">frozen</text>
+<text class="gent" x="442.0" y="196.0" font-size="12.5" font-weight="600" text-anchor="middle">→ trained</text>
+<rect class="soft" x="520.0" y="160.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="586.0" y="188.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="soft" x="664.0" y="160.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="730.0" y="188.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<text class="ink" x="870.0" y="180.0" font-size="15.5" font-weight="700" text-anchor="middle">+0.071</text>
+<text class="ink2" x="870.0" y="198.0" font-size="12" font-weight="400" text-anchor="middle">due to the training</text>
+<text class="ink" x="44.0" y="246.0" font-size="14" font-weight="650" text-anchor="start">Start from random</text>
+<rect class="genbg" x="232.0" y="218.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="298.0" y="238.0" font-size="12.5" font-weight="600" text-anchor="middle">JEPA</text>
+<text class="gent" x="298.0" y="254.0" font-size="12.5" font-weight="600" text-anchor="middle">→ random</text>
+<rect class="soft" x="376.0" y="218.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="442.0" y="246.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="soft" x="520.0" y="218.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="586.0" y="246.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="soft" x="664.0" y="218.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="730.0" y="246.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<text class="ink" x="870.0" y="238.0" font-size="15.5" font-weight="700" text-anchor="middle">+0.012</text>
+<text class="ink2" x="870.0" y="256.0" font-size="12" font-weight="400" text-anchor="middle">no clear difference</text>
+<text class="ink" x="44.0" y="304.0" font-size="14" font-weight="650" text-anchor="start">Nonlinear transition</text>
+<rect class="soft" x="232.0" y="276.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="298.0" y="304.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="soft" x="376.0" y="276.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="442.0" y="304.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<rect class="genbg" x="520.0" y="276.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="586.0" y="296.0" font-size="12.5" font-weight="600" text-anchor="middle">linear</text>
+<text class="gent" x="586.0" y="312.0" font-size="12.5" font-weight="600" text-anchor="middle">→ nonlinear</text>
+<rect class="soft" x="664.0" y="276.0" width="132.0" height="46.0" rx="6" />
+<text class="ink2" x="730.0" y="304.0" font-size="13" font-weight="400" text-anchor="middle">same</text>
+<text class="ink" x="870.0" y="296.0" font-size="15.5" font-weight="700" text-anchor="middle">+0.002</text>
+<text class="ink2" x="870.0" y="314.0" font-size="12" font-weight="400" text-anchor="middle">no real difference</text>
+<line class="line" x1="44.0" y1="338.0" x2="916.0" y2="338.0" stroke-width="1.2" />
+<text class="ink" x="44.0" y="376.0" font-size="14" font-weight="650" text-anchor="start">Conditional VAE</text>
+<rect class="genbg" x="232.0" y="348.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="298.0" y="376.0" font-size="13" font-weight="600" text-anchor="middle">different</text>
+<rect class="genbg" x="376.0" y="348.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="442.0" y="376.0" font-size="13" font-weight="600" text-anchor="middle">different</text>
+<rect class="genbg" x="520.0" y="348.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="586.0" y="376.0" font-size="13" font-weight="600" text-anchor="middle">none</text>
+<rect class="genbg" x="664.0" y="348.0" width="132.0" height="46.0" rx="6" />
+<text class="gent" x="730.0" y="376.0" font-size="13" font-weight="600" text-anchor="middle">different</text>
+<text class="ink" x="870.0" y="368.0" font-size="15.5" font-weight="700" text-anchor="middle">+0.017</text>
+<text class="ink2" x="870.0" y="386.0" font-size="12" font-weight="400" text-anchor="middle">due to which part?</text>
+</svg>

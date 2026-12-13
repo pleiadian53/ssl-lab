@@ -112,4 +112,4 @@ In each of them, score the simple rule first. It takes an afternoon, and it tell
 
 ---
 
-*Previous: [The scoring seam](03-the-scoring-seam.md). Up: [Running an experiment you can trust](index.md). Next: [Seeds, and the noise you cannot see](05-seeds-and-noise.md).*
+*Previous: [The scoring seam](03-the-scoring-seam.md). Up: [Running an experiment you can trust](index.md). Next: [Seeds and noise](05-seeds-and-noise.md).*
