@@ -108,7 +108,7 @@ Keep the two apart in the report: first the verdict of the rule you wrote down, 
 
 An interval answers one specific question: how much could the result change with other test items? Three things are outside it.
 
-**Training runs.** We average the three runs first, so the interval describes these trained models. [Chapter 5](05-seeds-and-noise.md) showed that for the VAE comparison, the seeds contribute as much uncertainty as the pairs. Drawing the runs at random as well, in the same bootstrap, widens the interval from $[0.005, 0.030]$ to $[0.001, 0.035]$. The lead remains, barely. For close results, do this or train more runs.
+**Training runs.** We average the three runs first, so the interval describes these trained models. [Chapter 5](05-seeds-and-noise.md) showed that for the VAE comparison, the seeds contribute as much uncertainty as the pairs. Drawing the runs at random as well, in the same bootstrap, widens the interval from $[0.005, 0.030]$ to $[0.000, 0.035]$. Its lower end now touches zero: these three trained VAEs are ahead of these three trained models, but whether newly trained ones would be is a close call. When a result is this close, train more runs before you rely on it.
 
 **Related items.** The bootstrap treats items as independent. Our pairs share genes: UBASH3B, for example, occurs in three of the twenty. If a model handles that gene badly, three scores suffer together. The true uncertainty is therefore somewhat larger than the interval suggests. When items come in clear groups, such as several scans of one patient, draw whole groups instead of single items.
 
