@@ -21,7 +21,20 @@ All of them are scored the same way. For each held-out combination, take the twe
 
 In both versions of the pipeline, the encoder and the decoder are trained together. The sum predicts only an average change, while the other models generate whole populations of cells.
 
-A table like this raises the questions the chapters answer. Is this the right score, and is it computed on the right genes ([Chapters 1](01-what-are-you-measuring.md) and [2](02-the-scoring-seam.md))? Would the order change with another random seed ([Chapter 3](03-seeds-and-noise.md))? Is each reference a fair one, and what does a gap to it say about any single component ([Chapter 4](04-ablations-and-controls.md))? With only twenty test combinations, is $0.921$ really better than $0.900$ ([Chapter 5](05-from-difference-to-verdict.md))? And which of the three stages should be improved next ([Chapter 7](07-the-ceiling.md))? Some chapters quote scores from earlier versions of these models, so the numbers there can differ from this table.
+Three changes brought the pipeline to where it is now, and the numbers in Figure 1 mark them.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pleiadian53/ssl-lab/main/examples/perturbation_response/docs/results/assets/perturbation-progress-dark.svg">
+  <img alt="Step chart of the score by round of experiments. The generative pipeline rises from 0.648 to 0.837 at mark 1, to 0.900 at mark 2 and to 0.921 at mark 3. The from-scratch VAE rises from 0.766 to 0.858 to 0.939, and the sum of single-gene effects sits at 0.961." src="https://raw.githubusercontent.com/pleiadian53/ssl-lab/main/examples/perturbation_response/docs/results/assets/perturbation-progress-light.svg" width="760">
+</picture>
+
+***Figure 1.** The score by round of experiments, with the three turning points marked. NB-VAE is the conditional VAE of the table, named for the negative binomial distribution it uses to model gene counts. The additive reference is the sum of the two single-gene effects.*
+
+1. **Scaling the decoder by the right total** ($0.648$ to $0.837$). The decoder predicts each gene's share of a cell's counts and multiplies it by the cell's total. That total has to cover the same genes the decoder models. Correcting it lifted the VAE as well, because both models share this step.
+2. **Training the encoder and the decoder together** ($0.837$ to $0.900$). A frozen encoder keeps whatever its own training objective valued. Trained together with the decoder, it also learns to keep what the decoder needs to rebuild the cell.
+3. **Starting the encoder from random weights** ($0.900$ to $0.921$). With this much data, joint training does at least as well without JEPA pretraining. Whether pretraining helps when data are scarce is still open.
+
+Results like these raise the questions the chapters answer. Is this the right score, and is it computed on the right genes ([Chapters 1](01-what-are-you-measuring.md) and [2](02-the-scoring-seam.md))? Would the order change with another random seed ([Chapter 3](03-seeds-and-noise.md))? Is each reference a fair one, and what does a gap to it say about any single component ([Chapter 4](04-ablations-and-controls.md))? With only twenty test combinations, is $0.921$ really better than $0.900$ ([Chapter 5](05-from-difference-to-verdict.md))? And which of the three stages should be improved next ([Chapter 7](07-the-ceiling.md))? Some chapters quote scores from earlier versions of these models, so the numbers there can differ from the table.
 
 The full method series lives at [conditional-flow + JEPA](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/index.md), and its running scoreboard is the [results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md). You do not need either to read this series. Where a number appears here, it appears to make a methodological point, not a biological one.
 
