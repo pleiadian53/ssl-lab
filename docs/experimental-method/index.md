@@ -8,20 +8,20 @@ Most guides to machine-learning research are about ideas. This one is about the 
 
 The principles in this series are illustrated through an ongoing project in this repository, which sets out to make a **JEPA** representation *generative* for single-cell gene perturbation: given the genes to activate, it generates the population of cells you would expect to see afterwards. It enters a field with established conditional generators, the CPA and scPPDM lineage. The dataset is Norman 2019 Perturb-seq, and the test is twenty two-gene combinations that were held out of training.
 
-In the first round we lost, and not narrowly. The score is the correlation between the predicted and the measured change in gene expression, taken over each combination's twenty most responsive genes and averaged over the twenty combinations, so $1$ would be perfect. Our pipeline scored $0.648$. The baseline, a conditional variational autoencoder (VAE) trained from scratch on the same data, scored $0.766$.
+The model works in three stages. An **encoder** turns each cell into a compact vector. A **transition** moves the vectors of untreated cells to where activating the chosen genes would take them. A **decoder** turns the moved vectors back into gene counts. Its predictions are compared with two references: a conditional variational autoencoder (VAE) trained from scratch on the same data, and a simple sum that takes the measured effect of each gene on its own and adds the two together.
 
-For a series about experiments, that was a lucky start. Nobody audits a result they like. A loss makes you ask, repeatedly, *is this real, or did I measure it wrong?* More than once the answer was "measured it wrong", and each time the mistake was invisible from downstream. The series is organized around those mistakes, and around what happened when we kept asking.
+All of them are scored the same way. For each held-out combination, take the twenty genes that respond most, and compute the correlation between the predicted and the measured change in their expression. The score, written $\Delta r$, is the average over the twenty combinations, and $1$ is perfect. The current results are:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pleiadian53/ssl-lab/main/examples/perturbation_response/docs/results/assets/perturbation-progress-dark.svg">
-  <img alt="Step chart of the score by round. The generative pipeline rises from 0.648 in round 1 to 0.921 in round 13, the from-scratch VAE from 0.766 to 0.939, and the additive reference sits at 0.961." src="https://raw.githubusercontent.com/pleiadian53/ssl-lab/main/examples/perturbation_response/docs/results/assets/perturbation-progress-light.svg" width="760">
-</picture>
+| Model | $\Delta r$ |
+|---|---|
+| Sum of the two single-gene effects, no training | $0.961$ |
+| Conditional VAE trained from scratch | $0.939$ |
+| Our pipeline, encoder starting from random weights | $0.921$ |
+| Our pipeline, encoder pretrained with JEPA | $0.900$ |
 
-***Figure 1.** The worked example over thirteen rounds of experiments. The score $\Delta r$ is the correlation described above. NB-VAE is the from-scratch VAE, named for the negative binomial distribution it uses to model gene counts.*
+In both versions of the pipeline, the encoder and the decoder are trained together. The sum predicts only an average change, while the other models generate whole populations of cells.
 
-The largest step, marked 1 in the figure, came from following a measurement. After three rounds of trying to close the gap, a [ceiling analysis](07-the-ceiling.md) showed that the stage we had worked on hardest had almost no room left to improve, and it pointed to the decoder instead. The trouble there was a number that looked perfectly reasonable. To scale its predictions, the decoder uses each cell's total gene count, and that total had been added up over every gene measured in the cell, while the decoder models only 5,000 of them. Counting over the right genes took the pipeline to $0.837$. The baseline had the same fault, so it rose too, to $0.939$.
-
-Training the encoder and the decoder together then brought the pipeline to $0.921$, close behind the baseline. Both still trail the simplest prediction of all, which is to add up the measured effects of the two single genes and train nothing. It scores $0.961$, and [Chapter 4](04-ablations-and-controls.md) explains why a reference like that belongs in every comparison. Most of the examples in the chapters come from the early rounds, because that is where most of the lessons were learned, so the scores you meet there are the scores as they stood at the time.
+A table like this raises the questions the chapters answer. Is this the right score, and is it computed on the right genes ([Chapters 1](01-what-are-you-measuring.md) and [2](02-the-scoring-seam.md))? Would the order change with another random seed ([Chapter 3](03-seeds-and-noise.md))? Is each reference a fair one, and what does a gap to it say about any single component ([Chapter 4](04-ablations-and-controls.md))? With only twenty test combinations, is $0.921$ really better than $0.900$ ([Chapter 5](05-from-difference-to-verdict.md))? And which of the three stages should be improved next ([Chapter 7](07-the-ceiling.md))? Some chapters quote scores from earlier versions of these models, so the numbers there can differ from this table.
 
 The full method series lives at [conditional-flow + JEPA](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/index.md), and its running scoreboard is the [results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md). You do not need either to read this series. Where a number appears here, it appears to make a methodological point, not a biological one.
 
