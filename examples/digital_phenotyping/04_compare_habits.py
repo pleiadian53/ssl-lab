@@ -47,7 +47,13 @@ glucose more in the morning, so a model without a clock could mistake the hour f
 
 The other sizes, ``shift`` and ``matrix_noclock`` are descriptive. The same two answers are printed for them.
 
-Usage: python examples/digital_phenotyping/04_compare_habits.py        # about two hours on a laptop, CPU only
+**Follow-up, described after the first results and before its own runs.** With 1,000 training steps, the ``matrix`` models at 300 days
+recovered the interaction of the coupled world under most habits, but in the additive world they invented 19% to 37% of its size, hardly less than
+at 60 days. The number of steps was taken over from ``02_compare_operators.py``, where the body had no insulin. The follow-up asks whether the
+invented interaction comes from training that is too short: ``--steps 5000 --sizes 300 --seeds 0 1 2 3 4 5``, everything else unchanged, the same
+two answers with the same limits. Seeds 0 to 2 compare the two lengths on the same training days; seeds 3 to 5 are new days.
+
+Usage: python examples/digital_phenotyping/04_compare_habits.py        # 12 minutes on 32 CPU cores, several hours on a laptop
 """
 from __future__ import annotations
 
@@ -228,7 +234,8 @@ def main() -> None:
     jobs = [(w, *h, arm, n, s, args.steps, int(args.dev)) for n in sorted(args.sizes, reverse=True) for h in HABITS for arm in ARMS
             for w in sim.WORLDS for s in seeds if arm != "matrix_noclock" or (n == max(SIZES) and h[1] == "varied")]
     result = {"seeds": seeds, "steps": args.steps, "dev": int(args.dev), "constants": sim.additive_constants(), "runs": {}}
-    out = Path(__file__).resolve().parents[2] / "output/digital_phenotyping/compare_habits.json"
+    name = "compare_habits" if args.steps == STEPS else f"compare_habits_{args.steps}_steps"
+    out = Path(__file__).resolve().parents[2] / f"output/digital_phenotyping/{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     partial = out.with_suffix(".partial.jsonl")           # one line per finished model, so an interrupted run can go on
     if not args.dev and partial.exists():
