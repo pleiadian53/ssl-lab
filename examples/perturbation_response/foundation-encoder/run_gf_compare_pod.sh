@@ -57,6 +57,7 @@ store_of() {
     v2cl_cell_p) echo geneformer_full/stores_p256/V2-104M_CLcancer_cell ;;
     v2rand_cell|v2panel_cell|v2cut_cell|v2big_cell) echo "geneformer_r15/stores/$1" ;;           # round 15
     v2rand_cell_p|v2panel_cell_p|v2cut_cell_p|v2big_cell_p) echo "geneformer_r15/stores_p256/${1%_p}" ;;
+    pca) echo embeddings/norman_pca256 ;;                                                        # round 17
     *) echo "unknown arm $1" >&2; return 1 ;;
   esac
 }
@@ -72,6 +73,10 @@ if [ "$ROUND" = "15" ]; then
   SMOKE_ARMS="${SMOKE_ARMS:-jepa v2_cell v2_cell_p $ARMS}"
   PIPELINE_ARMS="${PIPELINE_ARMS:-jepa v2_cell_p v2rand_cell_p v2panel_cell_p v2cut_cell_p v2big_cell_p}"
   SCORER="$FE/11_score_round15.py"; SCORE_JSON=gf15_compare.json; SCORE_LOG=compare15.log
+elif [ "$ROUND" = "17" ]; then
+  # Round 17 (14_score_round17.py) trains one arm, on principal components, and re-reads finished pipelines.
+  ARMS=pca; SMOKE_ARMS=pca; PIPELINE_ARMS=pca
+  SCORER="$FE/14_score_round17.py"; SCORE_JSON=round17_compare.json; SCORE_LOG=compare17.log
 else
   ARMS="${ARMS:-jepa v1_cell v2_cls v2_cell v2cl_cls v2cl_cell v2_cls_p v2_cell_p v2cl_cls_p v2cl_cell_p}"
   SMOKE_ARMS="${SMOKE_ARMS:-$ARMS}"
@@ -92,6 +97,21 @@ for s in ${SEEDS:-0 1 2}; do   # SEEDS: local tests only
   need+=("norman_r11_dec_hvg_s$s/checkpoints/count_decoder.pt"
          "norman_r11_vae_hvg_s$s/reports/effect_size_cvae.json" "norman_r11_vae_hvg_s$s/reports/profiles_vae.npz")
 done
+REREAD=()   # round 17: finished experiments the scorer reads; linked into the smoke directory
+if [ "$ROUND" = "17" ]; then
+  for s in ${SEEDS:-0 1 2}; do
+    for e in norman_gf_flow_jepa_s$s norman_gf_flow_v2_cell_p_s$s norman_r12_flow_joint_s$s norman_r13_flow_random_lr3_s$s; do
+      REREAD+=("$e"); need+=("$e/reports/effect_size.json" "$e/reports/profiles_flow.npz" "$e/reports/calibration_flow.json")
+    done
+    for e in norman_gf_ceiling_jepa_s$s norman_gf_ceiling_v2_cell_p_s$s norman_ceiling_r12_joint_s$s norman_ceiling_r13_random_lr3_s$s; do
+      REREAD+=("$e"); need+=("$e/reports/ceiling.json" "$e/reports/ceiling_profiles.npz")
+    done
+    need+=("norman_r11_vae_hvg_s$s/reports/calibration_vae.json")
+  done
+  if [ ! -f "$OUT/embeddings/norman_pca256/manifest.json" ]; then
+    python "$FE/13_pca_store.py" --data-dir "$DATA" --out "$OUT/embeddings/norman_pca256" || { echo "FATAL: PCA store"; fail=1; }
+  fi
+fi
 for f in "${need[@]}"; do [ -f "$OUT/$f" ] || { echo "FATAL: missing $OUT/$f"; fail=1; }; done
 for a in $SMOKE_ARMS; do [ -f "$OUT/$(store_of $a)/manifest.json" ] || { echo "FATAL: missing store $OUT/$(store_of $a)"; fail=1; }; done
 [ "$fail" -eq 1 ] && { echo "PREFLIGHT FAILED; nothing was run."; exit 1; }
@@ -220,6 +240,7 @@ ln -s "$OUT/embeddings" "$SMOKE/embeddings"; ln -s "$OUT/geneformer_full" "$SMOK
 ln -s "$OUT/norman_gf_gate2" "$SMOKE/norman_gf_gate2"
 [ -d "$OUT/geneformer_r15" ] && ln -s "$OUT/geneformer_r15" "$SMOKE/geneformer_r15"
 for d in norman_additive/reports norman_r11_vae_hvg_s0/reports; do mkdir -p "$SMOKE/$d"; cp -r "$OUT/$d/." "$SMOKE/$d/"; done
+for e in ${REREAD[@]+"${REREAD[@]}"}; do ln -s "$OUT/$e" "$SMOKE/$e"; done
 O="$SMOKE" SEEDS=0 EPOCHS=1 FLOW_EPOCHS=1 LIMIT=2000 RIDGE_MAX=3000 PARALLEL="${SMOKE_PARALLEL:-4}" RUN_ARMS="$SMOKE_ARMS"
 compare_round > "$SMOKE_ROOT/compare_round.out" 2>&1
 python "$SCORER" --output-root "$SMOKE" --data-dir "$DATA" --seeds 0 --smoke --n-boot 500 \
