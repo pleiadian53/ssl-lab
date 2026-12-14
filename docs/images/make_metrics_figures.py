@@ -3,6 +3,7 @@
   pattern-and-size.svg      the two scores of the average change. The bars are a drawing; the scores
                             printed on it are computed from what is drawn.
   spread-correlation.svg    which genes vary, in measured cells and in cells from two models
+  coverage-steps.svg        how coverage is computed, for one gene and cells from the conditional VAE
   coverage.svg              measured cells inside and outside a predicted interval, three cases
   coverage-levels.svg       the same question asked with the middle 50%, 80% and 95%
   wasserstein.svg           twelve measured and twelve generated cells, matched in order
@@ -121,34 +122,74 @@ def spread(d):
          f"less well, {pearson(d['std']['measured'], d['std']['flow']):.2f}.")
 
 
+def coverage_steps(d):
+    d = d["coverage"]
+    everyone, shown = np.array(d["generated"]), np.array(d["shown"])
+    fifty = np.quantile(everyone, (np.arange(50) + .5) / 50)  # fifty cells that stand for all the generated ones
+    lo, hi = np.quantile(everyone, [.1, .9])
+    inside = int(((shown >= lo) & (shown <= hi)).sum())
+    print(f"coverage steps: interval {lo:.2f} to {hi:.2f}, generated inside {((fifty >= lo) & (fifty <= hi)).sum()}, measured inside {inside} of {len(shown)}, "
+          f"all measured cells {interval_coverage(everyone[:, None], np.array(d['measured'])[:, None], [0]):.3f}")
+    rect(0, 0, W, 506, "surface", 12)
+    text(24, 34, f"Coverage, step by step, for one gene: {d['gene']}", "ink", 20, 650, "start")
+    rect(24, 52, 912, 438, "card", 10)
+    def px(v): return 330 + 560 * v / 4
+    rect(px(lo), 96, px(hi) - px(lo), 330, "gen", 3, 'opacity=".13"')
+    for v in (lo, hi):
+        line(px(v), 96, px(v), 426, "gens", 2, 'stroke-dasharray="5 4"')
+        text(px(v), 88, f"{v:.1f}", "gent", 14, 650)
+    for y, (title, *rest) in ((238, ("1. Look at the generated cells", "One dot is one cell, placed at the", f"value of {d['gene']} in that cell.", "Leave out the lowest tenth and the",
+                                     "highest tenth. The rest lies between", f"{lo:.1f} and {hi:.1f}.")),
+                              (426, ("2. Count the measured cells", "The same gene, now in real cells.", f"{inside} of these {len(shown)} have a value between", f"{lo:.1f} and {hi:.1f}, so the coverage",
+                                     f"is {inside}/{len(shown)} = {inside / len(shown):.2f}."))):
+        text(44, y - 110, title, "ink", 16, 650, "start")
+        for k, words in enumerate(rest):
+            text(44, y - 86 + 20 * k, words, "ink2", 14, 400, "start")
+        line(322, y, 898, y, "line", 1.2)
+    dots(fifty, px, 238, 13.5, lambda v: "gen" if lo <= v <= hi else "old", 6, .1)
+    dots(shown, px, 426, 13.5, lambda v: "real" if lo <= v <= hi else "old", 6, .1)
+    for v in range(5):
+        text(px(v), 445, f"{v}", "ink2", 13)
+    text(px(2), 470, f"expression of {d['gene']} in one cell (log scale)", "ink2", 13.5)
+    save("coverage-steps.svg", 506,
+         f"Top: fifty generated cells, each placed at its expression of {d['gene']}. The lowest and the highest tenth are left out, and the middle 80% lie between {lo:.1f} and {hi:.1f}. "
+         f"Bottom: fifty measured cells on the same scale. {inside} of them have a value between {lo:.1f} and {hi:.1f}, a coverage of {inside / len(shown):.2f}.")
+
+
 def coverage(d):
     d = d["coverage"]
     base, measured, shown = np.array(d["predicted"]), np.array(d["measured"]), np.array(d["shown"])
-    rect(0, 0, W, 372, "surface", 12)
-    text(24, 34, "Coverage: how many real cells fall where the model expects them?", "ink", 20, 650, "start")
+    fifty = np.quantile(base, (np.arange(50) + .5) / 50)
+    rect(0, 0, W, 498, "surface", 12)
+    text(24, 34, "The same measured cells against three predictions", "ink", 20, 650, "start")
     said = []
     for k, (name, factor, verdict) in enumerate((("Generated cells too alike", .5, "too few: the model is too sure"),
                                                  ("Generated cells vary like real ones", 1., "about right"),
                                                  ("Generated cells vary too much", 1.75, "too many: the model is too vague"))):
         x = 24 + 308 * k
-        rect(x, 52, 296, 304, "card", 10)
+        rect(x, 52, 296, 430, "card", 10)
         text(x + 148, 80, name, "ink", 15, 650)
-        p = base.mean() + factor * (base - base.mean())
+        def scaled(v): return np.maximum(base.mean() + factor * (v - base.mean()), 0)
+        p = scaled(base)
         lo, hi = np.quantile(p, [.1, .9])
         def px(v): return x + 24 + 248 * v / 4.4
-        rect(px(lo), 112, px(hi) - px(lo), 148, "gen", 3, 'opacity=".16"')
-        text(px((lo + hi) / 2), 104, "middle 80% of generated cells", "gent", 12.5, 600)
+        rect(px(lo), 112, px(hi) - px(lo), 258, "gen", 3, 'opacity=".13"')
+        text(px((lo + hi) / 2), 104, f"middle 80%: {lo:.1f} to {hi:.1f}", "gent", 12.5, 600)
         inside = (shown >= lo) & (shown <= hi)
-        dots(shown, px, 260, 9.6, lambda v: "real" if lo <= v <= hi else "old", 4.4, .16)
-        line(x + 16, 260, x + 280, 260, "line", 1.2)
+        dots(scaled(fifty), px, 222, 8.4, lambda v: "gen" if lo <= v <= hi else "old", 4.1, .16)
+        dots(shown, px, 370, 9.6, lambda v: "real" if lo <= v <= hi else "old", 4.4, .16)
+        for y, words, ink in ((222, "generated", "gent"), (370, "measured", "realt")):
+            line(x + 16, y, x + 280, y, "line", 1.2)
+            text(x + 18, y - 88, words, ink, 12.5, 600, "start")
         for v in range(5):
-            text(px(v), 277, f"{v}", "ink2", 12)
-        text(x + 148, 306, f"{inside.sum()} of {len(shown)} real cells inside", "ink", 15.5, 700)
-        text(x + 148, 326, verdict, "ink2", 13.5)
+            text(px(v), 387, f"{v}", "ink2", 12)
+        text(x + 148, 406, f"expression of {d['gene']} in one cell", "ink2", 12.5)
+        text(x + 148, 434, f"{inside.sum()} of {len(shown)} measured cells inside", "ink", 15, 700)
+        text(x + 148, 453, verdict, "ink2", 13.5)
         c = interval_coverage(p[:, None], measured[:, None], [0])
-        text(x + 148, 345, f"all {len(measured)} cells: coverage {c:.2f}", "ink2", 13)
-        said.append(f"{name}: {inside.sum()} of {len(shown)} shown cells inside, coverage {c:.2f} over all cells.")
-    save("coverage.svg", 372, f"Fifty measured cells for the gene {d['gene']}, with the interval that holds the middle 80% of the generated cells, in three cases. " + " ".join(said))
+        text(x + 148, 471, f"all {len(measured)} cells: coverage {c:.2f}", "ink2", 13)
+        said.append(f"{name}: middle 80% from {lo:.1f} to {hi:.1f}, {inside.sum()} of {len(shown)} shown cells inside, coverage {c:.2f} over all cells.")
+    save("coverage.svg", 498, f"Fifty generated and fifty measured cells, placed at their expression of {d['gene']}, in three cases. " + " ".join(said))
 
 
 def coverage_levels(d):
@@ -289,8 +330,11 @@ def prepare():
     n = 400
     depth = torch.full((n,), median_modeled_depth(cache.counts))
     def real(pair): return X[pid == names.index(pair)]
-    def ask_flow(pair): return np.asarray(predicted_population(flow, decoder, names.index(pair), n, depth, generator=torch.Generator().manual_seed(0)))
-    def ask_vae(pair): return np.asarray(vae.generate_population(names.index(pair), n, depth, device=cpu, generator=torch.Generator().manual_seed(0)))
+    def seeded(f, *args, **kw):  # the count noise draws from torch's global generator
+        torch.manual_seed(0)
+        return np.asarray(f(*args, generator=torch.Generator().manual_seed(0), **kw))
+    def ask_flow(pair): return seeded(predicted_population, flow, decoder, names.index(pair), n, depth)
+    def ask_vae(pair): return seeded(vae.generate_population, names.index(pair), n, depth, device=cpu)
     def some(v, k): return np.round(v[rng.choice(len(v), k, replace=False)].astype(float), 3).tolist()
 
     pair = "FOSB+UBASH3B"
@@ -302,8 +346,12 @@ def prepare():
     T = T[rng.permutation(len(T))]
     first, second = T[:len(T) // 2], T[len(T) // 2:]
     g = genes.index("S100A11")
+    # for the step-by-step picture, each generated cell gets the total count of one measured cell
+    totals = torch.as_tensor(np.asarray(cache.counts[pid == names.index(pair)].sum(1)).ravel(), dtype=torch.float32)
+    D = seeded(vae.generate_population, names.index(pair), len(totals), totals, device=cpu)
     data["coverage"] = {"pair": pair, "gene": "S100A11", "predicted": np.round(first[:, g].astype(float), 3).tolist(),
-                        "measured": np.round(second[:, g].astype(float), 3).tolist(), "shown": some(second[:, g], 50)}
+                        "measured": np.round(second[:, g].astype(float), 3).tolist(), "shown": some(second[:, g], 50),
+                        "generated": np.round(D[:, g].astype(float), 3).tolist()}
     g = genes.index("PNMT")
     data["wasserstein"] = {"pair": pair, "gene": "PNMT", **{k: np.round(np.quantile(v[:, g].astype(float), (np.arange(12) + .5) / 12), 3).tolist()
                                                                         for k, v in (("generated", V), ("measured", T))}}
@@ -354,4 +402,4 @@ if __name__ == "__main__":
     if ap.parse_args().prepare:
         prepare()
     data = json.loads(DATA.read_text())
-    pattern_and_size(), spread(data), coverage(data), coverage_levels(data), wasserstein(data), energy(data), reference_scales()
+    pattern_and_size(), spread(data), coverage_steps(data), coverage(data), coverage_levels(data), wasserstein(data), energy(data), reference_scales()

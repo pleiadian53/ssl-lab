@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 424" role="img" aria-label="Left: measured cells for two genes, GAPDH with almost the same value in every cell and AIF1 with widely different ones. Right: the spread of twenty genes among measured and generated cells. The conditional VAE orders them correctly, correlation 0.94; our frozen-encoder model less well, 0.63."><style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 424" role="img" aria-label="Left: measured cells for two genes, GAPDH with almost the same value in every cell and AIF1 with widely different ones. Right: the spread of twenty genes among measured and generated cells. The conditional VAE orders them correctly, correlation 0.95; our frozen-encoder model less well, 0.65."><style>
   text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
   .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
   .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
@@ -166,29 +166,29 @@
 <text class="ink2" x="456.0" y="169.2" font-size="12.5" font-weight="400" text-anchor="end">1</text>
 <text class="ink2" x="604.8" y="356.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
 <line class="line" x1="464.0" y1="338.0" x2="640.0" y2="122.0" stroke-width="1.2" stroke-dasharray="4 4"/>
-<circle class="gen" cx="585.5" cy="192.8" r="5" opacity=".85"/>
-<circle class="gen" cx="566.2" cy="242.2" r="5" opacity=".85"/>
-<circle class="gen" cx="533.3" cy="274.8" r="5" opacity=".85"/>
-<circle class="gen" cx="558.3" cy="231.9" r="5" opacity=".85"/>
-<circle class="gen" cx="552.2" cy="203.2" r="5" opacity=".85"/>
-<circle class="gen" cx="575.2" cy="200.7" r="5" opacity=".85"/>
-<circle class="gen" cx="579.2" cy="195.2" r="5" opacity=".85"/>
-<circle class="gen" cx="576.1" cy="207.6" r="5" opacity=".85"/>
-<circle class="gen" cx="596.9" cy="174.5" r="5" opacity=".85"/>
-<circle class="gen" cx="561.1" cy="221.2" r="5" opacity=".85"/>
-<circle class="gen" cx="592.2" cy="179.9" r="5" opacity=".85"/>
-<circle class="gen" cx="567.8" cy="206.7" r="5" opacity=".85"/>
-<circle class="gen" cx="487.6" cy="299.5" r="5" opacity=".85"/>
-<circle class="gen" cx="575.6" cy="196.7" r="5" opacity=".85"/>
-<circle class="gen" cx="543.9" cy="236.1" r="5" opacity=".85"/>
-<circle class="gen" cx="565.0" cy="210.1" r="5" opacity=".85"/>
-<circle class="gen" cx="578.4" cy="210.4" r="5" opacity=".85"/>
-<circle class="gen" cx="550.5" cy="240.8" r="5" opacity=".85"/>
-<circle class="gen" cx="537.6" cy="258.6" r="5" opacity=".85"/>
-<circle class="gen" cx="513.9" cy="271.7" r="5" opacity=".85"/>
+<circle class="gen" cx="585.5" cy="182.7" r="5" opacity=".85"/>
+<circle class="gen" cx="566.2" cy="242.1" r="5" opacity=".85"/>
+<circle class="gen" cx="533.3" cy="258.2" r="5" opacity=".85"/>
+<circle class="gen" cx="558.3" cy="234.5" r="5" opacity=".85"/>
+<circle class="gen" cx="552.2" cy="207.9" r="5" opacity=".85"/>
+<circle class="gen" cx="575.2" cy="195.9" r="5" opacity=".85"/>
+<circle class="gen" cx="579.2" cy="184.2" r="5" opacity=".85"/>
+<circle class="gen" cx="576.1" cy="200.0" r="5" opacity=".85"/>
+<circle class="gen" cx="596.9" cy="173.8" r="5" opacity=".85"/>
+<circle class="gen" cx="561.1" cy="211.0" r="5" opacity=".85"/>
+<circle class="gen" cx="592.2" cy="175.9" r="5" opacity=".85"/>
+<circle class="gen" cx="567.8" cy="209.0" r="5" opacity=".85"/>
+<circle class="gen" cx="487.6" cy="298.6" r="5" opacity=".85"/>
+<circle class="gen" cx="575.6" cy="200.7" r="5" opacity=".85"/>
+<circle class="gen" cx="543.9" cy="234.3" r="5" opacity=".85"/>
+<circle class="gen" cx="565.0" cy="205.8" r="5" opacity=".85"/>
+<circle class="gen" cx="578.4" cy="203.3" r="5" opacity=".85"/>
+<circle class="gen" cx="550.5" cy="244.9" r="5" opacity=".85"/>
+<circle class="gen" cx="537.6" cy="251.5" r="5" opacity=".85"/>
+<circle class="gen" cx="513.9" cy="269.3" r="5" opacity=".85"/>
 <text class="ink2" x="552.0" y="376.0" font-size="13" font-weight="400" text-anchor="middle">spread among measured cells</text>
 <text class="ink2" x="432" y="230" font-size="13" text-anchor="middle" transform="rotate(-90 432 230)">spread among generated cells</text>
-<text class="ink" x="544.0" y="398.0" font-size="15.5" font-weight="700" text-anchor="middle">correlation 0.94</text>
+<text class="ink" x="544.0" y="398.0" font-size="15.5" font-weight="700" text-anchor="middle">correlation 0.95</text>
 <rect class="card" x="680.0" y="52.0" width="256.0" height="356.0" rx="10" />
 <text class="ink" x="808.0" y="82.0" font-size="15" font-weight="650" text-anchor="middle">Our model, frozen encoder</text>
 <line class="grid" x1="728.0" y1="338.0" x2="904.0" y2="338.0" stroke-width="1" />
@@ -201,27 +201,27 @@
 <text class="ink2" x="720.0" y="169.2" font-size="12.5" font-weight="400" text-anchor="end">1</text>
 <text class="ink2" x="868.8" y="356.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
 <line class="line" x1="728.0" y1="338.0" x2="904.0" y2="122.0" stroke-width="1.2" stroke-dasharray="4 4"/>
-<circle class="gen" cx="849.5" cy="177.0" r="5" opacity=".85"/>
-<circle class="gen" cx="830.2" cy="297.5" r="5" opacity=".85"/>
-<circle class="gen" cx="797.3" cy="253.5" r="5" opacity=".85"/>
-<circle class="gen" cx="822.3" cy="208.5" r="5" opacity=".85"/>
-<circle class="gen" cx="816.2" cy="191.4" r="5" opacity=".85"/>
-<circle class="gen" cx="839.2" cy="273.0" r="5" opacity=".85"/>
-<circle class="gen" cx="843.2" cy="217.2" r="5" opacity=".85"/>
-<circle class="gen" cx="840.1" cy="192.8" r="5" opacity=".85"/>
-<circle class="gen" cx="860.9" cy="157.8" r="5" opacity=".85"/>
-<circle class="gen" cx="825.1" cy="199.1" r="5" opacity=".85"/>
-<circle class="gen" cx="856.2" cy="144.0" r="5" opacity=".85"/>
-<circle class="gen" cx="831.8" cy="196.5" r="5" opacity=".85"/>
-<circle class="gen" cx="751.6" cy="282.1" r="5" opacity=".85"/>
-<circle class="gen" cx="839.6" cy="145.3" r="5" opacity=".85"/>
-<circle class="gen" cx="807.9" cy="231.2" r="5" opacity=".85"/>
-<circle class="gen" cx="829.0" cy="206.2" r="5" opacity=".85"/>
-<circle class="gen" cx="842.4" cy="202.6" r="5" opacity=".85"/>
-<circle class="gen" cx="814.5" cy="281.8" r="5" opacity=".85"/>
-<circle class="gen" cx="801.6" cy="222.0" r="5" opacity=".85"/>
-<circle class="gen" cx="777.9" cy="256.0" r="5" opacity=".85"/>
+<circle class="gen" cx="849.5" cy="182.7" r="5" opacity=".85"/>
+<circle class="gen" cx="830.2" cy="303.9" r="5" opacity=".85"/>
+<circle class="gen" cx="797.3" cy="253.8" r="5" opacity=".85"/>
+<circle class="gen" cx="822.3" cy="216.3" r="5" opacity=".85"/>
+<circle class="gen" cx="816.2" cy="199.9" r="5" opacity=".85"/>
+<circle class="gen" cx="839.2" cy="274.1" r="5" opacity=".85"/>
+<circle class="gen" cx="843.2" cy="218.0" r="5" opacity=".85"/>
+<circle class="gen" cx="840.1" cy="193.8" r="5" opacity=".85"/>
+<circle class="gen" cx="860.9" cy="155.6" r="5" opacity=".85"/>
+<circle class="gen" cx="825.1" cy="196.8" r="5" opacity=".85"/>
+<circle class="gen" cx="856.2" cy="147.9" r="5" opacity=".85"/>
+<circle class="gen" cx="831.8" cy="203.2" r="5" opacity=".85"/>
+<circle class="gen" cx="751.6" cy="287.0" r="5" opacity=".85"/>
+<circle class="gen" cx="839.6" cy="150.1" r="5" opacity=".85"/>
+<circle class="gen" cx="807.9" cy="221.5" r="5" opacity=".85"/>
+<circle class="gen" cx="829.0" cy="202.7" r="5" opacity=".85"/>
+<circle class="gen" cx="842.4" cy="192.1" r="5" opacity=".85"/>
+<circle class="gen" cx="814.5" cy="279.6" r="5" opacity=".85"/>
+<circle class="gen" cx="801.6" cy="238.3" r="5" opacity=".85"/>
+<circle class="gen" cx="777.9" cy="260.0" r="5" opacity=".85"/>
 <text class="ink2" x="816.0" y="376.0" font-size="13" font-weight="400" text-anchor="middle">spread among measured cells</text>
 <text class="ink2" x="696" y="230" font-size="13" text-anchor="middle" transform="rotate(-90 696 230)">spread among generated cells</text>
-<text class="ink" x="808.0" y="398.0" font-size="15.5" font-weight="700" text-anchor="middle">correlation 0.63</text>
+<text class="ink" x="808.0" y="398.0" font-size="15.5" font-weight="700" text-anchor="middle">correlation 0.65</text>
 </svg>

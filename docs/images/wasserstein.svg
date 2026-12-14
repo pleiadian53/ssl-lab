@@ -25,24 +25,24 @@
 <circle class="gen" cx="60.0" cy="129.5" r="5.2"/><circle class="real" cx="60.0" cy="129.5" r="5.2"/>
 <line class="line" x1="60.0" y1="147.0" x2="176.1" y2="147.0" stroke-width="2" />
 <circle class="gen" cx="60.0" cy="147.0" r="5.2"/><circle class="real" cx="176.1" cy="147.0" r="5.2"/>
-<line class="line" x1="182.8" y1="164.5" x2="206.9" y2="164.5" stroke-width="2" />
-<circle class="gen" cx="182.8" cy="164.5" r="5.2"/><circle class="real" cx="206.9" cy="164.5" r="5.2"/>
-<line class="line" x1="186.1" y1="182.0" x2="233.8" y2="182.0" stroke-width="2" />
-<circle class="gen" cx="186.1" cy="182.0" r="5.2"/><circle class="real" cx="233.8" cy="182.0" r="5.2"/>
-<line class="line" x1="187.3" y1="199.5" x2="249.7" y2="199.5" stroke-width="2" />
-<circle class="gen" cx="187.3" cy="199.5" r="5.2"/><circle class="real" cx="249.7" cy="199.5" r="5.2"/>
-<line class="line" x1="189.7" y1="217.0" x2="262.8" y2="217.0" stroke-width="2" />
-<circle class="gen" cx="189.7" cy="217.0" r="5.2"/><circle class="real" cx="262.8" cy="217.0" r="5.2"/>
-<line class="line" x1="241.0" y1="234.5" x2="274.8" y2="234.5" stroke-width="2" />
-<circle class="gen" cx="241.0" cy="234.5" r="5.2"/><circle class="real" cx="274.8" cy="234.5" r="5.2"/>
-<line class="line" x1="244.0" y1="252.0" x2="288.0" y2="252.0" stroke-width="2" />
-<circle class="gen" cx="244.0" cy="252.0" r="5.2"/><circle class="real" cx="288.0" cy="252.0" r="5.2"/>
+<line class="line" x1="182.9" y1="164.5" x2="206.9" y2="164.5" stroke-width="2" />
+<circle class="gen" cx="182.9" cy="164.5" r="5.2"/><circle class="real" cx="206.9" cy="164.5" r="5.2"/>
+<line class="line" x1="185.6" y1="182.0" x2="233.8" y2="182.0" stroke-width="2" />
+<circle class="gen" cx="185.6" cy="182.0" r="5.2"/><circle class="real" cx="233.8" cy="182.0" r="5.2"/>
+<line class="line" x1="187.4" y1="199.5" x2="249.7" y2="199.5" stroke-width="2" />
+<circle class="gen" cx="187.4" cy="199.5" r="5.2"/><circle class="real" cx="249.7" cy="199.5" r="5.2"/>
+<line class="line" x1="190.8" y1="217.0" x2="262.8" y2="217.0" stroke-width="2" />
+<circle class="gen" cx="190.8" cy="217.0" r="5.2"/><circle class="real" cx="262.8" cy="217.0" r="5.2"/>
+<line class="line" x1="241.9" y1="234.5" x2="274.8" y2="234.5" stroke-width="2" />
+<circle class="gen" cx="241.9" cy="234.5" r="5.2"/><circle class="real" cx="274.8" cy="234.5" r="5.2"/>
+<line class="line" x1="244.8" y1="252.0" x2="288.0" y2="252.0" stroke-width="2" />
+<circle class="gen" cx="244.8" cy="252.0" r="5.2"/><circle class="real" cx="288.0" cy="252.0" r="5.2"/>
 <line class="line" x1="277.8" y1="269.5" x2="305.8" y2="269.5" stroke-width="2" />
 <circle class="gen" cx="277.8" cy="269.5" r="5.2"/><circle class="real" cx="305.8" cy="269.5" r="5.2"/>
-<line class="line" x1="283.1" y1="287.0" x2="324.5" y2="287.0" stroke-width="2" />
-<circle class="gen" cx="283.1" cy="287.0" r="5.2"/><circle class="real" cx="324.5" cy="287.0" r="5.2"/>
-<line class="line" x1="327.3" y1="304.5" x2="354.0" y2="304.5" stroke-width="2" />
-<circle class="gen" cx="327.3" cy="304.5" r="5.2"/><circle class="real" cx="354.0" cy="304.5" r="5.2"/>
+<line class="line" x1="282.2" y1="287.0" x2="324.5" y2="287.0" stroke-width="2" />
+<circle class="gen" cx="282.2" cy="287.0" r="5.2"/><circle class="real" cx="324.5" cy="287.0" r="5.2"/>
+<line class="line" x1="328.9" y1="304.5" x2="354.0" y2="304.5" stroke-width="2" />
+<circle class="gen" cx="328.9" cy="304.5" r="5.2"/><circle class="real" cx="354.0" cy="304.5" r="5.2"/>
 <line class="line" x1="52.0" y1="322.0" x2="452.0" y2="322.0" stroke-width="1.2" />
 <text class="ink2" x="60.0" y="339.0" font-size="12.5" font-weight="400" text-anchor="middle">0</text>
 <text class="ink2" x="165.6" y="339.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
