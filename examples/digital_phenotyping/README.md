@@ -40,6 +40,20 @@ python examples/digital_phenotyping/00_count_order_episodes.py --data <path to P
 
 The definitions of a meal, a walk and a usable episode are at the top of [the script](00_count_order_episodes.py), along with notes on how to read the dataset's columns. Add `--self-test` instead of `--data` to check the script on made-up days with known answers.
 
+## A first model, on simulated days
+
+Recorded days cannot show what would have happened in the other order, so the first model was trained and checked on simulated ones. It applies one operator every five minutes, with one matrix and one shift for each kind of action, and it has to find out from ordinary, noisy days that a walk lowers glucose more after a meal.
+
+![Glucose after the same meal and walk in both orders, for the simulated body and two learned models, and the strength of the interaction each model learned with 14, 60 and 300 days of data.](assets/shift-or-matrix.svg)
+
+***Figure 2.** The simulated body and two models trained on it. Actions that only shift the state miss most of the difference between the two orders. Adding a matrix to each action recovers it.*
+
+With 300 days of data the matrix model misses $1\%$ of the interaction between meal and walk. In a simulated body where the two effects simply add up, it learns a tenth as much. With 14 days, the length of a typical recording, it still recovers most of it, provided that large matrices are penalized. The [results page](results/01-shifts-and-matrices.md) has the full comparison and explains how the interaction is measured.
+
+```bash
+python examples/digital_phenotyping/02_compare_operators.py
+```
+
 ## Where it goes next
 
-The next step is a first model of one person, with one operator for a meal and one for a walk. The [worked example](../../docs/operator_world_models/05-worked-example-diabetes.md) shows what such a model could look like.
+Real days are less convenient than simulated ones. Walks mostly follow breakfast, and insulin comes with meals. The next step is to build these habits into the simulator and see how much variety a recording needs, and then to train the model on one person's recorded days. The [worked example](../../docs/operator_world_models/05-worked-example-diabetes.md) shows what a fuller model could look like.

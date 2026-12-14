@@ -89,7 +89,7 @@ The architecture is the one pictured above: a frozen JEPA encoder, a conditional
 | Application | What the model generates | Status |
 |---|---|---|
 | **[Single-cell perturbation response](examples/perturbation_response/README.md)** | The perturbed cell population for a gene combination nobody has measured (Norman 2019 Perturb-seq) | Flagship; seventeen rounds in the [results ledger](examples/perturbation_response/docs/results/index.md) |
-| **Digital phenotyping** | A fan of plausible futures for one person under an intervention, for example in diabetes management | Getting started on a [first dataset](examples/digital_phenotyping/README.md); see also the [worked example](docs/operator_world_models/05-worked-example-diabetes.md) |
+| **Digital phenotyping** | A fan of plausible futures for one person under an intervention, for example in diabetes management | A first operator model on [simulated days](examples/digital_phenotyping/results/01-shifts-and-matrices.md), and a [first dataset](examples/digital_phenotyping/README.md); see also the [worked example](docs/operator_world_models/05-worked-example-diabetes.md) |
 | **Further modalities** | Anything with a data adapter: counts, health-record codes, wearable streams | Surveyed in the [data-modalities primer](docs/generative_jepa/appendix-data-modalities.md) |
 
 **Perturbation response so far.** Every round is scored on the same twenty held-out gene pairs against two references: a conditional NB-VAE trained from scratch, and a training-free reference that adds the two single-gene effects.

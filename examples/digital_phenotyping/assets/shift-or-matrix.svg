@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 690" role="img" aria-label="Top: glucose after one meal and one walk in both orders. The simulated body: peaks 80 with the walk first and 55 with the meal first. Learned: actions as shifts: peaks 69 with the walk first and 61 with the meal first. Learned: shifts and matrices: peaks 75 with the walk first and 51 with the meal first. Bottom: size of the learned interaction. Where the true one is 12.3 mg/dL, the matrix models learn 8 to 16 with 14 days of data and about 12 with 300. Where there is none, the matrix model with a penalty stays below 3.5, and without a penalty it learns up to 5 with 14 days. The shift model always learns zero."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="690.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">The same meal and the same walk, in both orders</text>
+<line class="walk" x1="534.0" y1="28.0" x2="558.0" y2="28.0" stroke-width="3" />
+<text class="ink" x="566.0" y="33.0" font-size="14" font-weight="400" text-anchor="start">walk first, then the meal</text>
+<line class="reals" x1="744.0" y1="28.0" x2="768.0" y2="28.0" stroke-width="3" />
+<text class="ink" x="776.0" y="33.0" font-size="14" font-weight="400" text-anchor="start">meal first, then the walk</text>
+<rect class="card" x="24.0" y="52.0" width="296.0" height="274.0" rx="10" />
+<text class="ink" x="42.0" y="80.0" font-size="15.5" font-weight="650" text-anchor="start">The simulated body</text>
+<line class="grid" x1="70.0" y1="261.0" x2="302.0" y2="261.0" stroke-width="1" />
+<text class="ink2" x="62.0" y="265.5" font-size="12.5" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="70.0" y1="201.0" x2="302.0" y2="201.0" stroke-width="1" />
+<text class="ink2" x="62.0" y="205.5" font-size="12.5" font-weight="400" text-anchor="end">40</text>
+<line class="grid" x1="70.0" y1="141.0" x2="302.0" y2="141.0" stroke-width="1" />
+<text class="ink2" x="62.0" y="145.5" font-size="12.5" font-weight="400" text-anchor="end">80</text>
+<text class="ink2" x="70.0" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="116.4" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
+<text class="ink2" x="162.8" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">2</text>
+<text class="ink2" x="209.2" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">3</text>
+<text class="ink2" x="255.6" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">4</text>
+<text class="ink2" x="302.0" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">5</text>
+<text class="ink2" x="186.0" y="315.0" font-size="12.5" font-weight="400" text-anchor="middle">hours</text>
+<polyline class="walk" points="73.9,261.0 77.7,261.0 81.6,261.0 85.5,261.0 89.3,261.0 93.2,261.0 97.1,261.0 100.9,261.0 104.8,261.0 108.7,261.0 112.5,261.0 116.4,261.0 120.3,261.0 124.1,261.0 128.0,261.0 131.9,258.9 135.7,253.2 139.6,245.2 143.5,235.9 147.3,225.9 151.2,215.8 155.1,205.8 158.9,196.3 162.8,187.4 166.7,179.1 170.5,171.7 174.4,165.1 178.3,159.3 182.1,154.3 186.0,150.2 189.9,146.8 193.7,144.2 197.6,142.3 201.5,141.1 205.3,140.4 209.2,140.4 213.1,140.8 216.9,141.6 220.8,142.9 224.7,144.5 228.5,146.5 232.4,148.7 236.3,151.1 240.1,153.7 244.0,156.5 247.9,159.5 251.7,162.5 255.6,165.6 259.5,168.8 263.3,171.9 267.2,175.1 271.1,178.3 274.9,181.5 278.8,184.6 282.7,187.7 286.5,190.8 290.4,193.8 294.3,196.7 298.1,199.5 302.0,202.3" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<polyline class="reals" points="73.9,261.0 77.7,261.0 81.6,261.0 85.5,261.0 89.3,261.0 93.2,261.0 97.1,261.0 100.9,261.0 104.8,261.0 108.7,261.0 112.5,261.0 116.4,261.0 120.3,261.0 124.1,261.0 128.0,261.0 131.9,258.9 135.7,252.8 139.6,244.1 143.5,233.9 147.3,223.8 151.2,214.5 155.1,206.7 158.9,200.6 162.8,196.5 166.7,194.0 170.5,192.3 174.4,190.4 178.3,188.4 182.1,186.4 186.0,184.7 189.9,183.1 193.7,181.8 197.6,180.7 201.5,179.9 205.3,179.4 209.2,179.2 213.1,179.2 216.9,179.5 220.8,180.0 224.7,180.8 228.5,181.7 232.4,182.8 236.3,184.1 240.1,185.6 244.0,187.2 247.9,188.8 251.7,190.6 255.6,192.5 259.5,194.4 263.3,196.4 267.2,198.4 271.1,200.5 274.9,202.6 278.8,204.6 282.7,206.7 286.5,208.8 290.4,210.8 294.3,212.8 298.1,214.8 302.0,216.7" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<text class="ink2" x="42.0" y="102.0" font-size="13" font-weight="400" text-anchor="start">peaks 80 and 55, a gap of 26 mg/dL</text>
+<text class="ink2" x="42.0" y="124.0" font-size="12" font-weight="400" text-anchor="start">glucose above rest, mg/dL</text>
+<rect class="card" x="332.0" y="52.0" width="296.0" height="274.0" rx="10" />
+<text class="ink" x="350.0" y="80.0" font-size="15.5" font-weight="650" text-anchor="start">Learned: actions as shifts</text>
+<line class="grid" x1="378.0" y1="261.0" x2="610.0" y2="261.0" stroke-width="1" />
+<text class="ink2" x="370.0" y="265.5" font-size="12.5" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="378.0" y1="201.0" x2="610.0" y2="201.0" stroke-width="1" />
+<text class="ink2" x="370.0" y="205.5" font-size="12.5" font-weight="400" text-anchor="end">40</text>
+<line class="grid" x1="378.0" y1="141.0" x2="610.0" y2="141.0" stroke-width="1" />
+<text class="ink2" x="370.0" y="145.5" font-size="12.5" font-weight="400" text-anchor="end">80</text>
+<text class="ink2" x="378.0" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="424.4" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
+<text class="ink2" x="470.8" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">2</text>
+<text class="ink2" x="517.2" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">3</text>
+<text class="ink2" x="563.6" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">4</text>
+<text class="ink2" x="610.0" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">5</text>
+<text class="ink2" x="494.0" y="315.0" font-size="12.5" font-weight="400" text-anchor="middle">hours</text>
+<polyline class="walk" points="381.9,261.6 385.7,261.2 389.6,260.9 393.5,260.6 397.3,260.5 401.2,261.6 405.1,263.4 408.9,265.7 412.8,268.5 416.7,271.7 420.5,275.1 424.4,278.8 428.3,281.3 432.1,283.4 436.0,285.0 439.9,285.1 443.7,277.0 447.6,267.9 451.5,258.1 455.3,248.1 459.2,237.9 463.1,228.0 466.9,218.5 470.8,209.4 474.7,201.0 478.5,193.3 482.4,186.3 486.3,180.2 490.1,174.8 494.0,170.2 497.9,166.4 501.7,163.3 505.6,161.0 509.5,159.3 513.3,158.2 517.2,157.7 521.1,157.7 524.9,158.1 528.8,159.0 532.7,160.2 536.5,161.7 540.4,163.6 544.3,165.6 548.1,167.8 552.0,170.2 555.9,172.7 559.7,175.3 563.6,178.0 567.5,180.7 571.3,183.4 575.2,186.2 579.1,188.9 582.9,191.6 586.8,194.2 590.7,196.8 594.5,199.4 598.4,201.9 602.3,204.3 606.1,206.7 610.0,208.9" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<polyline class="reals" points="381.9,261.6 385.7,261.2 389.6,260.9 393.5,260.6 397.3,260.5 401.2,260.3 405.1,260.2 408.9,260.1 412.8,260.1 416.7,260.0 420.5,259.9 424.4,259.8 428.3,259.8 432.1,259.7 436.0,259.6 439.9,258.4 443.7,249.3 447.6,239.6 451.5,230.8 455.3,222.5 459.2,214.9 463.1,208.2 466.9,202.4 470.8,197.5 474.7,193.6 478.5,189.3 482.4,185.4 486.3,181.9 490.1,178.9 494.0,176.3 497.9,174.1 501.7,172.4 505.6,171.1 509.5,170.2 513.3,169.8 517.2,169.7 521.1,169.9 524.9,170.5 528.8,171.4 532.7,172.5 536.5,173.8 540.4,175.3 544.3,177.0 548.1,178.9 552.0,180.9 555.9,183.0 559.7,185.1 563.6,187.3 567.5,189.6 571.3,191.8 575.2,194.1 579.1,196.4 582.9,198.7 586.8,201.0 590.7,203.2 594.5,205.4 598.4,207.5 602.3,209.6 606.1,211.7 610.0,213.7" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<text class="ink2" x="350.0" y="102.0" font-size="13" font-weight="400" text-anchor="start">peaks 69 and 61, a gap of 8 mg/dL</text>
+<text class="ink2" x="350.0" y="124.0" font-size="12" font-weight="400" text-anchor="start">glucose above rest, mg/dL</text>
+<rect class="card" x="640.0" y="52.0" width="296.0" height="274.0" rx="10" />
+<text class="ink" x="658.0" y="80.0" font-size="15.5" font-weight="650" text-anchor="start">Learned: shifts and matrices</text>
+<line class="grid" x1="686.0" y1="261.0" x2="918.0" y2="261.0" stroke-width="1" />
+<text class="ink2" x="678.0" y="265.5" font-size="12.5" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="686.0" y1="201.0" x2="918.0" y2="201.0" stroke-width="1" />
+<text class="ink2" x="678.0" y="205.5" font-size="12.5" font-weight="400" text-anchor="end">40</text>
+<line class="grid" x1="686.0" y1="141.0" x2="918.0" y2="141.0" stroke-width="1" />
+<text class="ink2" x="678.0" y="145.5" font-size="12.5" font-weight="400" text-anchor="end">80</text>
+<text class="ink2" x="686.0" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="732.4" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
+<text class="ink2" x="778.8" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">2</text>
+<text class="ink2" x="825.2" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">3</text>
+<text class="ink2" x="871.6" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">4</text>
+<text class="ink2" x="918.0" y="296.0" font-size="12.5" font-weight="400" text-anchor="middle">5</text>
+<text class="ink2" x="802.0" y="315.0" font-size="12.5" font-weight="400" text-anchor="middle">hours</text>
+<polyline class="walk" points="689.9,260.8 693.7,260.5 697.6,260.3 701.5,260.2 705.3,260.2 709.2,260.1 713.1,259.9 716.9,259.7 720.8,259.5 724.7,259.2 728.5,259.0 732.4,258.8 736.3,258.7 740.1,258.6 744.0,258.6 747.9,258.0 751.7,252.1 755.6,244.7 759.5,236.4 763.3,227.5 767.2,218.5 771.1,209.5 774.9,200.8 778.8,192.6 782.7,185.0 786.5,178.1 790.4,171.9 794.3,166.5 798.1,161.8 802.0,157.9 805.9,154.8 809.7,152.4 813.6,150.6 817.5,149.5 821.3,149.0 825.2,149.0 829.1,149.5 832.9,150.5 836.8,151.8 840.7,153.5 844.5,155.4 848.4,157.7 852.3,160.1 856.1,162.7 860.0,165.4 863.9,168.3 867.7,171.2 871.6,174.2 875.5,177.2 879.3,180.3 883.2,183.3 887.1,186.3 890.9,189.3 894.8,192.2 898.7,195.1 902.5,197.9 906.4,200.7 910.3,203.4 914.1,206.0 918.0,208.5" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<polyline class="reals" points="689.9,260.8 693.7,260.5 697.6,260.3 701.5,260.2 705.3,260.2 709.2,260.2 713.1,260.2 716.9,260.3 720.8,260.3 724.7,260.4 728.5,260.4 732.4,260.5 736.3,260.5 740.1,260.5 744.0,260.5 747.9,260.1 751.7,252.9 755.6,243.9 759.5,233.4 763.3,223.8 767.2,215.6 771.1,209.0 774.9,204.1 778.8,200.8 782.7,199.1 786.5,197.5 790.4,195.7 794.3,193.9 798.1,192.1 802.0,190.4 805.9,188.9 809.7,187.5 813.6,186.5 817.5,185.6 821.3,185.0 825.2,184.7 829.1,184.7 832.9,184.8 836.8,185.2 840.7,185.9 844.5,186.7 848.4,187.7 852.3,188.9 856.1,190.2 860.0,191.7 863.9,193.2 867.7,194.9 871.6,196.6 875.5,198.4 879.3,200.2 883.2,202.1 887.1,204.0 890.9,205.9 894.8,207.8 898.7,209.7 902.5,211.6 906.4,213.5 910.3,215.3 914.1,217.1 918.0,218.9" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<text class="ink2" x="658.0" y="102.0" font-size="13" font-weight="400" text-anchor="start">peaks 75 and 51, a gap of 24 mg/dL</text>
+<text class="ink2" x="658.0" y="124.0" font-size="12" font-weight="400" text-anchor="start">glucose above rest, mg/dL</text>
+<text class="ink" x="24.0" y="360.0" font-size="20" font-weight="650" text-anchor="start">How strong an interaction each model learned</text>
+<text class="ink2" x="936.0" y="360.0" font-size="13.5" font-weight="400" text-anchor="end">one dot per training run</text>
+<rect class="card" x="24.0" y="376.0" width="450.0" height="298.0" rx="10" />
+<text class="ink" x="42.0" y="404.0" font-size="15.5" font-weight="650" text-anchor="start">When the walk really works better after a meal</text>
+<line class="grid" x1="74.0" y1="618.0" x2="456.0" y2="618.0" stroke-width="1" />
+<text class="ink2" x="66.0" y="622.5" font-size="12.5" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="74.0" y1="568.0" x2="456.0" y2="568.0" stroke-width="1" />
+<text class="ink2" x="66.0" y="572.5" font-size="12.5" font-weight="400" text-anchor="end">5</text>
+<line class="grid" x1="74.0" y1="518.0" x2="456.0" y2="518.0" stroke-width="1" />
+<text class="ink2" x="66.0" y="522.5" font-size="12.5" font-weight="400" text-anchor="end">10</text>
+<line class="grid" x1="74.0" y1="468.0" x2="456.0" y2="468.0" stroke-width="1" />
+<text class="ink2" x="66.0" y="472.5" font-size="12.5" font-weight="400" text-anchor="end">15</text>
+<line class="curve" x1="74.0" y1="495.0" x2="456.0" y2="495.0" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text class="ink" x="456.0" y="487.0" font-size="13" font-weight="600" text-anchor="end">true: 12.3</text>
+<text class="ink2" x="124.0" y="640.0" font-size="13" font-weight="400" text-anchor="middle">14 days</text>
+<circle class="old" cx="91.0" cy="618.0" r="5"/>
+<circle class="old" cx="96.0" cy="618.0" r="5"/>
+<circle class="old" cx="101.0" cy="618.0" r="5"/>
+<circle class="genbg" cx="119.0" cy="457.2" r="5"/>
+<circle class="genbg" cx="124.0" cy="462.4" r="5"/>
+<circle class="genbg" cx="129.0" cy="520.6" r="5"/>
+<circle class="gen" cx="147.0" cy="478.9" r="5"/>
+<circle class="gen" cx="152.0" cy="492.2" r="5"/>
+<circle class="gen" cx="157.0" cy="541.8" r="5"/>
+<text class="ink2" x="230.0" y="640.0" font-size="13" font-weight="400" text-anchor="middle">60 days</text>
+<circle class="old" cx="197.0" cy="618.0" r="5"/>
+<circle class="old" cx="202.0" cy="618.0" r="5"/>
+<circle class="old" cx="207.0" cy="618.0" r="5"/>
+<circle class="genbg" cx="225.0" cy="504.5" r="5"/>
+<circle class="genbg" cx="230.0" cy="503.8" r="5"/>
+<circle class="genbg" cx="235.0" cy="487.4" r="5"/>
+<circle class="gen" cx="253.0" cy="509.9" r="5"/>
+<circle class="gen" cx="258.0" cy="510.5" r="5"/>
+<circle class="gen" cx="263.0" cy="495.1" r="5"/>
+<text class="ink2" x="336.0" y="640.0" font-size="13" font-weight="400" text-anchor="middle">300 days</text>
+<circle class="old" cx="303.0" cy="618.0" r="5"/>
+<circle class="old" cx="308.0" cy="618.0" r="5"/>
+<circle class="old" cx="313.0" cy="618.0" r="5"/>
+<circle class="genbg" cx="331.0" cy="487.4" r="5"/>
+<circle class="genbg" cx="336.0" cy="500.1" r="5"/>
+<circle class="genbg" cx="341.0" cy="495.9" r="5"/>
+<circle class="gen" cx="359.0" cy="492.4" r="5"/>
+<circle class="gen" cx="364.0" cy="501.1" r="5"/>
+<circle class="gen" cx="369.0" cy="494.5" r="5"/>
+<circle class="old" cx="84" cy="660" r="5"/>
+<text class="ink" x="95.0" y="664.5" font-size="13" font-weight="400" text-anchor="start">shift</text>
+<circle class="genbg" cx="151.0" cy="660" r="5"/>
+<text class="ink" x="162.0" y="664.5" font-size="13" font-weight="400" text-anchor="start">matrix, no penalty</text>
+<circle class="gen" cx="314.20000000000005" cy="660" r="5"/>
+<text class="ink" x="325.2" y="664.5" font-size="13" font-weight="400" text-anchor="start">matrix</text>
+<rect class="card" x="486.0" y="376.0" width="450.0" height="298.0" rx="10" />
+<text class="ink" x="504.0" y="404.0" font-size="15.5" font-weight="650" text-anchor="start">When it does not</text>
+<line class="grid" x1="536.0" y1="618.0" x2="918.0" y2="618.0" stroke-width="1" />
+<text class="ink2" x="528.0" y="622.5" font-size="12.5" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="536.0" y1="568.0" x2="918.0" y2="568.0" stroke-width="1" />
+<text class="ink2" x="528.0" y="572.5" font-size="12.5" font-weight="400" text-anchor="end">5</text>
+<line class="grid" x1="536.0" y1="518.0" x2="918.0" y2="518.0" stroke-width="1" />
+<text class="ink2" x="528.0" y="522.5" font-size="12.5" font-weight="400" text-anchor="end">10</text>
+<line class="grid" x1="536.0" y1="468.0" x2="918.0" y2="468.0" stroke-width="1" />
+<text class="ink2" x="528.0" y="472.5" font-size="12.5" font-weight="400" text-anchor="end">15</text>
+<line class="curve" x1="536.0" y1="618.0" x2="918.0" y2="618.0" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text class="ink" x="918.0" y="610.0" font-size="13" font-weight="600" text-anchor="end">true: 0.0</text>
+<text class="ink2" x="586.0" y="640.0" font-size="13" font-weight="400" text-anchor="middle">14 days</text>
+<circle class="old" cx="553.0" cy="618.0" r="5"/>
+<circle class="old" cx="558.0" cy="618.0" r="5"/>
+<circle class="old" cx="563.0" cy="618.0" r="5"/>
+<circle class="genbg" cx="581.0" cy="577.0" r="5"/>
+<circle class="genbg" cx="586.0" cy="569.0" r="5"/>
+<circle class="genbg" cx="591.0" cy="565.4" r="5"/>
+<circle class="gen" cx="609.0" cy="605.0" r="5"/>
+<circle class="gen" cx="614.0" cy="590.5" r="5"/>
+<circle class="gen" cx="619.0" cy="615.3" r="5"/>
+<text class="ink2" x="692.0" y="640.0" font-size="13" font-weight="400" text-anchor="middle">60 days</text>
+<circle class="old" cx="659.0" cy="618.0" r="5"/>
+<circle class="old" cx="664.0" cy="618.0" r="5"/>
+<circle class="old" cx="669.0" cy="618.0" r="5"/>
+<circle class="genbg" cx="687.0" cy="594.4" r="5"/>
+<circle class="genbg" cx="692.0" cy="584.7" r="5"/>
+<circle class="genbg" cx="697.0" cy="595.4" r="5"/>
+<circle class="gen" cx="715.0" cy="596.6" r="5"/>
+<circle class="gen" cx="720.0" cy="584.7" r="5"/>
+<circle class="gen" cx="725.0" cy="604.8" r="5"/>
+<text class="ink2" x="798.0" y="640.0" font-size="13" font-weight="400" text-anchor="middle">300 days</text>
+<circle class="old" cx="765.0" cy="618.0" r="5"/>
+<circle class="old" cx="770.0" cy="618.0" r="5"/>
+<circle class="old" cx="775.0" cy="618.0" r="5"/>
+<circle class="genbg" cx="793.0" cy="599.4" r="5"/>
+<circle class="genbg" cx="798.0" cy="605.6" r="5"/>
+<circle class="genbg" cx="803.0" cy="602.2" r="5"/>
+<circle class="gen" cx="821.0" cy="602.8" r="5"/>
+<circle class="gen" cx="826.0" cy="608.8" r="5"/>
+<circle class="gen" cx="831.0" cy="606.0" r="5"/>
+<text class="ink2" x="727.0" y="664.0" font-size="13" font-weight="400" text-anchor="middle">interaction in mg/dL, by days of training data</text>
+</svg>
