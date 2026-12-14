@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 638" role="img" aria-label="Difference in effect-size correlation between the pipeline on a learned encoder and the pipeline on principal components, for twenty held-out gene pairs. JEPA, frozen: mean -0.095, lowest -0.586 on OSR2+UBASH3B. Trained with the decoder from random weights: mean -0.003, between -0.079 and +0.035."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="638.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Each learned encoder compared with principal components, pair by pair</text>
+<rect class="card" x="24.0" y="52.0" width="912.0" height="570.0" rx="10" />
+<text class="ink2" x="176.0" y="132.5" font-size="13" font-weight="400" text-anchor="end">OSR2+UBASH3B</text>
+<text class="ink2" x="176.0" y="154.5" font-size="13" font-weight="400" text-anchor="end">FOSB+UBASH3B</text>
+<text class="ink2" x="176.0" y="176.5" font-size="13" font-weight="400" text-anchor="end">BCL2L11+TGFBR2</text>
+<text class="ink2" x="176.0" y="198.5" font-size="13" font-weight="400" text-anchor="end">AHR+KLF1</text>
+<text class="ink2" x="176.0" y="220.5" font-size="13" font-weight="400" text-anchor="end">TBX2+TBX3</text>
+<text class="ink2" x="176.0" y="242.5" font-size="13" font-weight="400" text-anchor="end">CBFA2T3+POU3F2</text>
+<text class="ink2" x="176.0" y="264.5" font-size="13" font-weight="400" text-anchor="end">PTPN12+ZBTB10</text>
+<text class="ink2" x="176.0" y="286.5" font-size="13" font-weight="400" text-anchor="end">CBL+TGFBR2</text>
+<text class="ink2" x="176.0" y="308.5" font-size="13" font-weight="400" text-anchor="end">CBL+CNN1</text>
+<text class="ink2" x="176.0" y="330.5" font-size="13" font-weight="400" text-anchor="end">CEBPE+RUNX1T1</text>
+<text class="ink2" x="176.0" y="352.5" font-size="13" font-weight="400" text-anchor="end">PLK4+STIL</text>
+<text class="ink2" x="176.0" y="374.5" font-size="13" font-weight="400" text-anchor="end">IGDCC3+ZBTB25</text>
+<text class="ink2" x="176.0" y="396.5" font-size="13" font-weight="400" text-anchor="end">KLF1+MAP2K6</text>
+<text class="ink2" x="176.0" y="418.5" font-size="13" font-weight="400" text-anchor="end">UBASH3A+UBASH3B</text>
+<text class="ink2" x="176.0" y="440.5" font-size="13" font-weight="400" text-anchor="end">FOXA1+FOXF1</text>
+<text class="ink2" x="176.0" y="462.5" font-size="13" font-weight="400" text-anchor="end">FOXL2+HOXB9</text>
+<text class="ink2" x="176.0" y="484.5" font-size="13" font-weight="400" text-anchor="end">SNAI1+ZBTB10</text>
+<text class="ink2" x="176.0" y="506.5" font-size="13" font-weight="400" text-anchor="end">SAMD1+ZBTB1</text>
+<text class="ink2" x="176.0" y="528.5" font-size="13" font-weight="400" text-anchor="end">DLX2+ZBTB10</text>
+<text class="ink2" x="176.0" y="550.5" font-size="13" font-weight="400" text-anchor="end">CEBPE+FOSB</text>
+<text class="ink" x="196.0" y="82.0" font-size="15" font-weight="650" text-anchor="start">JEPA, pretrained and frozen</text>
+<text class="ink2" x="196.0" y="102.0" font-size="13" font-weight="400" text-anchor="start">ahead of principal components on 1 of 20 pairs</text>
+<line class="grid" x1="217.3" y1="116.0" x2="217.3" y2="560.0" stroke-width="1" />
+<text class="ink2" x="217.3" y="578.0" font-size="13" font-weight="400" text-anchor="middle">−0.6</text>
+<line class="grid" x1="302.2" y1="116.0" x2="302.2" y2="560.0" stroke-width="1" />
+<text class="ink2" x="302.2" y="578.0" font-size="13" font-weight="400" text-anchor="middle">−0.4</text>
+<line class="grid" x1="387.2" y1="116.0" x2="387.2" y2="560.0" stroke-width="1" />
+<text class="ink2" x="387.2" y="578.0" font-size="13" font-weight="400" text-anchor="middle">−0.2</text>
+<line class="curve" x1="472.2" y1="116.0" x2="472.2" y2="560.0" stroke-width="1.6" />
+<text class="ink2" x="472.2" y="578.0" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="366.0" y="602.0" font-size="13" font-weight="400" text-anchor="middle">difference in Δr (0 = principal components)</text>
+<line class="gens" x1="472.2" y1="128.0" x2="223.3" y2="128.0" stroke-width="2" />
+<circle class="gen" cx="223.3" cy="128" r="5"><title>OSR2+UBASH3B: -0.586</title></circle>
+<line class="gens" x1="472.2" y1="150.0" x2="344.5" y2="150.0" stroke-width="2" />
+<circle class="gen" cx="344.5" cy="150" r="5"><title>FOSB+UBASH3B: -0.301</title></circle>
+<line class="gens" x1="472.2" y1="172.0" x2="374.9" y2="172.0" stroke-width="2" />
+<circle class="gen" cx="374.9" cy="172" r="5"><title>BCL2L11+TGFBR2: -0.229</title></circle>
+<line class="gens" x1="472.2" y1="194.0" x2="395.3" y2="194.0" stroke-width="2" />
+<circle class="gen" cx="395.3" cy="194" r="5"><title>AHR+KLF1: -0.181</title></circle>
+<line class="gens" x1="472.2" y1="216.0" x2="426.3" y2="216.0" stroke-width="2" />
+<circle class="gen" cx="426.3" cy="216" r="5"><title>TBX2+TBX3: -0.108</title></circle>
+<line class="gens" x1="472.2" y1="238.0" x2="448.3" y2="238.0" stroke-width="2" />
+<circle class="gen" cx="448.3" cy="238" r="5"><title>CBFA2T3+POU3F2: -0.056</title></circle>
+<line class="gens" x1="472.2" y1="260.0" x2="449.8" y2="260.0" stroke-width="2" />
+<circle class="gen" cx="449.8" cy="260" r="5"><title>PTPN12+ZBTB10: -0.053</title></circle>
+<line class="gens" x1="472.2" y1="282.0" x2="451.4" y2="282.0" stroke-width="2" />
+<circle class="gen" cx="451.4" cy="282" r="5"><title>CBL+TGFBR2: -0.049</title></circle>
+<line class="gens" x1="472.2" y1="304.0" x2="453.1" y2="304.0" stroke-width="2" />
+<circle class="gen" cx="453.1" cy="304" r="5"><title>CBL+CNN1: -0.045</title></circle>
+<line class="gens" x1="472.2" y1="326.0" x2="454.1" y2="326.0" stroke-width="2" />
+<circle class="gen" cx="454.1" cy="326" r="5"><title>CEBPE+RUNX1T1: -0.043</title></circle>
+<line class="gens" x1="472.2" y1="348.0" x2="454.6" y2="348.0" stroke-width="2" />
+<circle class="gen" cx="454.6" cy="348" r="5"><title>PLK4+STIL: -0.041</title></circle>
+<line class="gens" x1="472.2" y1="370.0" x2="456.9" y2="370.0" stroke-width="2" />
+<circle class="gen" cx="456.9" cy="370" r="5"><title>IGDCC3+ZBTB25: -0.036</title></circle>
+<line class="gens" x1="472.2" y1="392.0" x2="457.2" y2="392.0" stroke-width="2" />
+<circle class="gen" cx="457.2" cy="392" r="5"><title>KLF1+MAP2K6: -0.035</title></circle>
+<line class="gens" x1="472.2" y1="414.0" x2="457.5" y2="414.0" stroke-width="2" />
+<circle class="gen" cx="457.5" cy="414" r="5"><title>UBASH3A+UBASH3B: -0.035</title></circle>
+<line class="gens" x1="472.2" y1="436.0" x2="459.7" y2="436.0" stroke-width="2" />
+<circle class="gen" cx="459.7" cy="436" r="5"><title>FOXA1+FOXF1: -0.030</title></circle>
+<line class="gens" x1="472.2" y1="458.0" x2="461.8" y2="458.0" stroke-width="2" />
+<circle class="gen" cx="461.8" cy="458" r="5"><title>FOXL2+HOXB9: -0.025</title></circle>
+<line class="gens" x1="472.2" y1="480.0" x2="463.8" y2="480.0" stroke-width="2" />
+<circle class="gen" cx="463.8" cy="480" r="5"><title>SNAI1+ZBTB10: -0.020</title></circle>
+<line class="gens" x1="472.2" y1="502.0" x2="463.8" y2="502.0" stroke-width="2" />
+<circle class="gen" cx="463.8" cy="502" r="5"><title>SAMD1+ZBTB1: -0.020</title></circle>
+<line class="gens" x1="472.2" y1="524.0" x2="469.8" y2="524.0" stroke-width="2" />
+<circle class="gen" cx="469.8" cy="524" r="5"><title>DLX2+ZBTB10: -0.006</title></circle>
+<line class="gens" x1="472.2" y1="546.0" x2="473.6" y2="546.0" stroke-width="2" />
+<circle class="gen" cx="473.6" cy="546" r="5"><title>CEBPE+FOSB: +0.003</title></circle>
+<text class="ink" x="572.0" y="82.0" font-size="15" font-weight="650" text-anchor="start">Trained with the decoder, from random weights</text>
+<text class="ink2" x="572.0" y="102.0" font-size="13" font-weight="400" text-anchor="start">ahead of principal components on 8 of 20 pairs</text>
+<line class="grid" x1="593.2" y1="116.0" x2="593.2" y2="560.0" stroke-width="1" />
+<text class="ink2" x="593.2" y="578.0" font-size="13" font-weight="400" text-anchor="middle">−0.6</text>
+<line class="grid" x1="678.2" y1="116.0" x2="678.2" y2="560.0" stroke-width="1" />
+<text class="ink2" x="678.2" y="578.0" font-size="13" font-weight="400" text-anchor="middle">−0.4</text>
+<line class="grid" x1="763.2" y1="116.0" x2="763.2" y2="560.0" stroke-width="1" />
+<text class="ink2" x="763.2" y="578.0" font-size="13" font-weight="400" text-anchor="middle">−0.2</text>
+<line class="curve" x1="848.2" y1="116.0" x2="848.2" y2="560.0" stroke-width="1.6" />
+<text class="ink2" x="848.2" y="578.0" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="742.0" y="602.0" font-size="13" font-weight="400" text-anchor="middle">difference in Δr (0 = principal components)</text>
+<line class="gens" x1="848.2" y1="128.0" x2="856.7" y2="128.0" stroke-width="2" />
+<circle class="gen" cx="856.7" cy="128" r="5"><title>OSR2+UBASH3B: +0.020</title></circle>
+<line class="gens" x1="848.2" y1="150.0" x2="862.9" y2="150.0" stroke-width="2" />
+<circle class="gen" cx="862.9" cy="150" r="5"><title>FOSB+UBASH3B: +0.035</title></circle>
+<line class="gens" x1="848.2" y1="172.0" x2="849.8" y2="172.0" stroke-width="2" />
+<circle class="gen" cx="849.8" cy="172" r="5"><title>BCL2L11+TGFBR2: +0.004</title></circle>
+<line class="gens" x1="848.2" y1="194.0" x2="844.7" y2="194.0" stroke-width="2" />
+<circle class="gen" cx="844.7" cy="194" r="5"><title>AHR+KLF1: -0.008</title></circle>
+<line class="gens" x1="848.2" y1="216.0" x2="836.0" y2="216.0" stroke-width="2" />
+<circle class="gen" cx="836.0" cy="216" r="5"><title>TBX2+TBX3: -0.029</title></circle>
+<line class="gens" x1="848.2" y1="238.0" x2="857.9" y2="238.0" stroke-width="2" />
+<circle class="gen" cx="857.9" cy="238" r="5"><title>CBFA2T3+POU3F2: +0.023</title></circle>
+<line class="gens" x1="848.2" y1="260.0" x2="842.7" y2="260.0" stroke-width="2" />
+<circle class="gen" cx="842.7" cy="260" r="5"><title>PTPN12+ZBTB10: -0.013</title></circle>
+<line class="gens" x1="848.2" y1="282.0" x2="846.2" y2="282.0" stroke-width="2" />
+<circle class="gen" cx="846.2" cy="282" r="5"><title>CBL+TGFBR2: -0.005</title></circle>
+<line class="gens" x1="848.2" y1="304.0" x2="848.2" y2="304.0" stroke-width="2" />
+<circle class="gen" cx="848.2" cy="304" r="5"><title>CBL+CNN1: -0.000</title></circle>
+<line class="gens" x1="848.2" y1="326.0" x2="848.3" y2="326.0" stroke-width="2" />
+<circle class="gen" cx="848.3" cy="326" r="5"><title>CEBPE+RUNX1T1: +0.000</title></circle>
+<line class="gens" x1="848.2" y1="348.0" x2="814.8" y2="348.0" stroke-width="2" />
+<circle class="gen" cx="814.8" cy="348" r="5"><title>PLK4+STIL: -0.079</title></circle>
+<line class="gens" x1="848.2" y1="370.0" x2="846.4" y2="370.0" stroke-width="2" />
+<circle class="gen" cx="846.4" cy="370" r="5"><title>IGDCC3+ZBTB25: -0.004</title></circle>
+<line class="gens" x1="848.2" y1="392.0" x2="849.2" y2="392.0" stroke-width="2" />
+<circle class="gen" cx="849.2" cy="392" r="5"><title>KLF1+MAP2K6: +0.002</title></circle>
+<line class="gens" x1="848.2" y1="414.0" x2="847.6" y2="414.0" stroke-width="2" />
+<circle class="gen" cx="847.6" cy="414" r="5"><title>UBASH3A+UBASH3B: -0.002</title></circle>
+<line class="gens" x1="848.2" y1="436.0" x2="843.5" y2="436.0" stroke-width="2" />
+<circle class="gen" cx="843.5" cy="436" r="5"><title>FOXA1+FOXF1: -0.011</title></circle>
+<line class="gens" x1="848.2" y1="458.0" x2="847.4" y2="458.0" stroke-width="2" />
+<circle class="gen" cx="847.4" cy="458" r="5"><title>FOXL2+HOXB9: -0.002</title></circle>
+<line class="gens" x1="848.2" y1="480.0" x2="849.2" y2="480.0" stroke-width="2" />
+<circle class="gen" cx="849.2" cy="480" r="5"><title>SNAI1+ZBTB10: +0.002</title></circle>
+<line class="gens" x1="848.2" y1="502.0" x2="853.2" y2="502.0" stroke-width="2" />
+<circle class="gen" cx="853.2" cy="502" r="5"><title>SAMD1+ZBTB1: +0.012</title></circle>
+<line class="gens" x1="848.2" y1="524.0" x2="843.2" y2="524.0" stroke-width="2" />
+<circle class="gen" cx="843.2" cy="524" r="5"><title>DLX2+ZBTB10: -0.012</title></circle>
+<line class="gens" x1="848.2" y1="546.0" x2="847.4" y2="546.0" stroke-width="2" />
+<circle class="gen" cx="847.4" cy="546" r="5"><title>CEBPE+FOSB: -0.002</title></circle>
+</svg>

@@ -1,6 +1,6 @@
 # Round 16 — which assumption in the transition does measurable work? The exponential, nonlinearity and time dependence, changed one at a time
 
-*Part of [the results ledger](index.md), which holds the standing verdict, the scoreboard and the settings every round shares. Previous: [round 15](round-15-what-carries-the-gain.md).*
+*Part of [the results ledger](index.md), which holds the standing verdict, the scoreboard and the settings every round shares. Previous: [round 15](round-15-what-carries-the-gain.md) · Next: [round 17](round-17-principal-components.md).*
 
 > **Status.** Every result on this page is final. The protocol ran as committed, with no amendment. The section [is each transition more than a translation?](#follow-up-is-each-transition-more-than-a-translation) is a follow-up on the same trained models, added after the round under its own protocol, which was fixed before any of its numbers were seen.
 
@@ -216,4 +216,4 @@ It also moves the remaining gap. Each encoder's best transition sits about $0.03
 
 ---
 
-*Up: [the results ledger](index.md). Previous: [round 15](round-15-what-carries-the-gain.md).*
+*Up: [the results ledger](index.md). Previous: [round 15](round-15-what-carries-the-gain.md) · Next: [round 17](round-17-principal-components.md).*
