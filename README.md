@@ -79,7 +79,7 @@ flowchart LR
 | | 1 · Generative JEPA | 2 · Action operators |
 |---|---|---|
 | **Adds to JEPA** | A prior over the latent and a decoder matched to the data | A learned operator that says *what acted*, not only where to predict |
-| **Status** | Method built and verified; sixteen rounds on perturbation response | Theory series written; first tests inside the perturbation study |
+| **Status** | Method built and verified; seventeen rounds on perturbation response | Theory series written; first tests inside the perturbation study |
 | **Start reading** | [Generative JEPA series](docs/generative_jepa/index.md) | [Action operators](docs/action_operator/00-from-actions-to-operators.md) |
 
 ### 1 · Generative JEPA: make the representation sampleable
@@ -88,7 +88,7 @@ The architecture is the one pictured above: a frozen JEPA encoder, a conditional
 
 | Application | What the model generates | Status |
 |---|---|---|
-| **[Single-cell perturbation response](examples/perturbation_response/README.md)** | The perturbed cell population for a gene combination nobody has measured (Norman 2019 Perturb-seq) | Flagship; sixteen rounds in the [results ledger](examples/perturbation_response/docs/results/index.md) |
+| **[Single-cell perturbation response](examples/perturbation_response/README.md)** | The perturbed cell population for a gene combination nobody has measured (Norman 2019 Perturb-seq) | Flagship; seventeen rounds in the [results ledger](examples/perturbation_response/docs/results/index.md) |
 | **Digital phenotyping** | A fan of plausible futures for one person under an intervention, for example in diabetes management | Getting started on a [first dataset](examples/digital_phenotyping/README.md); see also the [worked example](docs/operator_world_models/05-worked-example-diabetes.md) |
 | **Further modalities** | Anything with a data adapter: counts, health-record codes, wearable streams | Surveyed in the [data-modalities primer](docs/generative_jepa/appendix-data-modalities.md) |
 
@@ -102,6 +102,7 @@ The architecture is the one pictured above: a frozen JEPA encoder, a conditional
 - **The bottleneck was the readout, not the transition.** A ceiling analysis showed the transition stage had about 0.03 of room, while the decoder was losing far more. Counting the decoder's library size over the genes it models lifted every model (①).
 - **Training the encoder together with the decoder closed most of the gap** (② and ③). The pipeline now scores 0.921 against the NB-VAE's 0.939, and its error on the size of the predicted change, 0.461 against 0.455, is about level.
 - **No learned model yet beats adding the single-gene effects** on the mean effect of a pair (0.961). Addition predicts only a mean, though, so for generating calibrated populations of cells the NB-VAE remains the reference to beat.
+- **Principal components set the floor for a learned encoder.** With 256 weighted sums of genes in place of the encoder, the pipeline scores 0.925, level with the best trained encoder. Training the encoder still gives generated cells whose variation is closer to the real ones ([round 17](examples/perturbation_response/docs/results/round-17-principal-components.md)).
 - **Whether JEPA pretraining helps here is still open.** At full data, the same joint training from random weights does at least as well. The data-scarce setting, where pretraining paid off in the ECG study, is the next test. Separately, a frozen single-cell foundation model (Geneformer) reads held-out cells better than the lab's own encoder.
 
 ### 2 · Action operators: make prediction active

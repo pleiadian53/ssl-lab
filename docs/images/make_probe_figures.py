@@ -1,10 +1,10 @@
 """Draw the figures of chapter 9a in docs/experimental-method, on probes.
 
   one-encoder-many-heads.svg   the same cell vectors used to build with and to ask questions of. A drawing.
-  two-readers.svg              how much a linear map and a trained decoder read from five encoders
+  two-readers.svg              how much a linear map and a trained decoder read from five encoders and from principal components
   probe-floors.svg             two probes on trained and untrained vectors
 
-The scores of the second figure are copied from rounds 12 to 15 of the results ledger. Those of the third sit in
+The scores of the second figure are copied from rounds 12 to 17 of the results ledger. Those of the third sit in
 probe_figure_data.json; `--prepare` rebuilds that file from the output of
 examples/perturbation_response/31_probe_floors.py.
 
@@ -74,18 +74,19 @@ def axis(x0, x1, lo, hi, ticks, top, bottom, label):
 
 def two_readers():
     rows = [("Co-adapted, from random weights", .951, .961, "both read a lot"),
+            ("Principal components", .944, .955, "both read a lot"),
             ("Co-adapted, from JEPA", .916, .936, "both read a lot"),
             ("Geneformer, pretrained", .913, .908, "both read a lot"),
             ("JEPA, frozen", .852, .865, "both read less: improve the encoder"),
             ("Geneformer, random weights", .849, .708, "the decoder misses a part")]
-    rect(0, 0, W, 430, "surface", 12)
+    rect(0, 0, W, 479, "surface", 12)
     text(24, 34, "A simple reader and a trained one, on the same vectors", "ink", 20, 650, "start")
-    rect(24, 52, 912, 362, "card", 10)
+    rect(24, 52, 912, 411, "card", 10)
     dot(52, 80, "walkf")
     text(66, 85, "linear map", "ink", 14, 600, "start")
     dot(164, 80, "gen")
     text(178, 85, "trained decoder", "ink", 14, 600, "start")
-    px = axis(296, 640, .68, 1.0, (.7, .8, .9, 1.0), 104, 352, "Δr on the 20 held-out gene pairs")
+    px = axis(296, 640, .68, 1.0, (.7, .8, .9, 1.0), 104, 401, "Δr on the 20 held-out gene pairs")
     for k, (name, linear, decoder, says) in enumerate(rows):
         y = 130 + 49 * k
         text(44, y + 5, name, "ink", 14, 600, "start")
@@ -96,7 +97,7 @@ def two_readers():
         text(px(low) - 13, y + 5, f"{low:.3f}", "ink2", 13, 400, "end")
         text(px(high) + 13, y + 5, f"{high:.3f}", "ink2", 13, 400, "start")
         text(696, y + 5, says, "ink", 13.5, 400, "start")
-    save("two-readers.svg", 430, "Effect-size correlation read from five encoders by a linear map and by a trained decoder. "
+    save("two-readers.svg", 479, "Effect-size correlation read from six sets of vectors by a linear map and by a trained decoder. "
          + " ".join(f"{n}: linear {a:.3f}, decoder {b:.3f}." for n, a, b, _ in rows))
 
 

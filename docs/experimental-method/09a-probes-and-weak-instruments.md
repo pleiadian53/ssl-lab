@@ -75,13 +75,15 @@ How can random numbers be so informative? Genes do not change one by one. They m
 
 For our project this was a useful answer. JEPA pretraining hides a part of the cell's genes and rewards the encoder for predicting the *vector* of the hidden part from the visible one. Nothing in that objective asks it to keep the activity of each gene easy to read, and the probe shows that some of it became harder to read. The remedy is an objective that asks for it. When the encoder is trained together with the decoder, which has to rebuild the gene counts, the linear map reads $0.92$ if training continues from the pretrained weights and $0.95$ if it starts from random ones. The second is slightly above even the principal components. The predictions of the full model improved with it, from $0.837$ with the frozen encoder to $0.900$ and $0.921$.
 
+A floor can also be carried through the whole model. In [round 17](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-17-principal-components.md) we replaced the encoder by the $256$ principal components, kept the same kind of decoder and transition, and trained both on these vectors. The full model then scores $0.925$, level with the $0.921$ of the best encoder we have trained. The encoder trained together with the decoder still has an advantage in how the generated cells vary: its spread correlation is $0.74$, against $0.66$ for the principal components. So the probe had pointed in the right direction, and the full comparison showed where a learned encoder can still earn its cost. For the average effect of a gene pair, the number to beat is now $0.925$.
+
 ## 4. Compare a simple reader with a trained one
 
 A probe becomes a tool for decisions when you put its score next to that of the head you actually use. In our model this is the decoder, a neural network trained to turn a cell's vector into gene counts. Both read the same vectors of real held-out cells, and both are scored with $\Delta r$.
 
-![Effect-size correlation read from five encoders by a linear map and by a trained decoder. Co-adapted from random weights: linear 0.951, decoder 0.961. Co-adapted from JEPA: 0.916 and 0.936. Geneformer pretrained: 0.913 and 0.908. JEPA frozen: 0.852 and 0.865. Geneformer with random weights: 0.849 and 0.708.](../images/two-readers.svg)
+![Effect-size correlation read from six sets of vectors by a linear map and by a trained decoder. Co-adapted from random weights: linear 0.951, decoder 0.961. Principal components: 0.944 and 0.955. Co-adapted from JEPA: 0.916 and 0.936. Geneformer pretrained: 0.913 and 0.908. JEPA frozen: 0.852 and 0.865. Geneformer with random weights: 0.849 and 0.708.](../images/two-readers.svg)
 
-***Figure 3.** Two readers on five encoders. Geneformer is a published encoder pretrained on many millions of other cells. The scores come from [rounds 12 to 15](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md) of the results ledger.*
+***Figure 3.** Two readers on five encoders and on principal components. Geneformer is a published encoder pretrained on many millions of other cells. The scores come from [rounds 12 to 17](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md) of the results ledger.*
 
 The pattern of the two scores tells you which part to work on:
 
@@ -100,7 +102,7 @@ Geneformer with random weights is an example of the third row. The linear map re
 
 ## 5. What a probe does not tell you
 
-- **How good the finished model will be.** Our linear map is given the vectors of *real* held-out cells. When the model is used, those cells do not exist yet, and the transition has to predict their vectors. The best pipeline scores $0.921$, below the $0.951$ its encoder allows a linear map to read. A probe measures what is available, not what is achieved.
+- **How good the finished model will be.** Our linear map is given the vectors of *real* held-out cells. When the model is used, those cells do not exist yet, and the transition has to predict their vectors. With our best co-adapted encoder the full model scores $0.921$, below the $0.951$ that a linear map reads from the same encoder. A probe measures what is available, not what is achieved.
 - **Whether the model uses the information.** A probe shows that something *can* be read from the vectors. The rest of the pipeline may still ignore it.
 - **Which of two encoders is better, unless the conditions are equal.** The penalty of a regression acts on the size of the numbers. Two encoders with differently scaled vectors are in effect given different penalties. Scale the vectors first, and choose the penalty for each encoder on held-out training cells.
 
@@ -132,7 +134,7 @@ If the cells vary equally in ten directions and not at all in the others, the re
 
 ### Does the generator really generate?
 
-**Reconstruction against generation.** Pass real held-out cells through the encoder and the decoder, and score the result. Then score the cells the full model generates, with the same metric. The difference is the cost of having to predict the vectors. For our best model it is $0.961$ against $0.921$.
+**Reconstruction against generation.** Pass real held-out cells through the encoder and the decoder, and score the result. Then score the cells the full model generates, with the same metric. The difference is the cost of having to predict the vectors. For our best co-adapted model it is $0.961$ against $0.921$.
 
 **Predicted against real vectors.** If generation is much worse than reconstruction, compare the vectors the model predicts with those of real cells. A decoder trained on real vectors can fail on predicted ones that lie elsewhere. A distance between two groups of points, such as the [energy distance](02-evaluation-metrics.md#4-the-population-all-genes-together), or a plot of both is enough to see it.
 

@@ -20,11 +20,12 @@ All of them are scored the same way. For each held-out combination, take the twe
 |---|---|---|
 | Sum of the two single-gene effects | none, nothing is trained | $0.961$ |
 | Conditional VAE | trained together from scratch | $0.939$ |
+| Our model, principal components | no trained encoder: $256$ principal components, decoder trained on top | $0.925$ |
 | Our model, co-adapted | trained together, encoder starting from random weights | $0.921$ |
 | Our model, co-adapted | trained together, encoder starting from JEPA pretraining | $0.900$ |
 | Our model, frozen encoder | encoder fixed after JEPA pretraining, decoder trained on top | $0.837$ |
 
-**Co-adaptation** means that the encoder and the decoder are trained together, so that each adjusts to the other. It accounts for the step from $0.837$ to $0.900$ and above. In all three versions of our model the transition is a flow, a network that moves the vectors step by step. Using an [action operator](../action_operator/00-from-actions-to-operators.md) instead, which moves them with a single matrix and a shift, changed these scores by no more than $0.005$ in [round 16](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-16-transition-form.md). The sum predicts only an average change, while the other models generate whole populations of cells.
+**Co-adaptation** means that the encoder and the decoder are trained together, so that each adjusts to the other. It accounts for the step from $0.837$ to $0.900$ and above. **Principal components** are weighted sums of genes calculated directly from the data, so that row shows what the model reaches without a trained encoder. It is the score a trained encoder has to exceed on the average effect. The co-adapted encoder is level with it there and generates cells whose variation is more realistic ([round 17](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-17-principal-components.md)). In all four versions of our model the transition is a flow, a network that moves the vectors step by step. Using an [action operator](../action_operator/00-from-actions-to-operators.md) instead, which moves them with a single matrix and a shift, changed the scores of the three versions with a trained encoder by no more than $0.005$ in [round 16](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-16-transition-form.md). The sum predicts only an average change, while the other models generate whole populations of cells.
 
 Three changes brought the model to where it is now, and the numbers in Figure 2 mark them.
 
