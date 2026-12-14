@@ -230,14 +230,25 @@ def main() -> None:
     result = {"seeds": seeds, "steps": args.steps, "dev": int(args.dev), "constants": sim.additive_constants(), "runs": {}}
     out = Path(__file__).resolve().parents[2] / "output/digital_phenotyping/compare_habits.json"
     out.parent.mkdir(parents=True, exist_ok=True)
+    partial = out.with_suffix(".partial.jsonl")           # one line per finished model, so an interrupted run can go on
+    if not args.dev and partial.exists():
+        lines = partial.read_text().splitlines(keepends=True)
+        done = [json.loads(line) for line in lines if line.endswith("\n")]
+        result["runs"] = {d["name"]: d["run"] for d in done if d["steps"] == args.steps}
+        jobs = [j for j in jobs if "/".join(map(str, j[:6])) not in result["runs"]]
+        print(f"going on after {len(result['runs'])} finished models")
     with mp.get_context("spawn").Pool(args.jobs) as pool:
         for k, (name, r) in enumerate(pool.imap_unordered(one_run, jobs), 1):
             result["runs"][name] = r
+            if not args.dev:
+                with partial.open("a") as f:
+                    f.write(json.dumps({"name": name, "steps": args.steps, "run": r}) + "\n")
             print(f"[{k}/{len(jobs)}] {name:44s} forecast {np.mean(r['rmse']):6.2f}  order {r['size']['order']:6.2f}  insulin {r['size']['insulin']:6.2f}  "
                   f"penalty {r['penalty']:g}", flush=True)
     score(result)
     if not args.dev:
         out.write_text(json.dumps(result))
+        partial.unlink(missing_ok=True)
         print(f"\nwrote {out}")
 
 
