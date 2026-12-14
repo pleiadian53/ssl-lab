@@ -41,7 +41,7 @@ python examples/perturbation_response/02_probe_cell_encoder.py --experiment norm
 
 Run it immediately after Stage A, as a gate. It is the same instrument as the ceiling's `linear` arm wearing a classification head instead of a regression head: freeze the representation, fit the simplest possible map, read the result.
 
-**Always read a probe against a floor.** $5.2\%$ looks like failure until you notice chance is $0.42\%$, which makes it roughly twelve times chance on a $237$-way problem. Absolute probe numbers carry no information; only the ratio to a floor does. The reasoning behind weak instruments, and the rest of the diagnostic family, is [Chapter 9a](../../../../docs/experimental-method/09a-probes-and-weak-instruments.md).
+**Always read a probe against a floor.** The script reports the uniform guess, $0.42\%$ for $237$ classes, but control cells are about a tenth of the data, so always answering "control" already scores about $11\%$, above the $5.2\%$ of the probe. [`31_probe_floors.py`](../../31_probe_floors.py) therefore asks the question among treated cells only, and fits the same probe to an untrained encoder, to random sums of genes and to principal components. The reasoning behind weak instruments, and the rest of the diagnostic family, is [Chapter 9a](../../../../docs/experimental-method/09a-probes-and-weak-instruments.md).
 
 ## `11`, the variance decomposition: whose spread is wrong?
 

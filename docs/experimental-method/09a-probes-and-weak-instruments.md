@@ -1,128 +1,189 @@
 # Chapter 9a — Probes, and other deliberately weak instruments
 
-*A companion to [Chapter 9](09-the-ceiling.md). The ceiling used a linear readout to prove that the loss lived in the decoder rather than the representation. That instrument was not invented for the occasion; it is a standard tool with a long history, and it belongs to a family. This chapter is about the family, and about the property that makes any of its members worth trusting: a good diagnostic is one that **cannot be right for the wrong reason**.*
+*A companion to [Chapter 9](09-the-ceiling.md), which finds the stage of a pipeline that holds the result back. This chapter is about a tool that helps with that and with many other questions: put a very simple model on top of a trained one, and see what it can read. It explains how to build such a probe, what to compare its score with, and which other instruments answer the questions a probe cannot.*
 
 ---
 
-## 1. Two probes, one instrument
+## 1. One encoder, several heads
 
-This project ran two linear probes without ever noticing they were the same tool.
+An encoder turns an input into a list of numbers. Ours turns a cell into $256$ of them. These numbers have no names, and looking at them tells you little. To use them, you put another model on top, called a **head**, which turns the $256$ numbers into something you care about.
 
-The first has been in the pipeline since Stage A. [`02_probe_cell_encoder.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/02_probe_cell_encoder.py) freezes the encoder and fits a logistic regression from a cell's latent $z$ to the identity of the perturbation applied to it, one of $237$ classes. It scores $5.2\%$.
+The same encoder can carry many heads. Some of them you build because you want their output. Others you build because you want to know something about the encoder.
 
-The second is the `linear` arm of the ceiling. It freezes the same encoder and fits a ridge regression from the same $z$ to the cell's $5000$-gene expression vector. It scores $0.852$ in $\Delta$-correlation.
+![A cell passes through one fixed encoder, which gives a vector of 256 numbers. Four heads read the same vector. Two build with it: a transition and decoder that generate cells after a perturbation, and a classifier of cell types. Two diagnose it: a linear map to expression, and a linear map to a label.](../images/one-encoder-many-heads.svg)
 
-Set them side by side and the shared skeleton is obvious:
+***Figure 1.** One encoder with four examples of heads.*
 
-| | probe (`02`) | ceiling's linear arm (`14`) |
+A head of the second kind is called a **probe**. Keep the encoder fixed, fit a simple model from its vectors to a target, and look at the score. We use two on our cell encoder:
+
+| | Probe 1 | Probe 2 |
 |---|---|---|
-| what is frozen | the encoder | the encoder |
-| the input | the latent $z$ | the latent $z$ |
-| the head | logistic regression | ridge regression |
-| the target | which of 237 perturbations | per-gene expression |
-| the question | does $z$ know *which* perturbation happened? | does $z$ know *what the perturbation did*? |
-| the floor to beat | chance, $1/237 = 0.42\%$ | the trained decoder, $0.679$ |
+| Question | Do the numbers show *which* genes were switched on? | Do the numbers show *what that did* to the cell? |
+| Target | one of $236$ perturbations | the expression of $5{,}000$ genes |
+| Head | logistic regression, a linear classifier | ridge regression, a linear map |
+| Score | share of cells labeled correctly | $\Delta r$, the correlation between the predicted and the measured change |
 
-Same instrument, two heads. Freeze the representation, fit the simplest map you can to a target you care about, and read what comes out. A classification head asks whether the latent carries an identity. A regression head asks whether it carries a quantity. Nothing else changes.
+Everything else is the same, so a new question about the encoder costs a new target and a few minutes of computing. The encoder is not trained again.
 
-This is the **linear evaluation protocol**, and it is the standard way to grade a frozen representation. The idea traces to Alain and Bengio's 2016 note on using linear classifier probes to understand intermediate layers, and it became the headline benchmark of self-supervised learning: CPC, MoCo, SimCLR, BYOL, and DINO all report "freeze the encoder, fit a linear classifier, quote the accuracy." Natural-language processing developed the same habit independently, with probing classifiers asking what syntax is linearly recoverable from a frozen language model's activations.
+The line between building and diagnosing is in the purpose, not in the head. Our [study of heart rhythms](https://github.com/pleiadian53/ssl-lab/blob/main/examples/ecg_rhythm/results/01-jepa-label-efficiency/README.md) shows one head doing both. There, an encoder is pretrained on electrocardiograms without labels, and a linear classifier on top of the fixed encoder names the rhythm. The scores below are areas under the ROC curve, where $1$ is perfect and $0.5$ is guessing:
 
-Worth being precise about the lineage, because it is easy to mis-file: probing comes from **representation learning**, not from generative modeling. Generative models proper are graded by likelihood, by sample-quality scores, or by two-sample tests. The probe is how you grade an *encoder*.
+| Labeled patients used | Trained from scratch | Pretrained, encoder fixed, linear head | Pretrained, then everything trained further |
+|---|---|---|---|
+| 5% | $0.712$ | $\mathbf{0.811}$ | $0.789$ |
+| 100% | $0.881$ | $0.846$ | $\mathbf{0.886}$ |
 
-## 2. The rule that makes a diagnostic worth trusting
+With few labels, the linear head is the best *model* of the three. You could use it. With all labels it becomes a *diagnosis*: it stops at $0.846$ while training the encoder further reaches $0.886$. Part of what distinguishes the rhythms is therefore not easy to read from the pretrained encoder, and that tells you where to work next.
 
-Here is the property shared by every instrument in this chapter, and it is the same property [Chapter 3](03-the-scoring-seam.md) called *self-guarding*:
+This way of using one encoder is common. Self-supervised image models are routinely graded by fitting a linear classifier on their fixed features, and language researchers use probes to ask what a model's internal vectors reveal about grammar. The idea of linear probes for the layers of a network goes back to [Alain and Bengio (2016)](https://arxiv.org/abs/1610.01644).
 
-> **A diagnostic is only informative if it is structurally unable to give you a good answer for the wrong reason.**
+## 2. Why the head should be simple
 
-The Wilcoxon $z$ of Chapter 3 earns its place because a silent gene *cannot* post a large rank statistic. The oracle of Chapter 9 earns its place because a perfect stage *cannot* score better than perfect. And the linear probe earns its place because a linear map **cannot manufacture structure that is not already in the representation**.
+A more powerful head would usually score higher. For a diagnosis, that is a disadvantage.
 
-That is why the probe's weakness is the argument rather than a limitation of it. Three consequences follow, and the second is the one people miss.
+Suppose the head is a large network and it scores well. Either the encoder had arranged the information so that it was easy to find, or the head worked it out from a tangled input by itself. You cannot tell which, so you have learned little about the encoder. A linear map can only add up the $256$ numbers with fixed weights. If it finds the answer, the answer was there, and it was easy to reach.
 
-**It makes the claim a lower bound.** When a linear map extracts $0.852$, the honest reading is "at least this much signal is present, and it is accessible to the dumbest possible readout." The weaker the head, the stronger that statement. A more powerful head scoring $0.852$ would license a much vaguer claim.
+> **Choose an instrument that cannot produce a good result for the wrong reason.**
 
-**It attributes capacity, and it can be fooled by scale.** The trained NB decoder is *already* a nonlinear map, an MLP with a softmax rate head, and on identical latents it scores $0.679$, while the linear map scores $0.852$. If the decoder's problem were insufficient capacity, the map with *less* capacity would have scored *worse*, so capacity is ruled out. The comparison also needs both readouts to report expression on the same scale, and here they did not. The ridge is fit directly in the log-normalized space the metric uses. The decoder reports the log of an expected rate, which sits about $0.55$ below the measured profile on the scored genes and is compressed, the same way for every condition. Read against each readout's own prediction for the control cells, which removes that shared offset, the decoder scores $0.860$ and the linear map $0.831$, and the gap is not established ([round 10 of the results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-10-control-reference.md)). The weak probe still did its job: it showed the signal is present and linearly accessible. What it could not show on its own was whether the stronger readout was losing the signal or reporting it on a different scale, and only a check of magnitude separates the two.
+[Chapter 3](03-the-scoring-seam.md) uses the same principle to choose a ranking rule. Here it has two practical consequences.
 
-**It avoids the confound that destroys flexible probes.** Give the head enough capacity and it starts doing the *representation's* job. A sufficiently powerful decoder can recover the target from almost any injective encoding, including a random projection. At that point the score measures the probe rather than the encoder, and the measurement no longer discriminates between a good representation and a bad one. A diagnostic that returns a high number for every input has told you nothing.
+**A high score is strong evidence.** It says: at least this much is in the vectors, and even the simplest reader finds it.
 
-The same rule carries over from representations to dynamics, and Phase 0 of this project's co-adaptation program is a clean worked example. To ask whether perturbations act linearly on the frozen latents, it pits a weak arm, an affine map, against a flexible nonlinear arm, each fitted to carry the control cloud onto the perturbed cloud. A synthetic perturbed cloud that is affine by construction sets the floor, since any nonlinear advantage there is pure fitting noise, and an acceptance gate refuses to report from a subspace where that floor is too high. [Co-adaptation chapter 0](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/co-adaptation/docs/00-the-premise-as-a-number.md) builds it in full; it found the frozen latents close to affine.
+**A low score is weak evidence.** The information may be missing, or it may be stored in a form a linear map cannot read. To find out, fit a more flexible head as well. If a small neural network clearly does better than the linear map on held-out data, the information is there in a more complicated form. If it does not, the encoder has probably lost it.
 
-## 3. Reading a probe without fooling yourself
+## 3. What to compare the score with
 
-**Always read a probe against a floor, never in absolute terms.** The perturbation probe scores $5.2\%$. In isolation that number looks like a failure, and it is in fact a strong result: chance is $0.42\%$, so the latent is about twelve times better than guessing at a $237$-way problem. Absolute probe numbers are meaningless. Only the ratio to a floor carries information, and choosing that floor honestly is most of the work.
+A probe score means nothing until you know what you would get without a trained encoder. This comparison value is called the **floor**, and there are several. Use the highest one that applies.
 
-**A probe is a lower bound on accessible information, not an upper bound on information.** This is the limitation of the ceiling's own loss budget, and it is worth stating plainly. The gap from $1.000$ to $0.852$ was described as "the encoder's ceiling," but it is really *the encoder's ceiling given a linear readout*. Those missing $0.148$ are either information the encoder genuinely destroyed when compressing $5000$ genes into $256$ dimensions, or information it kept but stored **nonlinearly**, where a linear map cannot reach. A linear probe cannot tell those apart, and the distinction matters: the first says the encoder is a hard wall, the second says even that residue is recoverable with a better-shaped readout.
+**Floors that come from the question.** What can be scored without looking at the vectors at all?
 
-**A probe is not a model.** The ridge was handed the *real* held-out latents, which a deployed system cannot produce, and it emits only a mean, so it cannot be scored on calibration at all. Its $0.852$ sat above the original baseline's $0.766$, but "the linear probe beats the baseline" is a statement about headroom, not a system you can ship. Confusing the two is the failure mode Chapter 9 named as *reporting a skyline as a result*, and it is tempting precisely because the number is good. The baseline has since been strengthened to $0.858$, which leaves the probe roughly level with it, and the caution applies with the same force either way.
+- For Probe 1, pure guessing among $236$ perturbations is right in $0.4\%$ of the cells. Always naming the most common perturbation is right in $1.8\%$, so that is the floor to use. The common answer can matter a great deal. If untreated cells were included as one more class, always answering "untreated" would already be right in $11\%$ of the cells, because there are so many of them.
+- For Probe 2, shuffle the answers: give each cell the expression of some other cell and fit the same linear map. It can then learn only the average cell, and it predicts the same change for every gene pair. This still scores $0.71$, because many perturbations move the same genes in the same direction. A $\Delta r$ of $0.71$ is therefore worth nothing here.
 
-**Fit on train, apply to held-out.** A probe is a supervised model and leaks like one. Ours is fit on the training cells, which exclude the twenty held-out combinations, and applied to held-out latents.
+**Floors that come from the vectors.** Would the same probe do as well on vectors that nobody trained? Three kinds are easy to make, all with $256$ numbers per cell:
 
-## 4. The rest of the toolbox
+- the same encoder with random weights, before any training;
+- random sums of the genes, where each of the $256$ numbers adds up all genes with random weights;
+- the first $256$ principal components, which are the weighted sums of genes that preserve as much of the variation between cells as possible.
 
-Diagnostics are worth organizing by the question they answer, because reaching for the wrong one is how you get a confident number about something you did not want to know. Below, each entry names the question, the mechanism, and what the instrument is unable to fake.
+![Two probes on four sets of vectors. Which genes were switched on: JEPA encoder 8.8% of cells labeled correctly, the same encoder untrained 8.0%, random sums of genes 12.8%, principal components 28.0%; always naming the most common perturbation gives 1.8%. What switching them on does: 0.85, 0.89, 0.91 and 0.94; predicting the same change for every pair gives 0.71.](../images/probe-floors.svg)
 
-### Is the representation any good?
+***Figure 2.** Both probes on our pretrained encoder and on three kinds of vectors that required no training. The dashed lines mark what can be scored without looking at the vectors.*
 
-**The linear probe.** Covered above. Cannot invent structure that is not linearly present.
+Read on its own, the pretrained encoder looks good. It names the right perturbation almost five times as often as the best guess, and the linear map reaches a $\Delta r$ of $0.85$. The floors change the conclusion. An untrained encoder does about as well on the first probe and better on the second, and random sums of genes do better on both. The difference on the second probe is steady: the untrained encoder is ahead by about $0.04$ and the random sums by $0.06$, each on at least $19$ of the $20$ gene pairs, and the [paired intervals](07-from-difference-to-verdict.md) lie above zero.
 
-**The $k$-nearest-neighbour evaluation.** Classify a held-out latent by the labels of its nearest neighbours among the training latents. It has *zero* fitted parameters, so it removes the probe-capacity confound entirely rather than merely limiting it, and it asks a purely geometric question: does the latent space *place* similar things near each other? DINO reports $k$-NN alongside a linear probe for exactly this reason, and a large gap between the two is itself informative, since it means the classes are linearly separable but not locally clustered.
+How can random numbers be so informative? Genes do not change one by one. They move in groups, so the effect of a perturbation follows a limited number of patterns, and $256$ random sums are enough to keep most of them. A high score shows that the information is in the vectors. Only the floor shows whether the *training* put it there or made it easier to read.
 
-**The nonlinear probe.** The complement to the linear one, and the right tool for the $0.148$ question above. Fit a regularized MLP from frozen latents to the target. If it substantially beats the linear probe, the encoder preserved the information and stored it nonlinearly. If it does not, the information is genuinely gone. Use it to *bound the encoder*, never to grade it against another encoder, since that is where the capacity confound returns.
+For our project this was a useful answer. JEPA pretraining hides a part of the cell's genes and rewards the encoder for predicting the *vector* of the hidden part from the visible one. Nothing in that objective asks it to keep the activity of each gene easy to read, and the probe shows that some of it became harder to read. The remedy is an objective that asks for it. When the encoder is trained together with the decoder, which has to rebuild the gene counts, the linear map reads $0.92$ if training continues from the pretrained weights and $0.95$ if it starts from random ones. The second is slightly above even the principal components. The predictions of the full model improved with it, from $0.837$ with the frozen encoder to $0.900$ and $0.921$.
 
-**Effective rank.** How many dimensions is the representation actually using? Take the eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_D$ of the latent covariance, normalize them into a distribution $p_i = \lambda_i / \sum_j \lambda_j$, and report the exponential of its Shannon entropy:
+## 4. Compare a simple reader with a trained one
 
-$$\mathrm{erank} = \exp\left(-\sum_{i=1}^{D} p_i \log p_i\right).$$
+A probe becomes a tool for decisions when you put its score next to that of the head you actually use. In our model this is the decoder, a neural network trained to turn a cell's vector into gene counts. Both read the same vectors of real held-out cells, and both are scored with $\Delta r$.
 
-A representation of nominal width $256$ whose variance lives in $10$ directions has an effective rank near $10$, and it will disappoint every downstream stage no matter how they are built. This project tracks it, and the value near $176$ to $213$ against a nominal $256$ is what says Stage A did not collapse. The instrument cannot be faked because it reads the spectrum directly and never consults a label.
+![Effect-size correlation read from five encoders by a linear map and by a trained decoder. Co-adapted from random weights: linear 0.951, decoder 0.961. Co-adapted from JEPA: 0.916 and 0.936. Geneformer pretrained: 0.913 and 0.908. JEPA frozen: 0.852 and 0.865. Geneformer with random weights: 0.849 and 0.708.](../images/two-readers.svg)
 
-**Feature variance and covariance.** The cheap continuous cousin of effective rank, and the basis of the [collapse guard](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/03c-the-vicreg-collapse-guard.md) already in Stage A. Per-dimension standard deviation catches a representation shrinking toward a constant; off-diagonal covariance catches dimensions duplicating each other. Both are computable every epoch for nearly nothing, which makes them a monitor rather than a post-mortem.
+***Figure 3.** Two readers on five encoders. Geneformer is a published encoder pretrained on many millions of other cells. The scores come from [rounds 12 to 15](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md) of the results ledger.*
 
-**Representational similarity, via CKA or RSA.** Compare two representations to each other rather than to a label. Useful for questions of the form "did this fine-tuning change anything?" or "are these two encoders learning the same thing?" Centered kernel alignment is the common modern choice.
+The pattern of the two scores tells you which part to work on:
+
+| Linear map | Trained decoder | What it suggests |
+|---|---|---|
+| high | high | Both stages work. Look at the next one. |
+| low | low | Little is there to be read. Improve the encoder. |
+| high | low | The vectors hold more than the decoder uses. Improve the decoder, or the scale of its input. |
+| low | high | The information is there in a form that needs a nonlinear reader. Often fine. |
+
+Our frozen JEPA encoder is an example of the second row. The two readers agree closely, at $0.852$ and $0.865$, so a better decoder had little left to gain. The encoder had to change. Training it together with the decoder raised both scores, to $0.916$ and $0.936$, and starting that training from random weights gave $0.951$ and $0.961$. That the *linear* score rose as well is informative: the improvement is in the vectors themselves, and not only in a decoder that got used to them.
+
+Geneformer with random weights is an example of the third row. The linear map reads $0.849$ and the decoder only $0.708$. The vectors of this untrained network differ very little from cell to cell. A likely reason for the gap is that the decoder, which is trained step by step, has trouble with such small differences, while the linear map is solved exactly. Judged by the decoder alone, this encoder would look worse than it is.
+
+**Check the units before you compare.** Both readers must report the same quantity on the same scale. If one returns logarithms of rates and the other averages of logarithms, part of the gap between them is a difference in units.
+
+## 5. What a probe does not tell you
+
+- **How good the finished model will be.** Our linear map is given the vectors of *real* held-out cells. When the model is used, those cells do not exist yet, and the transition has to predict their vectors. The best pipeline scores $0.921$, below the $0.951$ its encoder allows a linear map to read. A probe measures what is available, not what is achieved.
+- **Whether the model uses the information.** A probe shows that something *can* be read from the vectors. The rest of the pipeline may still ignore it.
+- **Which of two encoders is better, unless the conditions are equal.** The penalty of a regression acts on the size of the numbers. Two encoders with differently scaled vectors are in effect given different penalties. Scale the vectors first, and choose the penalty for each encoder on held-out training cells.
+
+A probe is also a supervised model and can overfit like one. Fit it on training data and score it on cells, and if possible on conditions, that it has not seen.
+
+## 6. Other instruments, by question
+
+Each of the following is simple and answers one question. Start from the question.
+
+### Is the representation good?
+
+**Nearest neighbors.** Give each held-out cell the label that is most common among its closest neighbors in the space of vectors. Nothing is fitted, so nothing can be learned by the probe itself. This asks whether similar cells are placed close together, which a linear probe does not require.
+
+**Effective rank.** How many of the $256$ directions does the encoder really use? Collect the vectors of many cells in a matrix, subtract the mean, and compute its singular values $s_1, \dots, s_D$, where $D = 256$ and each $s_i$ says how much the cells vary along one direction. Turn them into shares, $q_i = s_i / \sum_j s_j$, and compute
+
+$$\mathrm{erank} = \exp\left(-\sum_{i=1}^{D} q_i \log q_i\right).$$
+
+If the cells vary equally in ten directions and not at all in the others, the result is $10$. If they vary equally in all directions, it is $256$. Our frozen encoder has $213$, and the co-adapted ones have $229$ to $238$. If the value falls to a few directions during training, the encoder is discarding most of what distinguishes the cells, a failure called **collapse**. No labels are needed, so this can be logged in every epoch. Compare values only between encoders of the same width.
+
+**Spread of each number.** The standard deviation of each of the $256$ numbers across cells catches the other form of collapse. If it shrinks toward zero, the encoder gives nearly the same vector for every cell. The [collapse guard](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/03c-the-vicreg-collapse-guard.md) in our pretraining keeps it up.
+
+**Similarity of two encoders.** Centered kernel alignment, CKA, compares the vectors that two encoders give to the same cells. It is $1$ if the two arrange the cells in the same way, apart from a rotation and a change of scale, and near $0$ if they have nothing in common. It shows how far training has moved an encoder. Co-adaptation took ours from $1.00$ to $0.50$ relative to its pretrained starting point. So this was a substantial change and not a fine adjustment.
 
 ### Where is the bottleneck?
 
-**The oracle ladder.** The subject of [Chapter 9](09-the-ceiling.md). Replace a stage with the ground truth it was trying to produce, and read the headroom. Cannot be faked because a perfect stage cannot score better than perfect.
+**The oracle.** [Chapter 9](09-the-ceiling.md): replace one stage by the true answer and see how much the final score improves.
 
-**Ablations and controls.** [Chapter 6](06-ablations-and-controls.md). An ablation removes one component; a control changes the setup to answer a different question. Confusing them is how a whole-method gap gets charged to one part.
+**The ablation.** [Chapter 6](06-ablations-and-controls.md): remove or change one part and see how much the score drops.
 
-### Is the generator actually generating?
+### Does the generator really generate?
 
-This group is specific to generative models, and the failures it catches are invisible to every diagnostic above.
+**Reconstruction against generation.** Pass real held-out cells through the encoder and the decoder, and score the result. Then score the cells the full model generates, with the same metric. The difference is the cost of having to predict the vectors. For our best model it is $0.961$ against $0.921$.
 
-**Posterior collapse and dead units.** A latent-variable model can learn to *ignore its own latent*, letting the decoder do all the work while the latent carries nothing. The classic diagnostic is the per-dimension KL divergence between the approximate posterior and the prior: dimensions with KL near zero are dead, and counting them tells you the model's real latent width. This project met a close relative of the same pathology and named it differently, when the conditioning latent $z_b$ turned out to be **inert** for the mean effect, which is posterior collapse wearing a conditional model's clothes.
+**Predicted against real vectors.** If generation is much worse than reconstruction, compare the vectors the model predicts with those of real cells. A decoder trained on real vectors can fail on predicted ones that lie elsewhere. A distance between two groups of points, such as the [energy distance](02-evaluation-metrics.md#4-the-population-all-genes-together), or a plot of both is enough to see it.
 
-**Prior versus aggregate-posterior mismatch.** A model can reconstruct beautifully and generate garbage, and this is usually why. Reconstruction decodes latents drawn from the posterior, the region where real data actually lands. Generation decodes latents drawn from the *prior*. If those two distributions disagree, generation samples from regions the decoder never trained on, and the output is junk despite a healthy reconstruction loss. Diagnose it by comparing prior samples against the aggregated encoded latents of real data, with a two-sample test or simply by looking. This diagnostic deserves emphasis here because it is the entire motivation for **this project's central design choice**: a learned conditional flow prior exists precisely so the prior can be shaped to match the aggregate posterior instead of being assumed Gaussian and hoping.
+**Unused latent numbers.** A conditional VAE can learn to ignore its random latent input and let the decoder do all the work. This is called **posterior collapse**. For each latent number, compute how far the encoder's distribution is from the default distribution it is pulled toward, measured as a Kullback–Leibler divergence. A number whose divergence stays near zero carries no information about the cell.
 
-**The reconstruction-versus-generation gap.** The blunt version of the above, and worth reporting as a matter of routine. Score reconstruction and generation with the same metric. A large gap is a prior problem, not a decoder problem, and it redirects the work.
+**Where the variation comes from.** The generated cells differ from each other for two reasons: each one starts from a different vector $z$, and the decoder adds random counting noise. The variance of a gene's expression $x_g$ splits into exactly these parts:
 
-**Two-sample tests.** How do you compare a cloud of generated samples against a cloud of real ones with no correspondence between them? Energy distance and maximum mean discrepancy both do it, needing no pairing. This project uses the energy distance in two distinct roles, as the operator's training objective and as a calibration metric. They cannot be faked into reporting zero for mismatched clouds, though they *can* be low while the model is worse downstream, which is the trap the next subsection is about.
+$$\mathrm{Var}[x_g] = \underbrace{\mathbb{E}_z\left[\mathrm{Var}(x_g \mid z)\right]}_{\text{counting noise}} + \underbrace{\mathrm{Var}_z\left[\mathbb{E}(x_g \mid z)\right]}_{\text{differences between cells}}.$$
 
-**Variance decomposition.** When a generative model's spread is wrong, *which part* of it is wrong? The law of total variance splits the predicted variance of gene $g$ into the decoder's own noise and the variance induced by the latent distribution:
-
-$$\mathrm{Var}[x_g] = \underbrace{\mathbb{E}_z[\mathrm{Var}(x_g \mid z)]}_{\sigma^2_{\text{dec}}} + \underbrace{\mathrm{Var}_z[\mathbb{E}(x_g \mid z)]}_{\sigma^2_{\text{bio}}}.$$
-
-The first term is the readout's noise; the second is the generator actually doing its job. This project's [`11_diagnose_variance.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/11_diagnose_variance.py) computes exactly this, and the split turned a vague "calibration is bad" into a sharp claim: coverage can be fixed by growing either term, but growing $\sigma^2_{\text{dec}}$ makes the generator *less* visible while growing $\sigma^2_{\text{bio}}$ makes it more so. A single coverage number could never have said that.
-
-**Calibration and coverage.** Does the model's claimed uncertainty match reality? Form a central interval at nominal level and count how much real data falls inside. Read [Chapter 3](03-the-scoring-seam.md) before trusting it, since coverage is the metric that was pinned at exactly $1.00$ by a broken gene list for months.
+Here $\mathbb{E}$ is an average and $\mathrm{Var}$ a variance, and the subscript $z$ means that they are taken over the generated vectors. In our frozen-encoder model the two parts are $0.52$ and $0.26$. Together they give $0.77$, close to the $0.82$ of real cells. So the total is nearly right, but two thirds of it is counting noise. Two models can have the same total variance, and the same coverage, with very different shares of real variety. [Script 11](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/11_diagnose_variance.py) computes the split.
 
 ### Is the training doing what you think?
 
-**Track the target metric next to the loss, always.** The single most repeated lesson in this project is that **a better training loss is not a better model**, which happened three separate times: optimal-transport coupling lowered the flow-matching loss and hurt the score, the dispersion anchor improved the likelihood and hurt the score, and the stochastic operator improved the energy distance and got worse downstream. A loss that falls while the metric stalls is not a curiosity to be explained away. It is a report that your objective and your goal have come apart.
+**The score next to the loss.** Log both. If the loss keeps falling and the score does not move, the two have parted ways. [Chapter 8](08-failure-modes.md) gives an example.
 
-**Check the model at initialization.** If a construction claims to start from a no-op, verify the no-op numerically before training anything. The action operator is built so that a zero-initialized policy gives $A = \exp(0) = I$, and the check is a one-line assertion that $\lVert A - I \rVert = 0$. It is trivial, it is fast, and it is the difference between a design property and an aspiration.
+**The model before training.** If a model is designed to start by changing nothing, check that it does. Our [action operator](../action_operator/00-from-actions-to-operators.md) moves a cell's vector by a matrix $A = \exp(M)$, where the network that produces $M$ starts at zero. Then $A$ has to be the identity matrix, and one line of code confirms it before any training time is spent.
 
-**Shuffle the labels.** Train or fit the same probe against *permuted* targets. Performance should collapse to the floor. If it does not, you have a leak, and you have just found it for the price of one extra run. The same logic generalizes to a **permutation null** for any correlation you plan to claim, which is what the operator round's endpoint eval uses before reporting whether a bracket predicts epistasis. In Round 4 of the [results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/round-04-operator-algebra.md), it did not.
+**Shuffled labels.** Fit the same model to answers in random order. If it still does well, the evaluation leaks, or the score can be reached without the input. Section 3 shows an example of the second case.
 
-## 5. Choosing an instrument
+## 7. Choosing an instrument
 
-The selection rule is a single question, and it is the rule this whole chapter is an argument for:
+Three questions are enough in most cases:
 
-> **What must this instrument be unable to fake?**
+1. **What do I want to decide?** "Is the encoder good?" is too vague. "Should I spend the next month on the encoder or on the decoder?" leads directly to the comparison in section 4.
+2. **What is the simplest instrument that can answer it?** The simpler it is, the fewer explanations a good score has.
+3. **What would the score be if the answer were no?** Compute that floor before you look at the result.
 
-Answer that first, then pick the tool whose *structure* enforces it, rather than a tool that merely tends to behave. A linear probe cannot fake structure. A $k$-NN evaluation cannot fake geometry. An oracle cannot fake being better than perfect. An effective rank cannot fake a spectrum. A permutation null cannot fake a correlation. In each case the guarantee comes from the shape of the instrument, not from the care of the person holding it, and that is what makes it survive a refactor, a new dataset, and your own future enthusiasm.
+## 8. Try it
 
-The corollary, and the reason this companion sits next to the ceiling chapter rather than inside it: **the most informative instrument is usually the weakest one that can still answer the question.** Reaching for a more powerful diagnostic feels like rigor and is usually the opposite, because power is exactly what lets an instrument return the answer you were hoping for regardless of the truth.
+The following probe needs only scikit-learn. It builds a small example in which the encoder has kept the label along one direction:
+
+```python
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+
+rng = np.random.default_rng(0)
+label = rng.integers(0, 2, 2000)        # two kinds of cells
+vectors = rng.normal(size=(2000, 256))  # stands for an encoder's output
+vectors[:, 0] += 2.0 * label            # one number depends on the kind
+
+train, test = slice(0, 1500), slice(1500, 2000)
+def probe(answers):
+    head = LogisticRegression(C=0.01).fit(vectors[train], answers[train])
+    return head.score(vectors[test], label[test])
+
+print(probe(label))                     # about 0.77: it can be read
+print(probe(rng.permutation(label)))    # about 0.51: the floor
+```
+
+To probe your own model, replace `vectors` by the output of your encoder and `label` by the question you want to ask. [Script 31](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/31_probe_floors.py) does this for our cell encoder, with both probes and all the floors of section 3.
 
 ---
 
-*Up: [Running an experiment you can trust](index.md). The chapter this companion serves: [The ceiling](09-the-ceiling.md). The scoring-seam chapter that first argued for structurally self-guarding criteria: [Chapter 3](03-the-scoring-seam.md).*
+*Up: [Running an experiment you can trust](index.md). Companion to [Chapter 9, the ceiling](09-the-ceiling.md).*

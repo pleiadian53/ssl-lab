@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" role="img" aria-label="A cell passes through one fixed encoder, which gives a vector of 256 numbers. Four heads read the same vector. Two build with it: a transition and decoder that generate cells after a perturbation, and a classifier of cell types. Two diagnose it: a linear map to expression, and a linear map to a label."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="452.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">One encoder, several heads</text>
+<rect class="card" x="24.0" y="52.0" width="330.0" height="384.0" rx="10" />
+<text class="ink" x="44.0" y="82.0" font-size="17" font-weight="650" text-anchor="start">Trained once, then kept fixed</text>
+<circle class="soft" cx="61" cy="227" r="13"/><circle class="old" cx="61" cy="227" r="5"/>
+<circle class="soft" cx="92" cy="223" r="13"/><circle class="old" cx="92" cy="223" r="5"/>
+<circle class="soft" cx="64" cy="256" r="13"/><circle class="old" cx="64" cy="256" r="5"/>
+<circle class="soft" cx="95" cy="253" r="13"/><circle class="old" cx="95" cy="253" r="5"/>
+<circle class="soft" cx="78" cy="240" r="13"/><circle class="old" cx="78" cy="240" r="5"/>
+<text class="ink2" x="78.0" y="296.0" font-size="13.5" font-weight="400" text-anchor="middle">a cell</text>
+<line class="line" x1="114.0" y1="240.0" x2="128.0" y2="240.0" stroke-width="2.0" />
+<path class="linef" d="M138,240 l-11,-6 v12 Z"/>
+<path class="soft" d="M142,186 L236,212 V268 L142,294 Z"/>
+<text class="ink" x="189.0" y="245.0" font-size="15" font-weight="600" text-anchor="middle">encoder</text>
+<line class="line" x1="240.0" y1="240.0" x2="254.0" y2="240.0" stroke-width="2.0" />
+<path class="linef" d="M264,240 l-11,-6 v12 Z"/>
+<rect class="curvef" x="272.0" y="184.0" width="26.0" height="12.0" rx="2" opacity="0.9"/>
+<rect class="curvef" x="272.0" y="198.0" width="26.0" height="12.0" rx="2" opacity="0.35"/>
+<rect class="curvef" x="272.0" y="212.0" width="26.0" height="12.0" rx="2" opacity="0.6"/>
+<rect class="curvef" x="272.0" y="226.0" width="26.0" height="12.0" rx="2" opacity="0.2"/>
+<rect class="curvef" x="272.0" y="240.0" width="26.0" height="12.0" rx="2" opacity="0.75"/>
+<rect class="curvef" x="272.0" y="254.0" width="26.0" height="12.0" rx="2" opacity="0.45"/>
+<rect class="curvef" x="272.0" y="268.0" width="26.0" height="12.0" rx="2" opacity="1"/>
+<rect class="curvef" x="272.0" y="282.0" width="26.0" height="12.0" rx="2" opacity="0.3"/>
+<text class="ink2" x="285.0" y="316.0" font-size="13.5" font-weight="400" text-anchor="middle">the cell's vector</text>
+<text class="ink2" x="285.0" y="334.0" font-size="13.5" font-weight="400" text-anchor="middle">256 numbers</text>
+<rect class="card" x="424.0" y="52.0" width="512.0" height="186.0" rx="10" />
+<text class="gent" x="444.0" y="82.0" font-size="17" font-weight="650" text-anchor="start">Build with it</text>
+<rect class="genbg" x="444.0" y="98.0" width="472.0" height="58.0" rx="8" stroke-width="1.2"/>
+<text class="gent" x="460.0" y="122.0" font-size="15" font-weight="650" text-anchor="start">Transition and decoder</text>
+<text class="ink" x="460.0" y="143.0" font-size="13.5" font-weight="400" text-anchor="start">What will the cells look like after switching on two genes?</text>
+<path class="line" d="M300,240 C372,240 366,127 432,127" fill="none" stroke-width="2"/><path class="linef" d="M442,127 l-11,-6 v12 Z"/>
+<rect class="genbg" x="444.0" y="166.0" width="472.0" height="58.0" rx="8" stroke-width="1.2"/>
+<text class="gent" x="460.0" y="190.0" font-size="15" font-weight="650" text-anchor="start">Classifier</text>
+<text class="ink" x="460.0" y="211.0" font-size="13.5" font-weight="400" text-anchor="start">Which cell type is this?</text>
+<path class="line" d="M300,240 C372,240 366,195 432,195" fill="none" stroke-width="2"/><path class="linef" d="M442,195 l-11,-6 v12 Z"/>
+<rect class="card" x="424.0" y="250.0" width="512.0" height="186.0" rx="10" />
+<text class="walkt" x="444.0" y="280.0" font-size="17" font-weight="650" text-anchor="start">Diagnose it</text>
+<rect class="walk" x="444.0" y="296.0" width="472.0" height="58.0" rx="8" stroke-width="1.2"/>
+<text class="walkt" x="460.0" y="320.0" font-size="15" font-weight="650" text-anchor="start">Linear map to expression</text>
+<text class="ink" x="460.0" y="341.0" font-size="13.5" font-weight="400" text-anchor="start">How much of the cell's gene activity do the numbers hold?</text>
+<path class="line" d="M300,240 C372,240 366,325 432,325" fill="none" stroke-width="2"/><path class="linef" d="M442,325 l-11,-6 v12 Z"/>
+<rect class="walk" x="444.0" y="364.0" width="472.0" height="58.0" rx="8" stroke-width="1.2"/>
+<text class="walkt" x="460.0" y="388.0" font-size="15" font-weight="650" text-anchor="start">Linear map to a label</text>
+<text class="ink" x="460.0" y="409.0" font-size="13.5" font-weight="400" text-anchor="start">Do the numbers show which genes were switched on?</text>
+<path class="line" d="M300,240 C372,240 366,393 432,393" fill="none" stroke-width="2"/><path class="linef" d="M442,393 l-11,-6 v12 Z"/>
+</svg>
