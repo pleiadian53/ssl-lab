@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 716" role="img" aria-label="Top left: with half the insulin glucose peaks at 126 in the simulated body, 126 in a model that saw varied doses and 82 in one that saw doses always matching the meal. Top right: with a walk before the meal the peaks are 93, 96 for a model that saw walks on either side and 104 for one that only saw walks after meals. Bottom: invented interaction, mean with 1,000 and 5,000 steps: walks on either side, doses vary 29 and 12 percent; walks by the clock, doses vary 22 and 22 percent; walks only after meals, doses vary 34 and 21 percent; walks on either side, doses match meals 19 and 16 percent; walks by the clock, doses match meals 37 and 19 percent."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="716.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Two things a model asks of a person's habits</text>
+<rect class="card" x="24.0" y="52.0" width="450.0" height="316.0" rx="10" />
+<text class="ink" x="42.0" y="80.0" font-size="15.5" font-weight="650" text-anchor="start">The same meal with half the insulin</text>
+<line class="curve" x1="42.0" y1="101.0" x2="64.0" y2="101.0" stroke-width="3" />
+<text class="ink" x="72.0" y="105.5" font-size="13" font-weight="400" text-anchor="start">simulated body: peak 126</text>
+<line class="gens" x1="42.0" y1="120.0" x2="64.0" y2="120.0" stroke-width="3" />
+<text class="ink" x="72.0" y="124.5" font-size="13" font-weight="400" text-anchor="start">learned, doses vary: peak 126</text>
+<line class="reals" x1="42.0" y1="139.0" x2="64.0" y2="139.0" stroke-width="3" />
+<text class="ink" x="72.0" y="143.5" font-size="13" font-weight="400" text-anchor="start">learned, doses always match the meal: peak 82</text>
+<line class="grid" x1="74.0" y1="322.0" x2="454.0" y2="322.0" stroke-width="1" />
+<text class="ink2" x="66.0" y="326.5" font-size="12.5" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="74.0" y1="277.6" x2="454.0" y2="277.6" stroke-width="1" />
+<text class="ink2" x="66.0" y="282.1" font-size="12.5" font-weight="400" text-anchor="end">40</text>
+<line class="grid" x1="74.0" y1="233.1" x2="454.0" y2="233.1" stroke-width="1" />
+<text class="ink2" x="66.0" y="237.6" font-size="12.5" font-weight="400" text-anchor="end">80</text>
+<line class="grid" x1="74.0" y1="188.7" x2="454.0" y2="188.7" stroke-width="1" />
+<text class="ink2" x="66.0" y="193.2" font-size="12.5" font-weight="400" text-anchor="end">120</text>
+<text class="ink2" x="74.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="150.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
+<text class="ink2" x="226.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">2</text>
+<text class="ink2" x="302.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">3</text>
+<text class="ink2" x="378.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">4</text>
+<text class="ink2" x="454.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">5</text>
+<text class="ink2" x="264.0" y="359.0" font-size="12.5" font-weight="400" text-anchor="middle">hours; glucose above rest in mg/dL</text>
+<polyline class="reals" points="80.3,319.7 86.7,319.5 93.0,319.4 99.3,319.3 105.7,319.3 112.0,319.2 118.3,319.2 124.7,319.1 131.0,319.1 137.3,319.0 143.7,319.0 150.0,318.9 156.3,318.9 162.7,318.8 169.0,318.8 175.3,318.1 181.7,310.7 188.0,301.1 194.3,290.4 200.7,279.5 207.0,269.2 213.3,259.8 219.7,251.7 226.0,244.9 232.3,239.5 238.7,235.5 245.0,232.7 251.3,231.1 257.7,230.5 264.0,230.8 270.3,231.8 276.7,233.4 283.0,235.5 289.3,238.1 295.7,240.9 302.0,244.0 308.3,247.2 314.7,250.5 321.0,253.9 327.3,257.2 333.7,260.6 340.0,263.9 346.3,267.1 352.7,270.2 359.0,273.3 365.3,276.2 371.7,279.0 378.0,281.8 384.3,284.3 390.7,286.8 397.0,289.1 403.3,291.4 409.7,293.5 416.0,295.5 422.3,297.3 428.7,299.1 435.0,300.8 441.3,302.3 447.7,303.8 454.0,305.2" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<polyline class="curve" points="80.3,322.0 86.7,322.0 93.0,322.0 99.3,322.0 105.7,322.0 112.0,322.0 118.3,322.0 124.7,322.0 131.0,322.0 137.3,322.0 143.7,322.0 150.0,322.0 156.3,322.0 162.7,322.0 169.0,322.0 175.3,318.6 181.7,309.6 188.0,297.0 194.3,282.7 200.7,267.9 207.0,253.4 213.3,239.9 219.7,227.6 226.0,216.8 232.3,207.6 238.7,200.0 245.0,193.9 251.3,189.3 257.7,185.9 264.0,183.8 270.3,182.7 276.7,182.5 283.0,183.2 289.3,184.5 295.7,186.4 302.0,188.7 308.3,191.4 314.7,194.4 321.0,197.7 327.3,201.1 333.7,204.7 340.0,208.3 346.3,212.0 352.7,215.6 359.0,219.3 365.3,222.9 371.7,226.4 378.0,229.9 384.3,233.3 390.7,236.6 397.0,239.8 403.3,243.0 409.7,246.1 416.0,249.1 422.3,252.0 428.7,254.7 435.0,257.3 441.3,259.8 447.7,262.3 454.0,264.6" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<polyline class="gens" points="80.3,320.1 86.7,320.1 93.0,320.0 99.3,319.9 105.7,319.7 112.0,319.6 118.3,319.4 124.7,319.3 131.0,319.2 137.3,319.1 143.7,319.0 150.0,319.0 156.3,319.0 162.7,319.0 169.0,319.1 175.3,315.7 181.7,306.0 188.0,293.3 194.3,279.0 200.7,264.4 207.0,250.2 213.3,236.9 219.7,224.9 226.0,214.5 232.3,205.6 238.7,198.2 245.0,192.4 251.3,188.0 257.7,184.9 264.0,182.9 270.3,181.9 276.7,181.9 283.0,182.5 289.3,183.8 295.7,185.7 302.0,188.0 308.3,190.6 314.7,193.5 321.0,196.7 327.3,200.0 333.7,203.4 340.0,206.9 346.3,210.4 352.7,214.0 359.0,217.6 365.3,221.1 371.7,224.6 378.0,228.0 384.3,231.4 390.7,234.6 397.0,237.8 403.3,240.9 409.7,243.9 416.0,246.8 422.3,249.6 428.7,252.3 435.0,254.9 441.3,257.4 447.7,259.8 454.0,262.1" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<rect class="card" x="486.0" y="52.0" width="450.0" height="316.0" rx="10" />
+<text class="ink" x="504.0" y="80.0" font-size="15.5" font-weight="650" text-anchor="start">A walk before the meal</text>
+<line class="curve" x1="504.0" y1="101.0" x2="526.0" y2="101.0" stroke-width="3" />
+<text class="ink" x="534.0" y="105.5" font-size="13" font-weight="400" text-anchor="start">simulated body: peak 93</text>
+<line class="gens" x1="504.0" y1="120.0" x2="526.0" y2="120.0" stroke-width="3" />
+<text class="ink" x="534.0" y="124.5" font-size="13" font-weight="400" text-anchor="start">learned, walks on either side: peak 96</text>
+<line class="reals" x1="504.0" y1="139.0" x2="526.0" y2="139.0" stroke-width="3" />
+<text class="ink" x="534.0" y="143.5" font-size="13" font-weight="400" text-anchor="start">learned, walks only after meals: peak 104</text>
+<line class="grid" x1="536.0" y1="322.0" x2="916.0" y2="322.0" stroke-width="1" />
+<text class="ink2" x="528.0" y="326.5" font-size="12.5" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="536.0" y1="277.6" x2="916.0" y2="277.6" stroke-width="1" />
+<text class="ink2" x="528.0" y="282.1" font-size="12.5" font-weight="400" text-anchor="end">40</text>
+<line class="grid" x1="536.0" y1="233.1" x2="916.0" y2="233.1" stroke-width="1" />
+<text class="ink2" x="528.0" y="237.6" font-size="12.5" font-weight="400" text-anchor="end">80</text>
+<line class="grid" x1="536.0" y1="188.7" x2="916.0" y2="188.7" stroke-width="1" />
+<text class="ink2" x="528.0" y="193.2" font-size="12.5" font-weight="400" text-anchor="end">120</text>
+<text class="ink2" x="536.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">0</text>
+<text class="ink2" x="612.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">1</text>
+<text class="ink2" x="688.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">2</text>
+<text class="ink2" x="764.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">3</text>
+<text class="ink2" x="840.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">4</text>
+<text class="ink2" x="916.0" y="341.0" font-size="12.5" font-weight="400" text-anchor="middle">5</text>
+<text class="ink2" x="726.0" y="359.0" font-size="12.5" font-weight="400" text-anchor="middle">hours; glucose above rest in mg/dL</text>
+<polyline class="reals" points="542.3,319.3 548.7,319.4 555.0,319.5 561.3,319.6 567.7,319.6 574.0,319.5 580.3,319.5 586.7,317.0 593.0,315.7 599.3,315.3 605.7,315.4 612.0,315.4 618.3,315.3 624.7,315.1 631.0,314.9 637.3,312.3 643.7,302.7 650.0,290.7 656.3,277.7 662.7,264.7 669.0,252.3 675.3,241.2 681.7,231.4 688.0,223.3 694.3,216.9 700.7,212.0 707.0,208.7 713.3,206.7 719.7,206.0 726.0,206.4 732.3,207.7 738.7,209.7 745.0,212.4 751.3,215.5 757.7,219.1 764.0,222.9 770.3,227.0 776.7,231.1 783.0,235.4 789.3,239.6 795.7,243.8 802.0,248.0 808.3,252.1 814.7,256.1 821.0,260.0 827.3,263.7 833.7,267.4 840.0,270.8 846.3,274.2 852.7,277.4 859.0,280.5 865.3,283.4 871.7,286.2 878.0,288.9 884.3,291.4 890.7,293.8 897.0,296.1 903.3,298.2 909.7,300.3 916.0,302.2" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<polyline class="curve" points="542.3,322.0 548.7,322.0 555.0,322.0 561.3,322.0 567.7,322.0 574.0,322.0 580.3,322.0 586.7,322.0 593.0,322.0 599.3,322.0 605.7,322.0 612.0,322.0 618.3,322.0 624.7,322.0 631.0,322.0 637.3,318.8 643.7,310.4 650.0,299.1 656.3,286.6 662.7,274.0 669.0,262.2 675.3,251.5 681.7,242.4 688.0,234.8 694.3,228.9 700.7,224.4 707.0,221.4 713.3,219.7 719.7,219.2 726.0,219.6 732.3,220.9 738.7,222.9 745.0,225.5 751.3,228.5 757.7,231.9 764.0,235.5 770.3,239.3 776.7,243.3 783.0,247.3 789.3,251.3 795.7,255.3 802.0,259.3 808.3,263.1 814.7,266.9 821.0,270.5 827.3,274.0 833.7,277.4 840.0,280.6 846.3,283.7 852.7,286.6 859.0,289.4 865.3,292.1 871.7,294.7 878.0,297.1 884.3,299.4 890.7,301.6 897.0,303.6 903.3,305.4 909.7,307.2 916.0,308.8" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<polyline class="gens" points="542.3,320.1 548.7,320.1 555.0,320.0 561.3,319.9 567.7,319.7 574.0,319.6 580.3,319.4 586.7,319.5 593.0,319.8 599.3,320.0 605.7,320.4 612.0,320.6 618.3,320.6 624.7,320.6 631.0,320.7 637.3,317.5 643.7,308.7 650.0,297.2 656.3,284.5 662.7,271.8 669.0,259.8 675.3,248.9 681.7,239.5 688.0,231.7 694.3,225.5 700.7,220.9 707.0,217.7 713.3,215.9 719.7,215.1 726.0,215.4 732.3,216.5 738.7,218.4 745.0,220.8 751.3,223.7 757.7,226.9 764.0,230.5 770.3,234.2 776.7,238.1 783.0,242.0 789.3,246.0 795.7,250.0 802.0,253.9 808.3,257.8 814.7,261.6 821.0,265.3 827.3,268.9 833.7,272.4 840.0,275.7 846.3,278.9 852.7,282.0 859.0,284.9 865.3,287.7 871.7,290.3 878.0,292.8 884.3,295.1 890.7,297.4 897.0,299.5 903.3,301.4 909.7,303.3 916.0,305.0" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="fill:none"/>
+<text class="ink" x="24.0" y="404.0" font-size="20" font-weight="650" text-anchor="start">The interaction a model invents where there is none</text>
+<rect class="card" x="24.0" y="420.0" width="912.0" height="280.0" rx="10" />
+<circle class="old" cx="46" cy="444" r="5"/>
+<text class="ink" x="57.0" y="448.5" font-size="13" font-weight="400" text-anchor="start">1,000 training steps</text>
+<circle class="gen" cx="212" cy="444" r="5"/>
+<text class="ink" x="223.0" y="448.5" font-size="13" font-weight="400" text-anchor="start">5,000 training steps</text>
+<text class="ink2" x="918.0" y="448.5" font-size="13" font-weight="400" text-anchor="end">one dot per training run, percent of the true interaction</text>
+<line class="grid" x1="76.0" y1="644.0" x2="918.0" y2="644.0" stroke-width="1" />
+<text class="ink2" x="68.0" y="648.5" font-size="12.5" font-weight="400" text-anchor="end">0%</text>
+<line class="grid" x1="76.0" y1="610.0" x2="918.0" y2="610.0" stroke-width="1" />
+<text class="ink2" x="68.0" y="614.5" font-size="12.5" font-weight="400" text-anchor="end">10%</text>
+<line class="grid" x1="76.0" y1="576.0" x2="918.0" y2="576.0" stroke-width="1" />
+<text class="ink2" x="68.0" y="580.5" font-size="12.5" font-weight="400" text-anchor="end">20%</text>
+<line class="grid" x1="76.0" y1="542.0" x2="918.0" y2="542.0" stroke-width="1" />
+<text class="ink2" x="68.0" y="546.5" font-size="12.5" font-weight="400" text-anchor="end">30%</text>
+<line class="grid" x1="76.0" y1="508.0" x2="918.0" y2="508.0" stroke-width="1" />
+<text class="ink2" x="68.0" y="512.5" font-size="12.5" font-weight="400" text-anchor="end">40%</text>
+<line class="grid" x1="76.0" y1="474.0" x2="918.0" y2="474.0" stroke-width="1" />
+<text class="ink2" x="68.0" y="478.5" font-size="12.5" font-weight="400" text-anchor="end">50%</text>
+<line class="curve" x1="76.0" y1="576.0" x2="918.0" y2="576.0" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text class="ink" x="918.0" y="569.0" font-size="13" font-weight="600" text-anchor="end">limit</text>
+<text class="ink" x="150.0" y="665.0" font-size="13" font-weight="400" text-anchor="middle">walks on either side</text>
+<text class="ink2" x="150.0" y="683.0" font-size="13" font-weight="400" text-anchor="middle">doses vary</text>
+<line class="curve" x1="104.0" y1="545.4" x2="144.0" y2="545.4" stroke-width="2.5" />
+<circle class="old" cx="118.0" cy="551.5" r="4.5"/>
+<circle class="old" cx="124.0" cy="511.1" r="4.5"/>
+<circle class="old" cx="130.0" cy="573.6" r="4.5"/>
+<line class="gens" x1="156.0" y1="601.8" x2="196.0" y2="601.8" stroke-width="2.5" />
+<circle class="gen" cx="161.0" cy="592.0" r="4.5"/>
+<circle class="gen" cx="167.0" cy="573.3" r="4.5"/>
+<circle class="gen" cx="173.0" cy="594.7" r="4.5"/>
+<circle class="gen" cx="179.0" cy="616.1" r="4.5"/>
+<circle class="gen" cx="185.0" cy="626.0" r="4.5"/>
+<circle class="gen" cx="191.0" cy="609.0" r="4.5"/>
+<text class="ink" x="310.0" y="665.0" font-size="13" font-weight="400" text-anchor="middle">walks by the clock</text>
+<text class="ink2" x="310.0" y="683.0" font-size="13" font-weight="400" text-anchor="middle">doses vary</text>
+<line class="curve" x1="264.0" y1="568.7" x2="304.0" y2="568.7" stroke-width="2.5" />
+<circle class="old" cx="278.0" cy="562.4" r="4.5"/>
+<circle class="old" cx="284.0" cy="599.8" r="4.5"/>
+<circle class="old" cx="290.0" cy="544.0" r="4.5"/>
+<line class="gens" x1="316.0" y1="568.9" x2="356.0" y2="568.9" stroke-width="2.5" />
+<circle class="gen" cx="321.0" cy="495.8" r="4.5"/>
+<circle class="gen" cx="327.0" cy="631.1" r="4.5"/>
+<circle class="gen" cx="333.0" cy="548.5" r="4.5"/>
+<circle class="gen" cx="339.0" cy="561.0" r="4.5"/>
+<circle class="gen" cx="345.0" cy="549.8" r="4.5"/>
+<circle class="gen" cx="351.0" cy="627.3" r="4.5"/>
+<text class="ink" x="470.0" y="665.0" font-size="13" font-weight="400" text-anchor="middle">walks only after meals</text>
+<text class="ink2" x="470.0" y="683.0" font-size="13" font-weight="400" text-anchor="middle">doses vary</text>
+<line class="curve" x1="424.0" y1="528.2" x2="464.0" y2="528.2" stroke-width="2.5" />
+<circle class="old" cx="438.0" cy="538.3" r="4.5"/>
+<circle class="old" cx="444.0" cy="533.8" r="4.5"/>
+<circle class="old" cx="450.0" cy="512.4" r="4.5"/>
+<line class="gens" x1="476.0" y1="573.5" x2="516.0" y2="573.5" stroke-width="2.5" />
+<circle class="gen" cx="481.0" cy="614.8" r="4.5"/>
+<circle class="gen" cx="487.0" cy="616.1" r="4.5"/>
+<circle class="gen" cx="493.0" cy="544.0" r="4.5"/>
+<circle class="gen" cx="499.0" cy="576.0" r="4.5"/>
+<circle class="gen" cx="505.0" cy="549.5" r="4.5"/>
+<circle class="gen" cx="511.0" cy="540.6" r="4.5"/>
+<text class="ink" x="630.0" y="665.0" font-size="13" font-weight="400" text-anchor="middle">walks on either side</text>
+<text class="ink2" x="630.0" y="683.0" font-size="13" font-weight="400" text-anchor="middle">doses match meals</text>
+<line class="curve" x1="584.0" y1="578.0" x2="624.0" y2="578.0" stroke-width="2.5" />
+<circle class="old" cx="598.0" cy="568.9" r="4.5"/>
+<circle class="old" cx="604.0" cy="593.7" r="4.5"/>
+<circle class="old" cx="610.0" cy="571.6" r="4.5"/>
+<line class="gens" x1="636.0" y1="590.5" x2="676.0" y2="590.5" stroke-width="2.5" />
+<circle class="gen" cx="641.0" cy="570.6" r="4.5"/>
+<circle class="gen" cx="647.0" cy="616.1" r="4.5"/>
+<circle class="gen" cx="653.0" cy="547.4" r="4.5"/>
+<circle class="gen" cx="659.0" cy="582.5" r="4.5"/>
+<circle class="gen" cx="665.0" cy="613.1" r="4.5"/>
+<circle class="gen" cx="671.0" cy="613.4" r="4.5"/>
+<text class="ink" x="790.0" y="665.0" font-size="13" font-weight="400" text-anchor="middle">walks by the clock</text>
+<text class="ink2" x="790.0" y="683.0" font-size="13" font-weight="400" text-anchor="middle">doses match meals</text>
+<line class="curve" x1="744.0" y1="519.3" x2="784.0" y2="519.3" stroke-width="2.5" />
+<circle class="old" cx="758.0" cy="574.0" r="4.5"/>
+<circle class="old" cx="764.0" cy="484.5" r="4.5"/>
+<circle class="old" cx="770.0" cy="499.5" r="4.5"/>
+<line class="gens" x1="796.0" y1="580.1" x2="836.0" y2="580.1" stroke-width="2.5" />
+<circle class="gen" cx="801.0" cy="605.6" r="4.5"/>
+<circle class="gen" cx="807.0" cy="601.5" r="4.5"/>
+<circle class="gen" cx="813.0" cy="607.3" r="4.5"/>
+<circle class="gen" cx="819.0" cy="540.3" r="4.5"/>
+<circle class="gen" cx="825.0" cy="603.5" r="4.5"/>
+<circle class="gen" cx="831.0" cy="522.3" r="4.5"/>
+</svg>

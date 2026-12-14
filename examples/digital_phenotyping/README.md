@@ -54,6 +54,20 @@ With 300 days of data the matrix model misses $1\%$ of the interaction between m
 python examples/digital_phenotyping/02_compare_operators.py
 ```
 
+## What a person's habits allow a model to learn
+
+Real days are less convenient. Walks mostly follow breakfast, and insulin comes with meals. The second study builds these habits into the simulator and asks what a model can still learn.
+
+![Top: predictions for half a dose of insulin and for a walk before a meal, by models trained on people with different habits. Bottom: the interaction each model invents where there is none.](assets/habits-and-insulin.svg)
+
+***Figure 3.** A model learns the effect of insulin only from a person whose doses vary. It learns the effect of a walk before a meal only from a person who sometimes takes one.*
+
+When doses always match the meal, the model forecasts ordinary days well and still gets the effect of half a dose wrong, because food and insulin never come apart in its data. A few days that break a habit teach it more than many days that repeat one. The [results page](results/02-habits-and-insulin.md) has all five combinations of habits.
+
+```bash
+python examples/digital_phenotyping/04_compare_habits.py
+```
+
 ## Where it goes next
 
-Real days are less convenient than simulated ones. Walks mostly follow breakfast, and insulin comes with meals. The next step is to build these habits into the simulator and see how much variety a recording needs, and then to train the model on one person's recorded days. The [worked example](../../docs/operator_world_models/05-worked-example-diabetes.md) shows what a fuller model could look like.
+The next step is a real recording: to count how often one person's doses and meals part ways, and then to train the model on that person's earlier days and test it on later ones. The [worked example](../../docs/operator_world_models/05-worked-example-diabetes.md) shows what a fuller model could look like.

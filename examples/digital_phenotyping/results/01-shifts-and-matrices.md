@@ -96,7 +96,7 @@ For scale, the forecast that glucose stays as it is misses by $32$ to $35$ mg/dL
 
 ## Where it goes next
 
-The next step with the simulator is to make the days less convenient, one habit at a time: walks that mostly follow breakfast, and insulin that comes with every meal. This shows how much variety a recording needs before the order of two actions can be learned from it. Then the same model can be trained on the person with 574 days of data in HUPA-UCM, on earlier days, and tested on later ones.
+The [next page](02-habits-and-insulin.md) makes the days less convenient, one habit at a time: walks that mostly follow breakfast, and insulin that comes with every meal. It asks how much variety a recording needs before a model can learn from it what each action does.
 
 ## Run it
 
@@ -109,4 +109,4 @@ The second script holds the protocol in its docstring and writes `output/digital
 
 ---
 
-*Up: [digital phenotyping](../README.md). Background: [the algebra of composition](../../../docs/action_operator/03-the-algebra-of-composition.md).*
+*Next: [habits and insulin](02-habits-and-insulin.md). Up: [digital phenotyping](../README.md). Background: [the algebra of composition](../../../docs/action_operator/03-the-algebra-of-composition.md).*
