@@ -102,30 +102,35 @@ def inputs(d: dict) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 class WorldModel(nn.Module):
-    """History window -> state; one operator per five minutes, in time order; state -> glucose."""
+    """History window -> state; one operator per five minutes, in time order; state -> glucose.
 
-    def __init__(self, arm: str):
+    The last axis of an action tensor holds a constant 1, one amount per entry of ``actions``, and a flag for a logged meal.
+    ``context`` is the number of extra inputs the encoder reads, such as the time of day.
+    """
+
+    def __init__(self, arm: str, actions: tuple[str, ...] = ("meal", "walk"), dim: int = DIM, context: int = 0):
         super().__init__()
-        self.arm = arm
-        width = 3 * HISTORY
-        self.enc_linear, self.enc_mlp = nn.Linear(width, DIM), nn.Sequential(nn.Linear(width, 64), nn.SiLU(), nn.Linear(64, DIM))
-        self.read = nn.Linear(DIM, 1)
-        self.read_mlp = nn.Sequential(nn.Linear(DIM, 64), nn.SiLU(), nn.Linear(64, 1)) if arm == "shift_mlp" else None
+        self.arm, self.n_actions, self.channels = arm, len(actions), len(actions) + 2
+        width = (1 + len(actions)) * HISTORY + context
+        self.enc_linear, self.enc_mlp = nn.Linear(width, dim), nn.Sequential(nn.Linear(width, 64), nn.SiLU(), nn.Linear(64, dim))
+        self.read = nn.Linear(dim, 1)
+        self.read_mlp = nn.Sequential(nn.Linear(dim, 64), nn.SiLU(), nn.Linear(64, 1)) if arm == "shift_mlp" else None
         if arm == "free":
-            self.step = nn.Sequential(nn.Linear(DIM + 4, 64), nn.SiLU(), nn.Linear(64, 64), nn.SiLU(), nn.Linear(64, DIM))
+            self.step = nn.Sequential(nn.Linear(dim + self.channels, 64), nn.SiLU(), nn.Linear(64, 64), nn.SiLU(), nn.Linear(64, dim))
             nn.init.zeros_(self.step[-1].weight)
             nn.init.zeros_(self.step[-1].bias)
         else:
-            names = ["time", "meal", "walk"] if arm.startswith("matrix") else ["time"]
-            self.op = ContextConditionedOperator(NamedBasis(DIM, names, init_scale=0.01),
-                                                 DirectInterventionPolicy(len(names), learn_gain=False), use_bias=True, c_dim=4)
+            names = ["time", *actions] if arm.startswith("matrix") else ["time"]
+            self.op = ContextConditionedOperator(NamedBasis(dim, names, init_scale=0.01),
+                                                 DirectInterventionPolicy(len(names), learn_gain=False), use_bias=True, c_dim=self.channels)
 
-    def forward(self, g_hist: torch.Tensor, c_hist: torch.Tensor, c_future: torch.Tensor) -> torch.Tensor:
+    def forward(self, g_hist: torch.Tensor, c_hist: torch.Tensor, c_future: torch.Tensor,
+                context: torch.Tensor | None = None) -> torch.Tensor:
         """Scaled glucose at the end of each future row, ``(batch, rows)``."""
-        h = torch.cat([g_hist, c_hist[..., 1], c_hist[..., 2]], dim=1)
+        h = torch.cat([g_hist, *(c_hist[..., 1 + k] for k in range(self.n_actions)), *([] if context is None else [context])], dim=1)
         z = self.enc_linear(h) + self.enc_mlp(h)
         if self.arm != "free":                      # one matrix per distinct action, reused wherever it occurs
-            kinds, which = torch.unique(c_future.reshape(-1, 4), dim=0, return_inverse=True)
+            kinds, which = torch.unique(c_future.reshape(-1, self.channels), dim=0, return_inverse=True)
             which = which.view(c_future.shape[:2])
             A = self.op.operator_matrix(None, kinds[:, : self.op.basis.num_generators])
             b = self.op.bias_head(kinds)
@@ -153,7 +158,15 @@ def windows(g: torch.Tensor, c: torch.Tensor, day: torch.Tensor, start: torch.Te
 def train(arm: str, world: str, days: int, seed: int, steps: int, penalty: float = 0.0) -> tuple[WorldModel, dict]:
     g, c = inputs(sim.simulate(world, days + max(4, days // 5), seed=1000 + 10 * seed))
     torch.manual_seed(seed)
-    model = WorldModel(arm)
+    return fit(WorldModel(arm), g, c, days, seed, steps, penalty)
+
+
+def fit(model: WorldModel, g: torch.Tensor, c: torch.Tensor, days: int, seed: int, steps: int, penalty: float = 0.0,
+        context=lambda start: None) -> tuple[WorldModel, dict]:
+    """Train on the first ``days`` days, keep the checkpoint that forecasts the remaining ones best.
+
+    ``context`` maps the rows at which forecasts start to the encoder's extra inputs.
+    """
     opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
     gen = torch.Generator().manual_seed(seed)
@@ -162,8 +175,9 @@ def train(arm: str, world: str, days: int, seed: int, steps: int, penalty: float
     v_start = torch.arange(lo, hi, 12).repeat(len(g) - days)
     best, best_state, began = np.inf, None, time.time()
     for k in range(steps):
-        gh, ch, cf, y = windows(g, c, torch.randint(0, days, (BATCH,), generator=gen), torch.randint(lo, hi, (BATCH,), generator=gen))
-        loss = ((model(gh, ch, cf) - y) ** 2).mean()
+        day, start = torch.randint(0, days, (BATCH,), generator=gen), torch.randint(lo, hi, (BATCH,), generator=gen)
+        gh, ch, cf, y = windows(g, c, day, start)
+        loss = ((model(gh, ch, cf, context(start)) - y) ** 2).mean()
         if penalty:
             loss = loss + penalty * (model.op.basis.B[1:] ** 2).sum()
         opt.zero_grad()
@@ -174,7 +188,7 @@ def train(arm: str, world: str, days: int, seed: int, steps: int, penalty: float
         if (k + 1) % 100 == 0:
             with torch.no_grad():
                 gh, ch, cf, y = windows(g, c, v_day, v_start)
-                v = float(((model(gh, ch, cf) - y) ** 2).mean())
+                v = float(((model(gh, ch, cf, context(v_start)) - y) ** 2).mean())
             if v < best:
                 best, best_state = v, {n: p.clone() for n, p in model.state_dict().items()}
     model.load_state_dict(best_state)
