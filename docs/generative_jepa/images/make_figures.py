@@ -30,7 +30,7 @@ def note(s, x, y, size=13.5, anchor="start", cls="ink2"):
     fig.text(x, y, s, cls, size, 400, anchor)
 
 
-def digits(strip, x, y, size, gap=0.0, color=REAL, name=None, take=None):
+def digits(strip, x, y, size, gap=0.0, color=REAL, name=None, take=None, cls=None):
     """A strip of digits, drawn with transparent background so that it works on light and dark pages."""
     a = np.array(Image.open(io.BytesIO(base64.b64decode(strip))))
     if take is not None:
@@ -40,7 +40,7 @@ def digits(strip, x, y, size, gap=0.0, color=REAL, name=None, take=None):
         rgba[..., :3], rgba[..., 3] = color, a[:, 28 * k:28 * k + 28]
         buf = io.BytesIO()
         Image.fromarray(rgba).resize((56, 56), Image.LANCZOS).save(buf, "PNG", optimize=True)
-        fig.o.append(f'<image x="{x + k * (size + gap):.1f}" y="{y:.1f}" width="{size}" height="{size}" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/>')
+        fig.o.append(f'<image {f'class="{cls}" ' if cls else ""}x="{x + k * (size + gap):.1f}" y="{y:.1f}" width="{size}" height="{size}" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/>')
 
 
 def dot(x, y, r, cls, extra=""):
@@ -130,6 +130,52 @@ def map_of_digits():
     for j, i in enumerate(m["drawn"]):
         digits(m["strip"], *X(m["points"][i]), 32, color=(96, 94, 88), take=j)
     save("map-of-digits", 600, "Two thousand handwritten digits placed by the similarity of their embeddings, about a hundred of them drawn. Digits of the same kind form neighborhoods.")
+
+
+def landscape():
+    L = D["digits"]["landscape"]
+    fig.rect(0, 0, fig.W, 356, "surface", 12)
+    title("What a generative model has to learn")
+    fig.o.append("<style>@media (prefers-color-scheme: dark) { .thumb-real { filter: brightness(2.6); } .thumb-made { filter: brightness(2.1); } }</style>")
+    cards = (("The data's distribution", "high where digits are common; never seen"),
+             ("The training data", "a finite pile of examples drawn from it"),
+             ("The model's distribution", "learned from the pile, and we can draw from it"))
+
+    def hills(levels, P, cls, line):
+        for level in levels:
+            for seg in level:
+                pts = " ".join(f"{u:.1f},{v:.1f}" for u, v in map(P, seg))
+                fig.o.append(f'<polygon class="{cls}" opacity=".11" points="{pts}"/>')
+                fig.o.append(f'<polygon class="{line}" style="fill:none" stroke-width=".8" opacity=".35" points="{pts}"/>')
+
+    def outline(levels, P, opacity):
+        for seg in levels[0]:
+            pts = " ".join(f"{u:.1f},{v:.1f}" for u, v in map(P, seg))
+            fig.o.append(f'<polygon class="line" style="fill:none" stroke-width="1.2" stroke-dasharray="3 4" opacity="{opacity}" points="{pts}"/>')
+
+    for k, (head, sub) in enumerate(cards):
+        x = 24 + 314 * k
+        fig.rect(x, 52, 290, 288, "card", 10)
+        fig.text(x + 16, 79, head, "ink", 15.5, 650, "start")
+        note(sub, x + 16, 99, 12.5)
+        P = lambda q, x=x: (x + 22 + 246 * q[0], 122 + 196 * q[1])  # noqa: E731
+        if k == 0:
+            hills(L["real_hills"], P, "old", "line")
+        elif k == 1:
+            outline(L["real_hills"], P, .45)
+            for j, i in enumerate(L["pile"]):
+                u, v = P(L["real"][i])
+                digits(L["pile_strip"], u - 11, v - 11, 22, color=(80, 78, 72), take=j, cls="thumb-real")
+        else:
+            hills(L["made_hills"], P, "gen", "gens")
+            outline(L["real_hills"], P, .6)
+            for j, i in enumerate(L["drawn"]):
+                u, v = P(L["made"][i])
+                digits(L["drawn_strip"], u - 11, v - 11, 22, color=(55, 48, 163), take=j, cls="thumb-made")
+        if k < 2:
+            path([(x + 293, 226), (x + 311, 226)], "line", 2)
+    save("landscape", 356, "Three panels on the same map of handwriting. Left: gray contour hills show where real digits are common. Middle: the only thing available, a pile of real digits scattered over those hills, whose outline is dashed. "
+         "Right: after training, the model's own blue hills cover the same ground as the dashed outline of the real ones, and the digits drawn from the model are new.")
 
 
 def hide_and_predict():
@@ -421,7 +467,7 @@ def fan_of_evenings():
          f"With a walk after the meal it lies between {e['walk']['peaks'][0]:.0f} and {e['walk']['peaks'][2]:.0f}.")
 
 
-FIGURES = {f.__name__: f for f in (three_uses, map_of_digits, hide_and_predict, noise_to_data, journey, decoded_digits, new_digits, one_or_many, two_fates,
+FIGURES = {f.__name__: f for f in (three_uses, landscape, map_of_digits, hide_and_predict, noise_to_data, journey, decoded_digits, new_digits, one_or_many, two_fates,
                                    noised_digit, digits_on_request, try_plans, plan_a_morning, fan_of_evenings)}
 
 if __name__ == "__main__":

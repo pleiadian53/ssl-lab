@@ -2,6 +2,7 @@
 
 - Digits: from the models of examples/generative_jepa (output/jepa_mnist/checkpoints: encoder, decoder, prior and
   class-conditioned prior; see run_pod_pipeline.sh) and MNIST, as small PNG strips in base64.
+- Real and generated digits on one shared map, with the contours of a smoothed count of each.
 - A flow in two dimensions, trained here on two crescents.
 - Possible evenings of the simulated body in examples/digital_phenotyping/03_simulate_habits.py, with and without a walk.
 - One planned morning, from output/digital_phenotyping/plan_a_morning.json (05_plan_a_morning.py).
@@ -105,6 +106,48 @@ def digits() -> dict:
     x, eps = xs[some[7]].reshape(1, -1), torch.randn(1, 784)
     abar = torch.tensor([1.0, .9, .7, .45, .2, .05, 0.0])[:, None]
     out["noised"] = strip(abar.sqrt() * x + (1 - abar).sqrt() * eps * .5 + (1 - abar).sqrt() * .25)
+
+    # Real and generated digits on one shared map, with a smoothed count of each: the data's hills and the model's.
+    z = torch.randn(600, p["dim"], generator=torch.Generator().manual_seed(11))
+    for k in range(100):
+        z = z + 0.01 * prior(z, torch.full((600,), k / 100))
+    made = z * p["std"] + p["mean"]
+    pos = TSNE(2, random_state=1, init="pca").fit_transform(torch.cat([zs[:1500], made]).numpy())
+    pos = (pos - pos.min(0)) / (pos.max(0) - pos.min(0))
+    real, new = pos[:1500], pos[1500:]
+    out["landscape"] = {"real_hills": hills(real), "made_hills": hills(new),
+                        "real": real.round(4).tolist(), "made": new.round(4).tolist(),
+                        "pile": spaced(real, 46), "drawn": spaced(new, 30)}
+    out["landscape"]["pile_strip"] = strip(xs[out["landscape"]["pile"]])
+    out["landscape"]["drawn_strip"] = strip(decoder.decode_images(made[out["landscape"]["drawn"]]))
+    return out
+
+
+def spaced(pos: np.ndarray, n: int) -> list[int]:
+    """Up to ``n`` points, picked in order, that keep a thumbnail's width apart."""
+    keep = []
+    for i in range(len(pos)):
+        if all(np.abs(pos[i] - pos[j]).max() > .085 for j in keep):
+            keep.append(i)
+        if len(keep) == n:
+            break
+    return keep
+
+
+def hills(pos: np.ndarray, levels=(.95, .8, .65, .5, .35, .2)) -> list[list[list[list[float]]]]:
+    """Contours of a smoothed count of points, at the heights that enclose 95%, 80%, ... and 20% of them."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from scipy.stats import gaussian_kde
+    kde = gaussian_kde(pos.T, bw_method=.12)
+    gx, gy = np.meshgrid(np.linspace(-.05, 1.05, 160), np.linspace(-.05, 1.05, 160))
+    dens = kde(np.vstack([gx.ravel(), gy.ravel()])).reshape(gx.shape)
+    at_points = np.sort(kde(pos.T))
+    heights = [float(at_points[int((1 - q) * len(at_points))]) for q in levels]
+    cs = plt.contour(gx, gy, dens, levels=heights)
+    out = [[seg.round(4).tolist() for seg in level if len(seg) > 4] for level in cs.allsegs]
+    plt.close("all")
     return out
 
 

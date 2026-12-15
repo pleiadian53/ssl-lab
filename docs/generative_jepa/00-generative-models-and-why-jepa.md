@@ -6,6 +6,10 @@ Most models answer questions about data they are given. Is this a 7? Will this p
 
 To do that well it has to know what the data are *like*. Not one example, but the whole range of them: which ones are common, which are rare and which never happen. In the language of probability, real examples are draws from some distribution $p_{\mathrm{data}}(x)$, where $x$ stands for one example, an image or a cell. The distribution is high where realistic examples live and close to zero everywhere else. Nobody gets to see it. We see a finite pile of draws from it, the training data. A generative model with parameters $\vartheta$ defines a distribution $p_\vartheta(x)$ of its own that we *can* draw from, and training brings the two together.
 
+![Three panels on the same map of handwriting. Left: gray contour hills show where real digits are common. Middle: the only thing available, a pile of real digits scattered over those hills, whose outline is dashed. Right: after training, the model's own blue hills cover the same ground as the dashed outline of the real ones, and the digits drawn from the model are new.](images/landscape.svg)
+
+***Figure 1.** The task, drawn with real digits and a real model. Every digit has a place on a map where similar digits sit close together, and the hills are a smoothed count of how many digits fall in each place. Left, the hills of the data, $p_{\mathrm{data}}(x)$: what we would like to know, and never see directly. Middle, all we are given: a finite pile of examples drawn from those hills. Right, the hills of a trained model, $p_\vartheta(x)$, with the outline of the data's hills dashed for comparison, and new digits the model drew from its own hills. Training is what brings the blue hills onto the gray ones.*
+
 Once that works, the model is useful far beyond pretty pictures. It can propose molecules, fill in missing measurements, say how surprising a new observation is, and show what a population of cells might look like under a treatment that nobody has tried.
 
 ## Why one would want a map
@@ -53,7 +57,7 @@ flowchart TB
     class X,PTS,N,Z,OUT io;
 ```
 
-***Figure 1.** The recipe in two phases. During training the encoder makes the map, and the prior and the decoder learn from the points on it. To generate, the encoder is not needed: the prior turns noise into a believable point and the decoder draws it.*
+***Figure 2.** The recipe in two phases. During training the encoder makes the map, and the prior and the decoder learn from the points on it. To generate, the encoder is not needed: the prior turns noise into a believable point and the decoder draws it.*
 
 There are other families. They differ in how they get from nothing to a sample:
 
