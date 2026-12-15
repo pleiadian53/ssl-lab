@@ -68,6 +68,25 @@ When doses always match the meal, the model forecasts ordinary days well and sti
 python examples/digital_phenotyping/04_compare_habits.py
 ```
 
+## Planning a morning
+
+A model that knows what actions do can be used to choose them. [`05_plan_a_morning.py`](05_plan_a_morning.py) gives a simulated person a breakfast of 30 to 80 grams and asks for the insulin dose and one walk that keep glucose closest to its resting level over the next five hours. The search is the cross-entropy method: draw 128 plans, keep the 16 the model likes best, draw again around them, eight times over. The model predicts glucose for every plan, and the chosen plan is then played on the simulated body.
+
+The cost of a plan is the root mean square distance of glucose from rest over the five hours, in mg/dL, averaged over 50 breakfasts and three trained models of each kind:
+
+| Who chooses the plan | Cost on the body | Cost the model expected |
+|---|---|---|
+| The usual dose, no walk | 52.3 | |
+| A model trained on varied doses | 21.0 | 21.5 |
+| A model trained on matched doses | 46.7 | 18.5 |
+| The same search on the simulated body itself | 20.0 | 20.0 |
+
+The model trained on varied doses plans almost as well as a search on the body itself, and gets the cost it expected. The model trained on doses that always match the meal plans no insulin at all, expects a good morning and gets a bad one. It forecasts ordinary days well, but its data never showed insulin acting on its own, and the search finds exactly that gap. The body is a toy, and nothing here is dosing advice. Chapter 10 of the [Generative JEPA series](../../docs/generative_jepa/10-route-d-world-model-planning.md) tells the story with figures.
+
+```bash
+python examples/digital_phenotyping/05_plan_a_morning.py        # about ten minutes on a laptop
+```
+
 ## Where it goes next
 
 The next step is a real recording: to count how often one person's doses and meals part ways, and then to train the model on that person's earlier days and test it on later ones. The [worked example](../../docs/operator_world_models/05-worked-example-diabetes.md) shows what a fuller model could look like.
