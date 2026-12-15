@@ -66,7 +66,7 @@ flowchart LR
 
 A JEPA encoder turns a cell, a heartbeat or an image into a compact description, its embedding. To generate data we need the way back: something that proposes new embeddings for a given intervention, and something that turns an embedding into data again. The conditional flow prior does the first and the decoder does the second, as in the diagram above. Nothing in the method is specific to cells, so moving to another kind of data means writing an adapter for it rather than a new method.
 
-The **[Generative JEPA series](generative_jepa/index.md)** builds this up from the beginning. It compares four ways of making JEPA generative, explains why we chose this one, and follows it into single-cell biology and digital phenotyping.
+The **[Generative JEPA series](generative_jepa/index.md)** builds this up from the beginning. It starts from what it means to generate, compares four ways of making JEPA generative, and follows the result into single-cell biology. Its last part turns JEPA's predictor into a world model that plans sequences of actions, with a person's meals, insulin and walks as the example.
 
 ### 2 · Action operators: make prediction active
 

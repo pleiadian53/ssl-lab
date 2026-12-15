@@ -1,70 +1,72 @@
 # Part 2 — The latent prior
 
-*Stage 2 of the [pipeline](index.md): learn a sampleable distribution over the frozen latents.*
+*How to pick a new point on the map: let noise flow until it looks like data.*
 
-After [Stage 1](01-the-jepa-encoder.md) we have an encoder and, for every training image, a latent $z \in \mathbb{R}^{128}$. We have a *cloud* of latents, but no way to produce a new one. JEPA's objective shaped the latent space to be *predictive*, never *distributional*: there is no prior, no density, no sampler. To generate, the first missing piece is a model $p(z)$ we can draw from. This chapter builds it with **rectified flow**, a flavor of flow matching.
+[Chapter 1](01-the-jepa-encoder.md) gave every training image a point $z$ on a map with 128 coordinates. Together the points form a cloud with a complicated shape, dense where digits are common and empty where nothing sensible lives. To make a new digit, we need a new point *inside* that cloud. A point chosen blindly would almost surely land in the empty part.
 
-## What we are actually trying to do
+So we need a way to draw points that fall where the data fall. This is the **prior**, $p(z)$. We build it with a method called **rectified flow**, and the idea fits in one picture.
 
-We want to convert easy-to-sample noise into latents that look like the data latents. Picture two clouds in $\mathbb{R}^{128}$: a standard Gaussian $\mathcal{N}(0, I)$, and the (unknown) distribution of real $z$'s. Suppose we had a velocity field: an arrow at every point and every time, telling a particle which way to drift. We could then release a noise sample and let it flow until it lands in the data cloud. Learning that velocity field *is* learning the prior. Sampling is then just following the arrows.
+![Five moments of a learned flow in two dimensions. At time zero the points form a round cloud of noise. They move along smooth curving paths and at time one they form two crescents. Six points are traced.](images/noise-to-data.svg)
 
-## The straight-line construction
+***Figure 1.** A flow in two dimensions, trained on data that form two crescents. The orange traces follow six of the points.*
 
-Flow matching makes this learnable by choosing, for each pair of endpoints, a path so simple its velocity is trivial to write down. Take a noise point $z_0 \sim \mathcal{N}(0, I)$ and a data latent $z_1$, and connect them with a straight line in time $t \in [0, 1]$:
+On the left is a cloud that is easy to draw from: plain Gaussian noise. On the right is the shape of the data. In between, every point drifts. If we knew which way each point should drift at each moment, we could start anywhere in the noise, follow the arrows, and arrive at a new point that belongs with the data. A rule that gives a direction and a speed for every place and time is called a **velocity field**. Learning the velocity field is all the learning there is.
+
+## Where the arrows come from
+
+Nobody tells us the right arrows. Flow matching gets them from a simple construction. Take one point of noise $z_0$ and one real data point $z_1$, and connect them with a straight line. At time $t$ between $0$ and $1$, a traveler on that line is at
 
 $$
-z_t = (1-t) z_0 + t z_1.
+z_t = (1-t) z_0 + t z_1,
 $$
 
-The velocity of a point moving along this line is constant; it does not depend on $t$:
+and moves with the constant velocity
 
 $$
 u_t = \frac{d z_t}{dt} = z_1 - z_0.
 $$
 
-So for any sampled $(z_0, z_1, t)$ we know, exactly and for free, both where the particle is ($z_t$) and how fast it should be going ($u_t$). The network's whole job is to *predict that velocity from position and time alone*, without being told which endpoints it came from. Train a field $v_\eta(z, t)$ by regression:
+We made up this journey ourselves, so we know exactly where the traveler is and how fast it goes. Now we ask a network $v_\eta(z, t)$ to say the velocity from the place and the time alone, without telling it where the traveler came from or is going:
 
 $$
-\mathcal{L}_{\mathrm{CFM}}(\eta) = \mathbb{E}\big\lVert v_\eta(z_t, t) - u_t \big\rVert^2 ,
+\mathcal{L}_{\mathrm{CFM}}(\eta) = \mathbb{E}\big\lVert v_\eta(z_t, t) - u_t \big\rVert^2 .
 $$
 
-with the expectation over $t \sim U[0, 1]$, noise $z_0 \sim \mathcal{N}(0, I)$, and a data latent $z_1 \sim p_{\mathrm{data}}$, where $z_t$ and $u_t$ are the path and its velocity defined above.
+The average $\mathbb{E}$ is over random times $t$, random noise points $z_0$ and random data points $z_1$. The loss is called **conditional flow matching**, because each target velocity belongs to one particular pair of endpoints.
 
-This is the **conditional flow-matching** loss: "conditional" because each target $u_t = z_1 - z_0$ is conditioned on a specific endpoint pair. The quiet miracle of flow matching is that regressing against these *conditional* velocities yields, at the optimum, a field whose ODE transports the full noise distribution onto the full data distribution, even though no single straight line does. Many crossing straight paths average into one coherent flow. A plain mean-squared error is all it takes; there is no adversary, no sampling inside the loss, no likelihood to estimate.
+Many such lines pass through any given place, and they head in different directions. The network cannot satisfy them all, so it learns their average. One might expect an average of conflicting directions to be useless. It turns out to be exactly right: following the averaged arrows carries the whole cloud of noise onto the whole cloud of data. You can see it in Figure 1, where the points sort themselves into two crescents although no one ever assigned a point to a crescent. The traced paths also show what averaging does to the lines: each training journey was straight, but the averaged arrows bend, because a point in the middle of the cloud first heads toward the data in general and only later commits to one crescent.
 
-## Sampling: follow the arrows
+## Following the arrows
 
-Once $v_\eta$ is trained, generating a latent is integrating an ordinary differential equation from noise to data:
+To draw a new point, start from noise and follow the field:
 
 $$
 \frac{dz}{dt} = v_\eta(z, t), \qquad z(0) \sim \mathcal{N}(0, I), \qquad z^{*} = z(1).
 $$
 
-The starter uses the simplest integrator, fixed-step Euler $z \leftarrow z + \Delta t \cdot v_\eta(z, t)$, marching $t$ from $0$ to $1$ in a few dozen steps. Because rectified flow's paths are nearly straight, few steps suffice; this is its practical edge over a diffusion prior, whose curved reverse process typically wants more. The output $z^{*}$ is a fresh latent, the model's guess at "a plausible point in the data cloud", and [Stage 3](03-the-decoder.md) decodes it.
+Here $\mathcal{N}(0, I)$ is the standard Gaussian, which has mean zero and unit spread in every direction. In code this is a loop of small steps, $z \leftarrow z + \Delta t \cdot v_\eta(z, t)$. The paths are smooth and bend only gently, so a few dozen steps are enough.
 
-## One practical detail: standardize first
+The next figure follows five draws through the real model. To see them we decode each intermediate point into an image, which is the subject of [chapter 3](03-the-decoder.md).
 
-JEPA latents are not centered or scaled in any friendly way; they are whatever the encoder happened to produce. A velocity field has an easier target if the data cloud is centered at the origin with unit per-dimension spread, matching the noise cloud's geometry. So before fitting the flow we standardize the latents,
+![Five random draws, each decoded at six moments of the flow. At the start they are scribbles. Around the middle a shape appears, and at the end they read as five, seven, six, nine and one.](images/journey.svg)
 
-$$
-\hat z = \frac{z - \mu}{\sigma},
-$$
+***Figure 2.** Five draws on their way from noise to a digit.*
 
-using the per-dimension mean $\mu$ and standard deviation $\sigma$ of the training latents, fit the flow on the $\hat z$'s, and **undo** the transform after sampling ($z^{*} = \sigma \hat z^{*} + \mu$). The statistics $(\mu, \sigma)$ are saved alongside the prior so sampling can invert them.
+At $t = 0$ the points are noise, and the decoder makes scribbles of them. Around the middle a decision falls: the first draw is becoming a 5, the second a 7. By the end each has settled into one digit. Nothing told the model to make a 5. It started in a place from which the arrows lead there.
 
-## The network
+## Two practical details
 
-$v_\eta$ is a small MLP. Time enters through a sinusoidal embedding of $t$, which then modulates the hidden activations by FiLM (a learned per-feature scale and shift). This is a lightweight, standard way to make a network's behavior depend smoothly on $t$. Nothing here is JEPA-specific; the field only ever sees a vector and a time, which is exactly why the same prior code works for any modality's latents.
+**Standardize first.** The embeddings come out of the encoder with whatever center and scale training gave them. The noise is centered at zero with unit spread. The task is easier if both clouds have the same center and size, so we subtract the mean $\mu$ of each coordinate and divide by its standard deviation $\sigma$ before training, and undo this after sampling: $z^{*} = \sigma \hat z^{*} + \mu$, where $\hat z^{*}$ is the sampled point in standardized coordinates.
+
+**The network is small.** It is a multilayer perceptron that receives the place, and the time as a set of sine and cosine waves. The time adjusts the scale and the shift of the hidden units, a technique called FiLM. Nothing in it knows about images. It sees a vector and a time, so the same code later generates the latents of cells.
 
 ## In code
 
 | Piece | Where |
 |---|---|
-| Train the prior on frozen latents | [`examples/generative_jepa/04_train_flow_prior.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/04_train_flow_prior.py) |
-| Velocity field, interpolant, CFM loss, ODE sampler | [`src/ssllab/generative/flow.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/generative/flow.py) |
-
-The velocity net, `linear_interpolant`, `cfm_loss`, and `euler_sample` are the four functions; the chapter's math maps one-to-one onto them.
+| Train the prior | [`examples/generative_jepa/04_train_flow_prior.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/04_train_flow_prior.py) |
+| `VelocityMLP`, `linear_interpolant`, `cfm_loss`, `euler_sample` | [`src/ssllab/generative/flow.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/generative/flow.py) |
 
 ---
 
-*Next: [Part 3: The decoder](03-the-decoder.md), which turns a sampled latent back into an image.*
+*Previous: [Part 1, the JEPA encoder](01-the-jepa-encoder.md). Next: [Part 3, the decoder](03-the-decoder.md), which turns a point on the map back into an image.*

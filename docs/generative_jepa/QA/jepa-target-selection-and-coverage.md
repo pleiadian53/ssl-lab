@@ -1,67 +1,69 @@
 # Q&A — How JEPA chooses its prediction targets, and whether they cover the whole input
 
-> **Origin.** This note expands one sentence in [Part 7a §2](../07a-jepa-two-streams-and-route-b.md): *"the held-out target is a masked region of the same input."* That phrasing is a deliberate simplification to keep the main argument moving; the full story is collected here so the tutorial flow stays uncluttered. There are no new prerequisites. If you have read [Part 7a §1](../07a-jepa-two-streams-and-route-b.md) (the two streams), you have everything you need.
+This note accompanies [chapter 1](../01-the-jepa-encoder.md), which hides a random subset of an image's patches and asks the model to predict their embeddings. It looks more closely at how the hidden patches are chosen: how many there are, how they are picked, and whether the visible and the hidden patches together cover the whole input. [Companion 7a](../07a-jepa-two-streams-and-route-b.md) returns to the same split when it rebuilds JEPA for Route B.
 
 ---
 
 ## The question
 
-When JEPA trains, it splits an input into a part the encoder *sees* and a part it must *predict*. Three natural questions follow, and they are easy to get subtly wrong:
+When JEPA trains, it splits an input into a part the encoder *sees* and a part it must *predict*. Three questions follow:
 
-1. Does JEPA predict a **single** held-out patch, or a set of them? And if a set, is it just a random pick?
-2. What is the right name for the patches the encoder is *given* (versus the ones held out)?
-3. Do the "given" and "held-out" sets together make up the **whole** input, or can some patches be left over, belonging to neither?
+1. Does JEPA predict a **single** hidden patch, or a set of them? And if a set, is it a random pick?
+2. What are the patches the encoder is given called, as opposed to the hidden ones?
+3. Do the given and the hidden patches together make up the **whole** input, or can some patches be left over, belonging to neither?
 
-We take a $14 \times 14$ patchified image as a running example: $14 \times 14 = 196$ patches total, each a token the encoder can ingest.
+**The short answer.** JEPA predicts several hidden regions, not one. The split into visible and hidden patches never puts a patch in both, but it need not cover every patch. A simple split that assigns each token to one side covers everything, while the standard block scheme for images, I-JEPA, leaves some patches unused at each step. The sections below explain each part.
+
+As a running example we take an image cut into a $14 \times 14$ grid, $196$ patches in all, each a token the encoder can take in. Chapter 1 used a coarser $4 \times 4$ grid on small digits, and the ideas are the same.
 
 ---
 
-## 1. Two named sets: *context* and *target*
+## Two named sets: context and target
 
-First, the vocabulary, because the loose word "visible" hides a precise split. Every patch in a given training step plays one of two roles:
+First the vocabulary, because the loose word "visible" hides a precise split. In each training step, every patch that takes part plays one of two roles:
 
-- **Context** (the *visible* set): the patches fed to the **online encoder** $f_\theta$. Call this set $C$.
-- **Target** (the *held-out* set): the patches held back, whose representations the model must predict. Call this set $T$. Their representations are produced by the **EMA target encoder** $f_{\bar\theta}$, and the predictor must reproduce them from the context alone.
+- **Context**, the visible set: the patches fed to the **online encoder** $f_\theta$, the network being trained. Call this set $C$.
+- **Target**, the hidden set: the patches held back, whose embeddings the model must predict. Call this set $T$. Their embeddings come from the **target encoder** $f_{\bar\theta}$, a slowly moving average of the online encoder, and the predictor must reproduce them from the context alone.
 
-So both sets are part of training; they are not "train versus test." They are two *roles within one step*: $C$ is what the online stream sees, $T$ is the goalpost the target stream provides ([Part 7a §1](../07a-jepa-two-streams-and-route-b.md)). The loss pulls the predicted target representations toward the EMA target's, in latent space:
+Chapter 1 writes $x_{\mathrm{ctx}}$ for the context patches and $\mathrm{tgt}$ for the positions of the target. Both sets belong to training. They are not a split into training and test data but two *roles within one step*: $C$ is what the online encoder sees, and $T$ is the goal that the target encoder provides. The loss pulls the predicted embeddings of the target toward those of the target encoder, on the map:
 
 $$
-\mathcal{L}_{\text{JEPA}} = \big\lVert g_\phi\big(f_\theta(C), \text{positions of } T\big) - \mathrm{sg}\big(f_{\bar\theta}(T)\big) \big\rVert^2.
+\mathcal{L} = \mathrm{SmoothL1}\Big( g_\phi\big(f_\theta(x_C), T\big), \mathrm{sg}\big(f_{\bar\theta}(x)_T\big) \Big).
 $$
 
-Here $g_\phi$ is the predictor, "positions of $T$" is the query telling it *where* to predict, and $\mathrm{sg}$ is the stop-gradient that freezes the target as a fixed goalpost. **Your understanding is correct:** a subset is encoded, another subset is held out, and the held-out subset's predicted embeddings should match the target branch's embeddings for those same patches. The one refinement is the naming: *context* and *target*, both inside training.
+Here $x$ is the whole input and $x_C$ its context patches. The predictor $g_\phi$, with parameters $\phi$, receives the embeddings of the context and the positions in $T$, which tell it *where* to predict. The target encoder sees the whole input, and $f_{\bar\theta}(x)_T$ keeps its embeddings at the positions in $T$. SmoothL1 is the distance of chapter 1, which behaves like a squared error for small differences and like an absolute error for large ones, and $\mathrm{sg}$ is the stop-gradient, which holds the target fixed so that it is not adjusted to make the task easier. In short: one subset is encoded, another is hidden, and the predicted embeddings of the hidden subset should match the target encoder's embeddings of the same patches.
 
 ---
 
-## 2. Not one patch: usually several, and *how* they are chosen matters
+## Not one patch: usually several, and how they are chosen matters
 
-The held-out set $T$ is almost never a single patch. In the canonical image recipe, **I-JEPA** (Assran et al., 2023), the targets are **multiple contiguous blocks**, typically about **four**, each a rectangular region of many patches (a random scale of roughly 15–20% of the image, a random aspect ratio). The context $C$ is then one **large** block (scale roughly 85–100%) with any patches that overlap a target block **removed**, so $C$ and $T$ never share a patch.
+The hidden set $T$ is almost never a single patch. In the standard recipe for images, **I-JEPA** (Assran and colleagues, 2023), the targets are **several contiguous blocks**, typically about **four**. Each is a rectangle of many patches, covering a random share of roughly 15 to 20% of the image, with a random aspect ratio. The context $C$ is then one **large** block, covering roughly 85 to 100% of the image, with every patch that overlaps a target block **removed**, so that $C$ and $T$ never share a patch.
 
-So on our $14 \times 14$ image, a single target block at ~17% scale is on the order of ~30 patches, and with several such blocks the held-out set is a sizable minority of the 196; the context is most of what remains. "Predict one random patch" is *not* the picture. The picture is "predict a handful of held-out blocks from one large context."
+On our $14 \times 14$ image, one target block at about 17% of the image is on the order of 30 patches. With several such blocks, the hidden set is a sizable minority of the 196, and the context is most of what remains. The picture is not "predict one random patch" but "predict a handful of hidden blocks from one large context".
 
-Is the pick random? Yes, but the **geometry** of the randomness is a real design choice, not a throwaway detail:
+Is the pick random? Yes, but the **geometry** of the randomness is a real design choice:
 
-- **Block (contiguous) masking**, as in I-JEPA: hold out whole regions. This forces *semantic* prediction: to fill a contiguous hole you must infer content, not interpolate neighboring texture. I-JEPA's own ablations show this matters a great deal for images.
-- **Scattered (per-patch) masking**: hold out individual patches at random. Easier, and weaker for images, because a missing patch can often be guessed from its immediate neighbors.
+- **Block masking**, as in I-JEPA, hides whole contiguous regions. This forces prediction of meaning: to fill a contiguous hole, the model must infer what is there rather than interpolate the texture of its neighbors. I-JEPA's own ablations show that this matters a great deal for images.
+- **Scattered masking** hides individual patches at random. It is easier, and weaker for images, because a missing patch can often be guessed from the patches next to it.
 
-Which is right is **modality-dependent**. Blocks make sense only when tokens have neighborhood structure (image patches, video tubelets). For tokens with *no* spatial adjacency there are no blocks to form, so scattered per-token masking is the natural choice. Gene-group tokens in the single-cell setting are an example, since each token is an arbitrary group of genes. This is why the number and shape of targets is a *knob*, not a constant.
+Which is right depends on the kind of data. Blocks make sense only when tokens have neighbors, as image patches and the small space-time tubes of video do. For tokens with no spatial neighbors there are no blocks to form, so scattered masking is the natural choice. Tokens that each hold a group of genes of a single cell are an example, since the grouping of genes has no geometry. This is why the number and shape of the targets is a setting to choose, not a constant.
 
-> **In this project's code.** The minimal implementation here uses scattered masking: a random permutation of the tokens, the first `n_target` of them held out as $T$, the rest as $C$, one shared split per batch. It is the stripped-down cousin of I-JEPA's block masking. It is appropriate because the project's bio tokens are non-spatial, and it is clean enough to read in a few lines.
+The project's implementation, in [`src/ssllab/jepa/masking.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/jepa/masking.py), uses scattered masking by default. It draws a random permutation of the tokens, holds out the first `n_target` of them as $T$, keeps the rest as $C$, and shares one split across the whole batch. The digits of chapter 1 and the single-cell encoder of [chapter 11](../11-application-computational-biology.md) use it. It is a stripped-down relative of I-JEPA's block masking, suited to tokens without spatial structure and short enough to read in a few lines. For ordered sequences such as heart recordings, the same module hides contiguous spans instead. In a nearly periodic signal, a scattered hidden token can be interpolated from its neighbors, while a hidden span that covers a whole beat cannot.
 
 ---
 
-## 3. Do context and target cover the whole input?
+## Do context and target cover the whole input?
 
-Now the sharp question, and the answer is two-part.
+The answer has two parts.
 
-**They are always disjoint.** A patch is either encoded as context or held out as a target, never both. JEPA explicitly removes any target patch from the context (otherwise the model could see the answer it is meant to predict). So $C \cap T = \varnothing$, always.
+**They never overlap.** A patch is either encoded as context or hidden as a target, never both. JEPA explicitly removes every target patch from the context, because otherwise the model could see the answer it is meant to predict. So $C \cap T = \varnothing$, where $\varnothing$ is the empty set, always.
 
-**Their union may or may not be the whole image: it depends on the scheme.**
+**Whether together they cover the whole image depends on the scheme.**
 
-- **Exact-partition masking** (this project's per-token split): every token is assigned to exactly one of $C$ or $T$, so $C \cup T$ is *all* 196 patches. **No leftovers.** With `n_target = 12` out of, say, 50 tokens, that is 12 held out and 38 as context, covering everything.
-- **Canonical I-JEPA** (large context block + several target blocks): the context is a *single rectangle* at 85–100% scale, not "all patches except the targets." So a patch that lies **outside the context block and outside every target block** is simply **unused that step**, a genuine leftover. With context scale exactly 1.0 there are no leftovers; with scale below 1.0 there generally are.
+- **An exact split**, like this project's split of tokens, assigns every token to exactly one of $C$ or $T$, so $C \cup T$ is all 196 patches and nothing is left over. With `n_target = 12` out of, say, 50 tokens, 12 are hidden and 38 form the context, covering everything.
+- **Standard I-JEPA**, with one large context block and several target blocks, does not. Its context is a *single rectangle* covering 85 to 100% of the image, not "all patches except the targets". So a patch that lies **outside the context block and outside every target block** is simply **unused in that step**, a genuine leftover. With a context covering the whole image there are no leftovers. With a smaller context there generally are.
 
-So, to your question directly: **the two sets do not have to tile the whole image.** They are guaranteed disjoint, but whether they are also *exhaustive* is a property of the masking scheme. The split is exhaustive in the simple per-token partition and generally *not* exhaustive in I-JEPA, where leftover patches are normal.
+So the two sets do not have to tile the whole image. They never overlap by construction, but whether they also cover everything is a property of the masking scheme: always in the simple split of tokens, and generally not in I-JEPA, where leftover patches are normal.
 
 ```mermaid
 flowchart LR
@@ -70,7 +72,7 @@ flowchart LR
       T["target T<br/>(held out, encoded by f_θ̄)"]
       L["leftover<br/>(unused this step)"]
     end
-    note["disjoint always (C ∩ T = ∅);<br/>exhaustive only in per-token partition —<br/>I-JEPA leaves a leftover region"]
+    note["never overlapping (C ∩ T = ∅);<br/>covering everything only in the exact split;<br/>I-JEPA leaves a leftover region"]
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
     class C,T io;
@@ -79,15 +81,13 @@ flowchart LR
 
 ---
 
-## 4. Settled versus open
+## What is fixed, and what is a setting
 
-To separate what is fixed from what is a tunable lever:
+Some things are part of the JEPA template, and others are settings tuned for each kind of data.
 
-- **Settled** (the JEPA template): there are usually **several** held-out targets, chosen randomly, held out from the context, with their target representations coming from the **EMA** encoder over the input. Context and target are disjoint by construction.
-- **A real design lever** (modality-dependent, still tuned per task): *how many* targets, *how large*, *block versus scattered*, the *context scale*, and therefore *whether* leftovers exist. These genuinely move JEPA's representation quality, which is exactly why an implementation exposes them as parameters rather than baking in one choice.
-
-> **One-line answer.** JEPA predicts *several* held-out regions, not one; the split into context (visible) and target (held-out) is always disjoint but **not necessarily exhaustive**. The simple per-token partition covers every patch, while the canonical I-JEPA block scheme leaves some patches unused each step.
+- **Fixed by the template.** There are usually **several** hidden targets, chosen at random and removed from the context, and their target embeddings come from the slowly moving **target encoder** applied to the input. Context and target never overlap.
+- **Settings to choose.** How many targets, how large, blocks or scattered tokens, how much of the input the context covers, and therefore whether leftovers exist. These choices change the quality of the map JEPA learns, and they depend on the kind of data, which is why an implementation exposes them as parameters rather than fixing one choice.
 
 ---
 
-*Back to the tutorial: [Part 7a: JEPA from scratch, rebuilt for Route B](../07a-jepa-two-streams-and-route-b.md). Symbols: the [notation reference](../notation.md).*
+*Back to [chapter 1, the JEPA encoder](../01-the-jepa-encoder.md). Related: [companion 7a, JEPA's two streams](../07a-jepa-two-streams-and-route-b.md). Symbols: the [notation reference](../notation.md).*

@@ -1,66 +1,62 @@
 # Part 7b — The learnable prior and the KL term, up close
 
-*A companion to [Part 7 §5](07-route-b-variational-and-beyond-gaussian.md) for readers who want the variational coupling demystified rather than asserted. Three questions, answered in order: what is this **learnable prior** (and why not the textbook $\mathcal{N}(0, I)$)? why must the **posterior stay close to the prior** at all? and where does the **closed-form KL term** in the loss actually come from?*
+*A close-up of the section "Learning the right spread" in [chapter 7](07-route-b-variational-and-beyond-gaussian.md). It answers three questions in order: what the learnable prior is and why it is not the textbook $\mathcal{N}(0, I)$, why the posterior has to stay close to the prior, and where the KL term in the loss comes from, both as a lower bound and as a closed formula.*
 
-> **Why this chapter exists.** [Part 7 §5](07-route-b-variational-and-beyond-gaussian.md) writes the KL term as a closed form and moves on, and [Part 7a](07a-jepa-two-streams-and-route-b.md) wires the prior into the architecture, but both treat "minimize the KL between posterior and prior" as a known move. For many readers (the author included) that move stays a little mysterious: *why* a learnable prior, *why* pull the two together, and *where* does that specific per-dimension formula come from? This chapter slows all the way down. It assumes [Part 7 §1–2](07-route-b-variational-and-beyond-gaussian.md) (the posterior $q_\phi$, the prior $\pi$, the reparameterization trick) and [Part 7a §4](07a-jepa-two-streams-and-route-b.md) (where each sits in the two-stream wiring), and it reuses the Gaussian-density reminder from [Part 7 §1](07-route-b-variational-and-beyond-gaussian.md). Nothing else.
+Chapter 7 introduces two distributions over the outcome's latent and ties them with a KL term. [Companion 7a](07a-jepa-two-streams-and-route-b.md) shows where each of them sits in JEPA's two streams. Both take "minimize the KL between posterior and prior" as a known step. This page works that step out slowly: why the prior is learned, why the two distributions are pulled together, and where the formula for the KL term comes from. It assumes the vocabulary of chapter 7: the baseline $z_b$, the intervention $z_p$, the prior $\pi$ that the predictor returns, the posterior $q_\phi$ that also reads the real outcome, and the way a point is sampled from a Gaussian by scaling and shifting noise. Nothing else is needed.
 
-We answer the three questions in the order you would meet them: first *what the prior is*, then *why it must be coupled to the posterior*, then *the derivation of the coupling term itself*, covering both where it comes from (a lower bound) and what it evaluates to (the closed form).
+The three questions come in the order one meets them. First, what the prior is. Then, why it has to be coupled to the posterior. Last, the derivation of the coupling term itself: where it comes from, a lower bound on the probability of the data, and what it evaluates to, a closed formula for two Gaussians.
 
----
+## The learnable prior, and why not $\mathcal{N}(0, I)$
 
-## 1. The learnable prior, and why not $\mathcal{N}(0, I)$
+Chapter 7 works with two distributions over the outcome's latent $z$, the point on the map where the outcome lands. [Companion 7a](07a-jepa-two-streams-and-route-b.md) wires them into the architecture in its section *Route B's second change: a posterior that sees the outcome*:
 
-Recall the two distributions over the outcome latent $z$, from [Part 7 §2](07-route-b-variational-and-beyond-gaussian.md) and the wiring in [Part 7a §4](07a-jepa-two-streams-and-route-b.md):
+- the **prior** $\pi(z \mid z_b, z_p) = \mathcal{N}(\mu_\pi, \mathrm{diag}(\sigma_\pi^2))$ is what the **predictor** $g_\phi$ returns. It depends only on the baseline $z_b$ and the intervention $z_p$, and it is what one samples at **generation**, when no outcome exists. Here $\mu_\pi$ is its center and $\sigma_\pi$ holds one standard deviation per coordinate.
+- the **posterior** $q_\phi(z \mid z_b, z_p, x_{\mathrm{out}})$ is returned by a **second network** that also reads the real outcome $x_{\mathrm{out}}$. It exists only during training, because only then is there an outcome to read. Its center and spread are written $\mu_q$ and $\sigma_q$ on this page.
 
-- the **posterior** $q_\phi(z \mid z_b, z_p)$ is the predictor's training-time distribution, whose mean is pulled toward the EMA-encoded real outcome $z'$. It is allowed to be shaped by the outcome.
-- the **prior** $\pi(z \mid z_b, z_p)$ is what you sample from at **generation**, when no outcome exists. It depends only on the baseline $z_b$ and the condition $z_p$.
+The word doing quiet work is **conditional**. The prior takes $(z_b, z_p)$ as inputs and returns its own parameters $(\mu_\pi, \sigma_\pi)$. In Route B the network that does this is JEPA's predictor itself, and this is a natural fit: the predictor already reads the baseline and the intervention and never sees the outcome, which is exactly what a prior must do. It is the "prior" row of the table in the section *The full vector inventory: where each one is born* of [companion 7a](07a-jepa-two-streams-and-route-b.md). A prior that changes with its inputs is a real departure from the textbook VAE, and it is worth seeing why Route B needs it.
 
-The word doing quiet work is **conditional**: $\pi$ takes $(z_b, z_p)$ as inputs and emits its own parameters $(\mu_\pi, \sigma_\pi)$. Architecturally it is a small **prior network**, a sibling of the predictor that reads the same condition but, unlike the posterior, never sees the outcome (this is the "prior network" row of the [Part 7a §5 inventory](07a-jepa-two-streams-and-route-b.md)). That is a real departure from the textbook VAE, and it is worth seeing why.
+**The textbook choice is a fixed, unconditional standard normal.** In a plain VAE the prior is $p(z) = \mathcal{N}(0, I)$, a Gaussian centered at zero with the identity matrix $I$ as covariance. It has no parameters and no inputs, and it is the same unit Gaussian for every example. It is a fine default when the latent space is a generic code and one only wants *a* plausible sample. Route B, however, is **conditional**. The question is never "give me a plausible cell". It is "give me a plausible cell *given this baseline and this drug*". A single global $\mathcal{N}(0, I)$ cannot answer that. It has no slot for the condition, so by construction it would return the same cloud of outcomes whichever drug one asked about.
 
-**The textbook choice is a fixed, unconditional standard normal.** In a vanilla VAE the prior is simply $p(z) = \mathcal{N}(0, I)$, with no parameters, no inputs, and the same unit Gaussian for every example. It is a fine default when the latent space is a generic "code" and you only want *a* plausible sample. But Route B is **conditional**: the question is never "give me a plausible cell," it is "give me a plausible cell *given this baseline and this drug*." A single global $\mathcal{N}(0, I)$ cannot answer that. It has no slot for the condition, so by construction it would hand you the same outcome cloud regardless of which drug you asked about.
+Picture it concretely. Take two interventions on the same cell: a strong differentiation drug that drives the cell to a sharply different state, and a vehicle control that barely moves it. The cloud of plausible outcomes for the first lies far from the baseline and may have several peaks. For the second it sits almost on top of the baseline. A fixed $\mathcal{N}(0, I)$ describes neither, since it is a generic blob in latent space with no memory of the condition. A **learnable conditional prior** can place a *different* cloud for each $(z_b, z_p)$: near the baseline for the control, far away and wide for the differentiation drug. That is the capability that $\mathcal{N}(0, I)$ structurally lacks.
 
-Picture it concretely. Two interventions on the same cell: a strong differentiation drug that drives the cell to a sharply different state, and a vehicle control that barely moves it. The *plausible-outcome cloud* for the first is far from the baseline and possibly multimodal; for the second it sits almost on top of the baseline. A fixed $\mathcal{N}(0, I)$ describes neither. It is a generic blob in latent space with no memory of the condition. A **learnable conditional prior** can place a *different* cloud for each $(z_b, z_p)$: near the baseline for the control, far and wide for the differentiation drug. That is the capability $\mathcal{N}(0, I)$ structurally lacks.
+It helps to see the choice as a dial with three settings, from least to most expressive:
 
-> **The dial of priors: three settings.** It helps to see the choice as a dial, from least to most expressive.
->
-> | prior | inputs | what it can express | where it fits |
-> |---|---|---|---|
-> | **fixed** $\mathcal{N}(0, I)$ | none | one generic latent cloud, same for all | the textbook VAE; fine for *unconditional* generation |
-> | **learnable unconditional** $\mathcal{N}(\mu_\pi, \sigma_\pi)$ | none (but fit to data) | one cloud, shaped to the actual marginal of latents | a better-calibrated unconditional prior |
-> | **learnable conditional** $\pi(z \mid z_b, z_p)$ | the condition | a *different* cloud per condition | **Route B**: generation *given* an intervention |
->
-> Route B sits at the bottom row because the whole point is conditioning. (And once you let the prior be conditional, the next question is how *expressive* its shape may be: a Gaussian, a mixture, or a flow. That question is exactly the [expressive-posterior ladder](07-route-b-variational-and-beyond-gaussian.md) and the [conditional flow prior](09-conditional-flow-prior.md). This chapter stays on the Gaussian rung; the *learnability* and the *conditioning* are the point here, not the shape.)
+| prior | inputs | what it can express | where it fits |
+|---|---|---|---|
+| **fixed** $\mathcal{N}(0, I)$ | none | one generic latent cloud, the same for all examples | the textbook VAE, fine for *unconditional* generation |
+| **learnable unconditional** $\mathcal{N}(\mu_\pi, \mathrm{diag}(\sigma_\pi^2))$ | none, but its parameters are fit to data | one cloud, shaped to the actual spread of the latents | a better-calibrated unconditional prior |
+| **learnable conditional** $\pi(z \mid z_b, z_p)$ | the baseline and the intervention | a *different* cloud for each condition | **Route B**: generation *given* an intervention |
 
-So: the prior is learnable and conditional because generation needs an outcome-blind, condition-aware distribution to sample from, and a fixed unit Gaussian is neither condition-aware nor fit to the data. It lives in the same online stream as the predictor, drawn as a separate head in the [Part 7a §4 generation diagram](07a-jepa-two-streams-and-route-b.md). What we have *not* yet explained is why it should be tied to the posterior at all. Why not just learn the prior directly and ignore $q_\phi$? That is the next question, and it is the heart of the matter.
+Route B sits in the bottom row, because conditioning is the whole point. Once the prior is allowed to be conditional, the next question is how *expressive* its shape may be: a Gaussian, a mixture or a flow. That question is the ladder of distributions in the section *One peak is not enough* of [chapter 7](07-route-b-variational-and-beyond-gaussian.md), and it ends at the [conditional flow prior](09-conditional-flow-prior.md) of chapter 9. This page stays on the Gaussian rung, because what matters here is that the prior is learned and conditional, not its shape.
 
----
+So the prior is learnable and conditional because generation needs a distribution to sample from that is blind to the outcome and aware of the condition, and a fixed unit Gaussian is neither aware of the condition nor fit to the data. It lives in the online stream, as the predictor's output. What has not yet been explained is why it should be tied to the posterior at all. Why not learn the prior directly and leave $q_\phi$ out? That is the next question, and it is the heart of the matter.
 
-## 2. Why the posterior must stay close to the prior
+## Why the posterior must stay close to the prior
 
-This is the step that tends to stay mysterious, so we will give it twice: once as a concrete train/test story you can picture, and once as the principle it is an instance of.
+The answer comes twice: once as a concrete story about training and generation, and once as the principle that story is an instance of.
 
-### 2.1 The operational reason: train and test must see the same latents
+### The operational reason: training and generation must see the same latents
 
-Look carefully at *which distribution feeds the decoder at each phase*, because the asymmetry is the whole story.
+Look closely at *which distribution feeds the decoder at each phase*, because the asymmetry carries the whole argument.
 
-- **At training**, you have the real outcome. You sample the latent from the **posterior** $\hat z \sim q_\phi(z \mid z_b, z_p)$, the outcome-aware cloud, and decode it, and the decoder learns to turn *those* latents into the right data. So the decoder is trained on **posterior samples**.
-- **At generation**, the outcome is gone. You sample from the **prior** $\hat z \sim \pi(z \mid z_b, z_p)$, the outcome-blind cloud, and decode that.
+- **During training**, the real outcome is available. The latent is sampled from the **posterior**, $\hat z \sim q_\phi(z \mid z_b, z_p, x_{\mathrm{out}})$, the cloud that has seen the outcome, and decoded. The decoder learns to turn *those* latents into the right data. So the decoder is trained on **posterior samples**.
+- **At generation**, the outcome is gone and the posterior cannot run. The latent is sampled from the **prior**, $\hat z \sim \pi(z \mid z_b, z_p)$, the cloud that is blind to the outcome, and decoded.
 
-Now the trap is visible. The decoder only ever *learned* on latents drawn from the posterior. If the prior places its cloud somewhere *else*, with a different center or a different spread, then at generation you are feeding the decoder latents from a region it was never trained on. The decoder is being asked to extrapolate, and it will produce garbage: blurry, off-condition, or simply wrong outcomes. **The decoder's competence is only as wide as the latent region it saw in training, and that region is defined by the posterior.**
+The decoder has only ever *learned* on latents drawn from the posterior. If the prior places its cloud somewhere else, with a different center or a different spread, then generation feeds the decoder latents from a region it was never trained on. The decoder is asked to extrapolate, and the outcomes it produces are blurry, off-condition or simply wrong. **The decoder is competent only over the region of latent space it saw in training, and that region is set by the posterior.**
 
-The KL term $\mathrm{KL}(q_\phi \Vert \pi)$ is the fix: it *pulls the prior to overlap the posterior*, so that the cloud you sample at test sits where the cloud you trained on sits. Train-time and test-time latents come from the same place, and the decoder is asked, at generation, only what it was taught.
+The KL term $\mathrm{KL}(q_\phi \Vert \pi)$ closes this gap. It pulls the two clouds together, so that the cloud sampled at generation sits where the cloud used in training sits. The latents of training and of generation then come from the same place, and at generation the decoder is asked only what it was taught.
 
 ```mermaid
 flowchart TB
     subgraph BAD["without the coupling"]
       QB["posterior cloud<br/>(decoder trained here)"]
-      PB["prior cloud<br/>(sampled at test — elsewhere)"]
-      PB -. "test latents land off-distribution<br/>→ decoder extrapolates → garbage" .-> QB
+      PB["prior cloud<br/>(sampled at generation, elsewhere)"]
+      PB -. "latents land where the decoder was never trained<br/>→ decoder extrapolates → wrong outcomes" .-> QB
     end
     subgraph GOOD["with KL(q ‖ π) minimized"]
       QG["posterior cloud"]
-      PG["prior cloud — pulled to overlap"]
-      PG -- "test latents land where the decoder was trained" --- QG
+      PG["prior cloud, pulled to overlap"]
+      PG -- "latents land where the decoder was trained" --- QG
     end
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
@@ -68,109 +64,103 @@ flowchart TB
     class QG,PG accent;
 ```
 
-That is the demystified version: **the KL is a train/test consistency constraint.** It is not a vague "regularizer that keeps things smooth"; it has a precise job: make the distribution you *sample* at generation agree with the distribution you *decoded from* in training, so the decoder is never surprised.
+In this reading **the KL is a consistency constraint between training and generation.** It is not a vague regularizer that keeps things smooth. Its job is precise: make the distribution that is *sampled* at generation agree with the distribution that was *decoded from* in training, so that the decoder is never surprised. This is also how the prior learns its width. When many different outcomes follow the same baseline and intervention, the posteriors for those outcomes spread out, and the prior has to widen to cover them.
 
-### 2.2 The principled reason: it falls out of a lower bound
+### The principled reason: it follows from a lower bound
 
-The operational story explains *why you would want* the prior and posterior aligned. The deeper fact is that you do not have to *impose* the KL by hand at all. It **falls out automatically** the moment you write down the right training objective. That objective is a **variational lower bound**, and we derive it in §3. The one-sentence preview: trying to maximize the probability the model assigns to the *real* outcome forces exactly two terms, "decode the latent well" and "keep the posterior close to the prior." So the KL is not bolted on; it is *half of the only honest objective there is*.
+The operational story explains *why one would want* the prior and the posterior aligned. The deeper fact is that the KL does not have to be imposed by hand. It **follows directly** from writing down the natural training objective, a **variational lower bound** on the probability of the data, which the next section derives. In brief: trying to make the real outcome as probable as possible under the model produces exactly two terms, "decode the latent well" and "keep the posterior close to the prior". The KL is not an added extra. It is half of the objective that follows from asking for likely data.
 
-> **The bottleneck reading, in one breath.** There is a third, complementary intuition worth knowing. The KL measures, in **nats**, how much information the posterior spends moving away from the prior. Penalizing it makes the latent a *limited-capacity channel*: the posterior may only deviate from the prior as much as it can "pay for" by decoding the data better. Too small a KL weight and the posterior over-uses the channel (memorizing, poor generation); too large and the posterior is crushed onto the prior and **ignores its input**. This is the **posterior collapse** failure [Part 7 §2](07-route-b-variational-and-beyond-gaussian.md) flagged as the cost of $\lambda_{\text{kl}}$ being too high. The KL weight is the knob on that channel's width.
+> **The bottleneck reading.** A third, complementary intuition is worth knowing. The KL measures, in **nats**, the units of information that come from using the natural logarithm, how much information the posterior spends moving away from the prior. Penalizing it turns the latent into a *channel of limited capacity*: the posterior may deviate from the prior only as far as it can pay for by decoding the data better. With too small a KL weight the posterior uses the channel too freely, memorizing individual outcomes, and generation from the prior suffers. With too large a weight the posterior is pressed onto the prior and **ignores the outcome it reads**. This is **posterior collapse**, the failure that the section *Learning the right spread* of [chapter 7](07-route-b-variational-and-beyond-gaussian.md) describes for a large $\lambda_{\mathrm{kl}}$: the posterior stops telling outcomes apart, because the cheapest way to agree with the prior is to say nothing. The KL weight is the knob that sets the channel's width.
 
----
+## Where the KL term comes from: the variational lower bound
 
-## 3. Where the KL term comes from: the variational lower bound
-
-Now the derivation that makes §2.2 precise. The goal of a generative model is to make the **real data probable**: for an outcome $x$ (the real perturbed cell) under condition $c = (z_b, z_p)$, we want to maximize the conditional likelihood $\log p(x \mid c)$. The model produces $x$ through a latent: sample $z$ from the prior $\pi(z \mid c)$, then decode with $p_\omega(x \mid z)$ (the [Part 6](06-route-a-latent-decoder-head.md) decoder, weights $\omega$). So the quantity we actually want is the marginal over the latent,
+This section makes the principled reason precise. To keep the formulas short, write $s = (z_b, z_p)$ for the **setup**, the baseline together with the intervention, and $x$ for the real outcome $x_{\mathrm{out}}$, the perturbed cell. The goal of a generative model is to make the **real data probable**, so we want to maximize the conditional log-likelihood $\log p(x \mid s)$. The model produces $x$ through a latent. It samples $z$ from the prior $\pi(z \mid s)$ and then decodes it with $p_\omega(x \mid z)$, the distribution over data that the decoder of [chapter 6](06-route-a-latent-decoder-head.md), with weights $\omega$, returns for a latent $z$. So the quantity we want is an average over all latents,
 
 $$
-\log p(x \mid c) = \log \int p_\omega(x \mid z)  \pi(z \mid c)  dz.
+\log p(x \mid s) = \log \int p_\omega(x \mid z) \pi(z \mid s) \mathrm{d}z.
 $$
 
-That integral is intractable because it averages the decoder over *every* latent. The variational trick is to introduce the posterior $q_\phi(z \mid c)$ (the outcome-aware cloud; in the fully variational form it also reads $z'$) and use it as an importance weight. Multiply and divide by $q_\phi$ inside the integral, recognize an expectation over $q_\phi$, and apply **Jensen's inequality** ($\log$ of an average is at least the average of the $\log$, because $\log$ is concave):
+That integral is intractable, because it averages the decoder over *every* latent, and almost all of them explain $x$ poorly. The variational idea is to bring in the posterior $q_\phi(z \mid s, x)$, which reads the outcome and so can concentrate on the latents that do explain it, and to use it as an importance weight. Multiply and divide by $q_\phi$ inside the integral, recognize an expectation under $q_\phi$, and apply **Jensen's inequality**: because $\log$ is concave, the $\log$ of an average is at least the average of the $\log$. Writing $\mathbb{E}_{q_\phi}$ for the average over $z \sim q_\phi(z \mid s, x)$,
 
 $$
-\log p(x \mid c) = \log  \mathbb{E}_{q_\phi}\left[ \frac{p_\omega(x \mid z)  \pi(z \mid c)}{q_\phi(z \mid c)} \right] \ \ge\ \mathbb{E}_{q_\phi}\big[\log p_\omega(x \mid z)\big] + \mathbb{E}_{q_\phi}\left[\log \frac{\pi(z \mid c)}{q_\phi(z \mid c)}\right].
+\log p(x \mid s) = \log \mathbb{E}_{q_\phi}\left[ \frac{p_\omega(x \mid z) \pi(z \mid s)}{q_\phi(z \mid s, x)} \right] \ge \mathbb{E}_{q_\phi}\big[\log p_\omega(x \mid z)\big] + \mathbb{E}_{q_\phi}\left[\log \frac{\pi(z \mid s)}{q_\phi(z \mid s, x)}\right].
 $$
 
 The second expectation is, by definition, the **negative** KL divergence from $q_\phi$ to $\pi$. So the bound reads
 
 $$
-\log p(x \mid c) \ \ge\ \underbrace{\mathbb{E}_{q_\phi}\big[\log p_\omega(x \mid z)\big]}_{\text{decode the real data well}} \ -\ \underbrace{\mathrm{KL}\big(q_\phi(z \mid c)  \Vert  \pi(z \mid c)\big)}_{\text{posterior close to prior}} \ =:\ \text{ELBO}.
+\log p(x \mid s) \ge \underbrace{\mathbb{E}_{q_\phi}\big[\log p_\omega(x \mid z)\big]}_{\text{decode the real data well}} - \underbrace{\mathrm{KL}\big(q_\phi(z \mid s, x) \Vert \pi(z \mid s)\big)}_{\text{posterior close to prior}} =: \mathrm{ELBO}.
 $$
 
-This is the **evidence lower bound (ELBO)**. Read the two terms: the first rewards a posterior whose samples the decoder can turn back into the real $x$; the second penalizes a posterior that strays from the prior. Maximizing the ELBO maximizes (a lower bound on) the data likelihood, and it is *the* objective, not a heuristic.
+This is the **evidence lower bound**, or ELBO. The first term rewards a posterior whose samples the decoder can turn back into the real $x$. The second penalizes a posterior that strays from the prior. Maximizing the ELBO maximizes a lower bound on the likelihood of the data, which makes it the objective itself rather than a heuristic.
 
-Flip the sign to get a loss to minimize, and the two generative terms of Route B appear exactly:
+The bound also explains why the posterior is given the outcome. It holds for any distribution $q_\phi$, and the amount by which it falls short is exactly $\mathrm{KL}\big(q_\phi(z \mid s, x) \Vert p(z \mid x, s)\big)$, where $p(z \mid x, s) = p_\omega(x \mid z) \pi(z \mid s) / p(x \mid s)$ is the model's exact posterior. That exact posterior depends on $x$. A $q_\phi$ that can read $x$ is able to approach it and make the bound tight, while one that could not read $x$ would leave a gap however well it was trained.
+
+Flip the sign to get a loss to minimize, and the two generative terms of Route B appear:
 
 $$
--\text{ELBO} \ =\ \underbrace{- \mathbb{E}_{q_\phi}\big[\log p_\omega(x \mid z)\big]}_{\mathcal{L}_{\text{decode}}} \ +\ \underbrace{\mathrm{KL}\big(q_\phi \Vert \pi\big)}_{\mathcal{L}_{\text{KL}}}.
+-\mathrm{ELBO} = \underbrace{- \mathbb{E}_{q_\phi}\big[\log p_\omega(x \mid z)\big]}_{\mathcal{L}_{\mathrm{decode}}} + \underbrace{\mathrm{KL}\big(q_\phi \Vert \pi\big)}_{\mathcal{L}_{\mathrm{KL}}}.
 $$
 
-The decoder term $\mathcal{L}_{\text{decode}}$ is the negative log-likelihood from [Part 6](06-route-a-latent-decoder-head.md) (the NB/ZINB count loss, or the pixel BCE); the KL term is the coupling. **Neither was invented: both are forced by the single act of lower-bounding $\log p(x \mid c)$.** That is the precise sense of §2.2: the KL is half of the only honest objective.
+The decoder term $\mathcal{L}_{\mathrm{decode}}$ is the negative log-likelihood of the decoder's distribution: for gene counts, the negative-binomial loss derived in [companion 6b](06b-the-count-likelihood.md), and for pixels, the binary cross-entropy of chapter 3. The KL term $\mathcal{L}_{\mathrm{KL}}$ is the coupling. **Neither is invented: both follow from the single act of lower-bounding $\log p(x \mid s)$.** That is the precise sense in which the KL is half of the objective.
 
-> **How does $\mathcal{L}_{\text{predict}}$ fit?** The ELBO yields two terms (decode and KL), but the [Part 7 §5](07-route-b-variational-and-beyond-gaussian.md) loss has *three*. The extra one, $\mathcal{L}_{\text{predict}} = \lVert \mu_\phi - \mathrm{sg}(z') \rVert^2$, is **not** part of the ELBO; it is JEPA's own representation-space anchor, layered on top. Its jobs are to keep the representation strong (it *is* vanilla JEPA's loss) and to directly supervise the posterior mean onto the encoded real outcome $z'$, which stabilizes training and is precisely what makes this a *JEPA*-grounded model rather than a plain conditional VAE. So: two terms from the variational bound (the generative content), one term from JEPA (the representation content). That is exactly the [Part 7 §5](07-route-b-variational-and-beyond-gaussian.md) split of rep-space backbone + G1 coupling + G2 decode.
+> **Where $\mathcal{L}_{\mathrm{predict}}$ fits.** The ELBO yields two terms, decode and KL, while the loss in the section *Learning the right spread* of [chapter 7](07-route-b-variational-and-beyond-gaussian.md) has *three*. The extra one, $\mathcal{L}_{\mathrm{predict}} = \lVert \mu_\pi - \mathrm{sg}(z') \rVert^2$, is **not** part of the ELBO. Here $z' = f_{\bar\theta}(x_{\mathrm{out}})$ is the real outcome encoded by JEPA's slowly moving target encoder, and $\mathrm{sg}$ is the stop-gradient that holds it fixed. This term is JEPA's own loss in representation space, added on top of the bound. It has two jobs. It keeps the map meaningful, since it *is* JEPA's prediction loss. And it gives the prior's center, the predictor's output, a direct target: the encoded real outcome. That direct target is what makes this a model grounded in JEPA rather than a plain conditional VAE. So two terms come from the variational bound and carry the generative content, and one term comes from JEPA and carries the representation. This matches the three jobs in chapter 7's table: the prediction term keeps the map meaningful, the KL term gives the right spread, and the decoder term reaches the data.
 
-With the bound established, one task remains: the KL is still written abstractly. For diagonal Gaussians it has a clean closed form, and deriving it is the last step.
+With the bound established, one task remains. The KL is still written abstractly, and for two Gaussians with a separate spread per coordinate it has a clean closed form. Deriving it is the last step.
 
----
+## The closed-form KL between two diagonal Gaussians
 
-## 4. The closed-form KL between two diagonal Gaussians
-
-The KL is defined as an expectation under $q$ of the log-ratio,
+The KL divergence is defined as the average, under $q$, of the log-ratio of the two densities:
 
 $$
 \mathrm{KL}(q \Vert \pi) = \mathbb{E}_{q}\big[\log q(z) - \log \pi(z)\big].
 $$
 
-We evaluate it for two Gaussians and then lift to the diagonal multivariate case. Do **one dimension** first, with posterior $q = \mathcal{N}(\mu_q, \sigma_q^2)$ and prior $\pi = \mathcal{N}(\mu_p, \sigma_p^2)$. Recall the log-density of a 1-D Gaussian (the reminder from [Part 7 §1](07-route-b-variational-and-beyond-gaussian.md)):
+Do **one dimension** first, with posterior $q = \mathcal{N}(\mu_q, \sigma_q^2)$ and prior $\pi = \mathcal{N}(\mu_\pi, \sigma_\pi^2)$. The log-density of a one-dimensional Gaussian with center $\mu$ and variance $\sigma^2$ is
 
 $$
 \log \mathcal{N}(z \mid \mu, \sigma^2) = -\tfrac{1}{2}\log(2\pi\sigma^2) - \frac{(z - \mu)^2}{2\sigma^2}.
 $$
 
-Subtract the two log-densities and take the expectation under $q$. Two standard facts about a draw $z \sim q$ do all the work:
+In this formula, and only here, $\pi$ is the number $3.14159\ldots$, not the prior. It appears in both log-densities with the same coefficient and cancels in their difference.
 
-- $\mathbb{E}_{q}\big[(z - \mu_q)^2\big] = \sigma_q^2$, the posterior's own variance (this handles the $\log q$ part).
-- $\mathbb{E}_{q}\big[(z - \mu_p)^2\big] = \sigma_q^2 + (\mu_q - \mu_p)^2$, the variance plus the squared gap between the means (the bias–variance split; this handles the $\log \pi$ part).
+Subtract the two log-densities and take the average under $q$. Two standard facts about a draw $z \sim q$ do all the work:
+
+- $\mathbb{E}_{q}\big[(z - \mu_q)^2\big] = \sigma_q^2$, the posterior's own variance. This handles the $\log q$ part.
+- $\mathbb{E}_{q}\big[(z - \mu_\pi)^2\big] = \sigma_q^2 + (\mu_q - \mu_\pi)^2$, the variance plus the squared distance between the two centers. This is the familiar split of a mean squared distance into variance and squared bias, and it handles the $\log \pi$ part.
 
 Carry them through:
 
 $$
-\mathrm{KL}(q \Vert \pi) = \underbrace{\tfrac{1}{2}\log\frac{\sigma_p^2}{\sigma_q^2}}_{\text{from the two }\log(2\pi\sigma^2)\text{ terms}} \ -\ \underbrace{\frac{\mathbb{E}_q[(z-\mu_q)^2]}{2\sigma_q^2}}_{=  1/2} \ +\ \underbrace{\frac{\mathbb{E}_q[(z-\mu_p)^2]}{2\sigma_p^2}}_{=  (\sigma_q^2 + (\mu_q-\mu_p)^2)/(2\sigma_p^2)}.
+\mathrm{KL}(q \Vert \pi) = \underbrace{\tfrac{1}{2}\log\frac{\sigma_\pi^2}{\sigma_q^2}}_{\text{from the two }\log(2\pi\sigma^2)\text{ terms}} - \underbrace{\frac{\mathbb{E}_q[(z-\mu_q)^2]}{2\sigma_q^2}}_{= 1/2} + \underbrace{\frac{\mathbb{E}_q[(z-\mu_\pi)^2]}{2\sigma_\pi^2}}_{= (\sigma_q^2 + (\mu_q-\mu_\pi)^2)/(2\sigma_\pi^2)}.
 $$
 
-Collecting the pieces gives the single-dimension result:
+Collecting the pieces gives the result for one dimension:
 
 $$
-\mathrm{KL}(q \Vert \pi) = \log\frac{\sigma_p}{\sigma_q} + \frac{\sigma_q^2 + (\mu_q - \mu_p)^2}{2\sigma_p^2} - \frac{1}{2}.
+\mathrm{KL}(q \Vert \pi) = \log\frac{\sigma_\pi}{\sigma_q} + \frac{\sigma_q^2 + (\mu_q - \mu_\pi)^2}{2\sigma_\pi^2} - \frac{1}{2}.
 $$
 
-Because a **diagonal** Gaussian factorizes into independent per-dimension Gaussians, and KL **adds** across independent coordinates, the $D$-dimensional KL is just the sum of $D$ copies of the above. Substituting the Route B names (posterior $q = q_\phi$ with subscript $\phi$, prior $\pi$ with subscript $\pi$, coordinates $i = 1, \dots, D$) reproduces the [Part 7 §5](07-route-b-variational-and-beyond-gaussian.md) formula exactly:
+A **diagonal** Gaussian, one with a separate spread per coordinate and no correlations, factorizes into independent one-dimensional Gaussians, and the KL **adds up** across independent coordinates. So for a latent with $D$ coordinates, indexed by $i = 1, \dots, D$, the KL between the posterior $q_\phi$ and the prior $\pi$ is the sum of $D$ copies of the formula above:
 
 $$
-\mathcal{L}_{\text{KL}} = \sum_{i=1}^{D} \left[ \log\frac{\sigma_{\pi,i}}{\sigma_{\phi,i}} + \frac{\sigma_{\phi,i}^2 + (\mu_{\phi,i} - \mu_{\pi,i})^2}{2 \sigma_{\pi,i}^2} - \frac{1}{2} \right].
+\mathcal{L}_{\mathrm{KL}} = \sum_{i=1}^{D} \left[ \log\frac{\sigma_{\pi,i}}{\sigma_{q,i}} + \frac{\sigma_{q,i}^2 + (\mu_{q,i} - \mu_{\pi,i})^2}{2 \sigma_{\pi,i}^2} - \frac{1}{2} \right].
 $$
 
-**The textbook special case as a check.** Fix the prior to the standard normal, $\mu_{\pi,i} = 0$ and $\sigma_{\pi,i} = 1$ (the vanilla-VAE choice). Then $\log(\sigma_{\pi,i}/\sigma_{\phi,i}) = -\tfrac{1}{2}\log\sigma_{\phi,i}^2$, the denominators become 1, and each term collapses to
+This is the term that enters the Route B loss of chapter 7 with weight $\lambda_{\mathrm{kl}}$. Its gradient reaches both networks. It moves the posterior's center and spread toward the prior, and it moves the prior's center and spread, which are the predictor's outputs, toward the posterior.
+
+**The textbook special case serves as a check.** Fix the prior to the standard normal, $\mu_{\pi,i} = 0$ and $\sigma_{\pi,i} = 1$, as a plain VAE does. Then $\log(\sigma_{\pi,i}/\sigma_{q,i}) = -\tfrac{1}{2}\log\sigma_{q,i}^2$, the denominators become 1, and each term reduces to
 
 $$
-\tfrac{1}{2}\big(\sigma_{\phi,i}^2 + \mu_{\phi,i}^2 - 1 - \log\sigma_{\phi,i}^2\big),
+\tfrac{1}{2}\big(\sigma_{q,i}^2 + \mu_{q,i}^2 - 1 - \log\sigma_{q,i}^2\big),
 $$
 
-which is the familiar VAE KL quoted in [Part 7 §5](07-route-b-variational-and-beyond-gaussian.md). The general formula contains it as the $\mu_\pi = 0, \sigma_\pi = 1$ corner.
+which is the familiar KL term of a standard VAE. The general formula contains it as the corner $\mu_\pi = 0$, $\sigma_\pi = 1$.
 
-> **A 1-D numeric sanity check.** Take a posterior $\mathcal{N}(1,\ 0.5^2)$ against a standard-normal prior $\mathcal{N}(0, 1)$. The general formula: $\log(1/0.5) + (0.25 + 1)/(2 \cdot 1) - 0.5 = 0.693 + 0.625 - 0.5 = 0.818$ nats. The collapsed VAE formula: $\tfrac{1}{2}(0.25 + 1 - 1 - \log 0.25) = \tfrac{1}{2}(0.25 + 1.386) = 0.818$ nats. They agree, as they must, which is a small reassurance that the algebra and the special case line up.
+> **A numeric check in one dimension.** Take a posterior $\mathcal{N}(1, 0.5^2)$ against a standard-normal prior $\mathcal{N}(0, 1)$. The general formula gives $\log(1/0.5) + (0.25 + 1)/(2 \cdot 1) - 0.5 = 0.693 + 0.625 - 0.5 = 0.818$ nats. The reduced VAE formula gives $\tfrac{1}{2}(0.25 + 1 - 1 - \log 0.25) = \tfrac{1}{2}(0.25 + 1.386) = 0.818$ nats. They agree, as they must, which confirms that the algebra and the special case line up.
+
+With the prior and the KL worked out, the Route B loss of chapter 7 can be read for what it is: a variational lower bound, made of a decoder term and a KL term, placed on a backbone trained the JEPA way by the prediction term. Three terms do three jobs. The prior is the predictor's own output, conditioned on the baseline and the intervention, and the KL term, by tying it to a posterior that has seen the outcome, is what teaches it how wide the outcomes really spread.
 
 ---
 
-## 5. Recap: the three questions, answered
-
-- **What the learnable prior is.** A small **prior network** that reads the condition $(z_b, z_p)$ and emits a Gaussian $\mathcal{N}(\mu_\pi, \mathrm{diag}(\sigma_\pi^2))$ to sample at generation. It is **learnable and conditional**, not the fixed $\mathcal{N}(0, I)$ of a vanilla VAE, because generation must produce a *different* outcome cloud for each baseline-and-intervention, which a global unit Gaussian cannot. It lives in the online stream alongside the predictor ([Part 7a §4](07a-jepa-two-streams-and-route-b.md)).
-- **Why the posterior is held close to the prior.** Operationally, the decoder is trained on **posterior** samples but generation draws from the **prior**; the KL aligns the two clouds so test-time latents land where the decoder was taught. It is a train/test consistency constraint, not a vague regularizer. Principledly, the KL is not imposed at all: it *falls out* of lower-bounding the data likelihood.
-- **Where the KL term comes from.** Lower-bounding $\log p(x \mid c)$ with the posterior $q_\phi$ and Jensen's inequality yields the **ELBO** = (expected decode log-likelihood) $-$ KL$(q_\phi \Vert \pi)$; negating it gives $\mathcal{L}_{\text{decode}} + \mathcal{L}_{\text{KL}}$, and JEPA's $\mathcal{L}_{\text{predict}}$ rides on top as the representation anchor. The KL between two diagonal Gaussians has the per-dimension closed form derived in §4, with the standard-normal prior as a special case.
-
-With the prior and the KL no longer mysterious, the [Part 7 §5](07-route-b-variational-and-beyond-gaussian.md) loss reads as what it is: a variational lower bound (decode + KL) on a JEPA-pretrained backbone (predict), three terms doing three jobs.
-
----
-
-*Companion to [Part 7 §5: Route B](07-route-b-variational-and-beyond-gaussian.md). Architecture: [Part 7a](07a-jepa-two-streams-and-route-b.md). The decoder term: [Part 6](06-route-a-latent-decoder-head.md). Symbols: the [notation reference](notation.md).*
+*Back to [Part 7, Route B](07-route-b-variational-and-beyond-gaussian.md). Architecture: [7a, JEPA's two streams](07a-jepa-two-streams-and-route-b.md). Prior and posterior without any background assumed: [7c](07c-which-network-is-the-prior.md). The decoder term: [Part 6](06-route-a-latent-decoder-head.md) and [6b, the count likelihood](06b-the-count-likelihood.md). Symbols: the [notation reference](notation.md).*

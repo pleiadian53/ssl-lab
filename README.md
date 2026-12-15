@@ -84,7 +84,7 @@ flowchart LR
 
 ### 1 · Generative JEPA: make the representation sampleable
 
-The architecture is the one pictured above: a frozen JEPA encoder, a conditional flow prior that samples latents given an intervention, and a decoder matched to the data's likelihood. A [design-space survey](docs/generative_jepa/index.md) maps four routes to a generative JEPA and explains why the lab chose this one. The unconditional version is verified end to end, with a rich latent and genuinely novel samples. The method does not depend on the modality, so each application is a data adapter:
+The architecture is the one pictured above: a frozen JEPA encoder, a conditional flow prior that samples latents given an intervention, and a decoder matched to the data's likelihood. The [Generative JEPA series](docs/generative_jepa/index.md) maps four routes to a generative JEPA, explains why the lab chose this one, and ends with planning: JEPA's predictor used as a world model to choose a sequence of actions. The unconditional version is verified end to end, with a rich latent and genuinely novel samples. The method does not depend on the modality, so each application is a data adapter:
 
 | Application | What the model generates | Status |
 |---|---|---|

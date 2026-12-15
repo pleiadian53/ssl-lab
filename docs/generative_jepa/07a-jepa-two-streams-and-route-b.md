@@ -1,72 +1,70 @@
 # Part 7a — JEPA from scratch, rebuilt for Route B: where every latent comes from
 
-*A companion to [Part 7](07-route-b-variational-and-beyond-gaussian.md) for readers who want the architecture spelled out. We rebuild JEPA's two streams from the ground up, then add Route B's machinery one change at a time, tracking every latent vector ($z_b$, $z_p$, $z'$, $\mu$, $\sigma$, $\hat z$) to exactly where it is produced and what job it does.*
+*A close-up of the architecture behind [chapter 7](07-route-b-variational-and-beyond-gaussian.md). It rebuilds JEPA's two streams from the ground up, adds Route B one change at a time, and follows every vector to the network that produces it.*
 
-> **Why this chapter exists.** [Part 7](07-route-b-variational-and-beyond-gaussian.md) makes the *conceptual* case for Route B; its diagrams stay abstract. But the architecture is where confusion lives: Route B layers a conditional-VAE structure onto JEPA's two-stream design, and suddenly there are several latent vectors (a baseline, a condition, an outcome, a mean, a spread, a sample), and it is not obvious which stream produces which. This chapter is the wiring diagram. We assume only [Part 1](01-the-jepa-encoder.md)'s "predict embeddings, not pixels" idea and build the rest from scratch.
+Route B places the structure of a conditional variational autoencoder on top of JEPA's two-stream design. Once it is in place there are several vectors in play: a baseline, an intervention, an outcome, a center and a spread for the prior, a center and a spread for the posterior, and a sampled point. Chapter 7 explains what each of them is for. This page is the wiring diagram, and it shows which stream and which network produces each one. It assumes only the idea of [chapter 1](01-the-jepa-encoder.md), that JEPA predicts embeddings instead of pixels, and builds the rest from scratch.
 
-The plan is strict buildup. First **vanilla JEPA**, the two streams, with nothing generative about it. Then the **reframe** that turns the prediction target from "a masked region" into "a different observation." This alone introduces $z_b$, $z_p$, and $z'$. Then comes **Route B's one change**: emit a distribution instead of a point. That introduces $\mu$, $\sigma$, and the sampled $\hat z$. By the end you will have a single table saying where each vector is born and which stream it lives in.
+The page builds up in order. First comes **vanilla JEPA**, the two streams, with nothing generative about them. Then comes the **reframe** that turns the prediction target from a hidden region of the same input into a different observation. This alone introduces $z_b$, $z_p$ and $z'$. Then come **Route B's two changes**. The predictor returns a distribution instead of a point, which introduces the prior's center $\mu_\pi$ and spread $\sigma_\pi$ and the sampled point $\hat z$. And a second network, the posterior, reads the real outcome during training. By the end there is a single table saying where each vector is born and which stream it lives in.
 
----
+## Vanilla JEPA: the two streams, precisely
 
-## 1. Vanilla JEPA: the two streams, precisely
+JEPA learns by **predicting the embedding of a hidden part of an input from the embedding of the visible part**, entirely in the latent space and without ever reconstructing pixels. A model trained this way could cheat by mapping everything to one constant vector, which makes every prediction perfect and the map worthless. To prevent this, JEPA uses an **asymmetric two-stream** design.
 
-JEPA learns by **predicting the representation of a held-out part of an input from the representation of the visible part**, entirely in latent space and never reconstructing pixels. To do that without the model cheating (collapsing everything to a constant), it uses an **asymmetric two-stream** design.
+**The online stream**, also called the context stream, is fully trainable and has two parts:
 
-**The online (context) stream** is fully trainable and has two parts:
+- an **encoder** $f_\theta$, with weights $\theta$, that maps the *visible* part of the input to a representation;
+- a **predictor** $g_\phi$, with weights $\phi$, that takes the context representation together with a *query* saying which hidden part to predict, and returns a **predicted representation** of that hidden part.
 
-- an **encoder** $f_\theta$ (weights $\theta$) that maps the *visible* part of the input to a representation;
-- a **predictor** $g_\phi$ (weights $\phi$) that takes the context representation, plus a *query* saying which held-out part to predict, and outputs a **predicted representation** of that held-out part.
+**The target stream** is not trained by gradient. It has one part:
 
-**The target stream** is *not* trainable by gradient. It has one part:
+- a **target encoder** $f_{\bar\theta}$, with weights $\bar\theta$, that reads the input and supplies the representation of the hidden part. That is the whole target stream.
 
-- a single **target encoder** $f_{\bar\theta}$ that maps the *held-out* part of the input to its representation. That is the whole target stream.
+Three properties make the design work, and they are the ones most easily gotten wrong:
 
-Three properties make this work, and they are the things most easily gotten wrong:
+- **The target encoder is a running average of the online encoder.** Its weights are not learned directly. They follow the online encoder's weights as an exponential moving average (EMA), $\bar\theta \leftarrow m \bar\theta + (1-m)\theta$, with a momentum $m$ close to 1. An EMA is a running average that moves a little toward the new value at every step. Applied to weights, it gives a stable copy of the encoder that drifts slowly a few steps behind.
+- **There is no predictor on the target stream.** Only the online side predicts, and the target side only encodes. If both sides were symmetric and trainable, the easiest way to make two representations match would be to make both constant, a failure called **representation collapse**. The asymmetry, together with the stop-gradient below, is what blocks it.
+- **The target is held fixed by a stop-gradient.** The target representation is treated as a fixed goal, and no gradient flows back into $f_{\bar\theta}$. This is written $\mathrm{sg}(\cdot)$.
 
-- **The target encoder is an EMA copy of the online *encoder*.** Its weights are not learned directly; they are a slow exponential moving average of the online encoder's weights, $\bar\theta \leftarrow \tau \bar\theta + (1-\tau)\theta$ with $\tau$ close to 1. It "follows" the online encoder a few steps behind. (Reminder: an EMA is just a running average that updates a little toward the new value each step; here it averages weights, giving a stable, slowly-drifting copy.)
-- **There is no predictor on the target stream.** The asymmetry is the point: only the online side predicts, and the target side just encodes. (If both sides were symmetric and trainable, the easiest way to make two representations match is to make them both constant, a failure mode known as **representation collapse**. The asymmetry here, together with the stop-gradient below, is what blocks it.)
-- **Stop-gradient on the target.** The target representation is treated as a fixed goalpost: no gradient flows back into $f_{\bar\theta}$. We write this $\mathrm{sg}(\cdot)$.
-
-The training objective is then just "predicted target representation should match the actual target representation," measured in latent space:
+The training objective asks the predicted representation to match the actual target representation, measured in the latent space. With a squared distance it reads
 
 $$
-\mathcal{L}_{\text{JEPA}} = \big\lVert g_\phi(f_\theta(\text{visible}),\ \text{query}) - \mathrm{sg}\big(f_{\bar\theta}(\text{held-out})\big) \big\rVert^2.
+\mathcal{L}_{\mathrm{JEPA}} = \big\lVert g_\phi(f_\theta(\text{visible}), \text{query}) - \mathrm{sg}\big(f_{\bar\theta}(\text{held-out})\big) \big\rVert^2.
 $$
+
+Chapter 1 uses SmoothL1, a distance that behaves like the squared error for small differences, and the choice does not change any of the roles traced here.
 
 ```mermaid
 flowchart LR
-    subgraph ON["online (context) stream — trainable"]
+    subgraph ON["online stream: trainable"]
       VIS["visible part"] --> ENC["encoder f_θ"] --> CR["context rep"]
       CR --> PRED["predictor g_φ (+ query)"] --> ZHAT["predicted rep ẑ"]
     end
-    subgraph TG["target stream — EMA, stop-grad"]
+    subgraph TG["target stream: EMA, stop-grad"]
       HELD["held-out part"] --> TENC["target encoder f_θ̄<br/>(EMA of f_θ)"] --> ZT["target rep z′"]
     end
-    ZHAT -. "match (latent MSE)" .-> ZT
+    ZHAT -. "match (latent distance)" .-> ZT
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
     class ENC,PRED,TENC accent;
     class VIS,CR,ZHAT,HELD,ZT io;
 ```
 
-So in vanilla JEPA there are exactly two representations of interest: the predictor's output $\hat z$ (online), and the EMA target's output $z'$ (target stream). The loss pulls the first toward the second. (An aside on the "projector" some implementations add: a small MLP head placed after the encoder, on both streams, before the predictor/loss. It is a useful empirical trick but inessential to the roles we are tracking, so we fold it into the encoder and do not draw it separately.)
+So in vanilla JEPA there are exactly two representations of interest: the predictor's output $\hat z$ in the online stream, and the target encoder's output $z'$ in the target stream. The loss pulls the first toward the second. Some implementations also add a **projector**, a small network placed after the encoder on both streams before the predictor and the loss. It is a useful empirical device and plays no part in the roles traced here, so it is folded into the encoder and not drawn separately.
 
-> **Hold onto this shape:** *a latent now → a predictor → a predicted latent; an EMA-encoded goalpost; match them.* Everything Route B does is keep this shape and change what plays the role of "now," "goalpost," and "predict."
+> **Keep this shape in mind:** a latent for the present, a predictor, a predicted latent, a slowly moving goal encoded by the EMA copy, and a loss that matches them. Route B keeps this shape and changes what plays the roles of the present, the goal and the prediction.
 
----
+## The reframe: the target becomes a different observation
 
-## 2. The reframe: the target becomes a *different observation*
+One conceptual move turns JEPA toward generation, and it introduces three of the vectors at once.
 
-Here is the single conceptual move that turns JEPA toward generation, and it introduces three of our vectors at once.
+In vanilla JEPA the hidden target is *one or more masked regions of the same input*: a set of hidden patches of the same image, usually several regions rather than a single patch. The [note on target selection](QA/jepa-target-selection-and-coverage.md) explains how many regions there are, how they are chosen, and whether the visible and hidden sets together cover the whole image. For a **conditional generative** task the target becomes a *different observation*. Given a **baseline** and an **intervention applied to it**, the model predicts the **outcome**. In the running biology example, the baseline is a control cell $x_b$, the intervention is a drug or a gene $p$, and the outcome is a perturbed cell $x_{\mathrm{out}}$.
 
-In vanilla JEPA, the held-out "target" is *one or more masked regions of the same input*: a held-out set of patches of the same image (usually several regions, not a single patch; the [Q&A on target selection](QA/jepa-target-selection-and-coverage.md) unpacks how many, how they are chosen, and whether the visible and held-out sets cover the whole image). For a **conditional generative** task it becomes a *different observation entirely*: given a **baseline** and a **perturbation applied to it**, predict the **outcome**. In the running biology example: baseline = a control cell $x_b$, perturbation = a drug $p$, outcome = the perturbed cell $x_{\text{out}}$.
+Read the two streams again with this new target, and the vectors appear:
 
-Re-read the two streams with this new target and the vectors fall out:
+- **The online stream now carries two inputs.** It encodes the baseline, $z_b = f_\theta(x_b)$, and it embeds the intervention, $z_p = e(p)$, where $e$ is a small learned table or network for the identity of the intervention, such as a drug or a knocked-out gene. The predictor's query is no longer a position. It is the condition, so the predictor takes the pair, $g_\phi(z_b, z_p)$. The two inputs come from different mechanisms, the encoder for the state and a learned embedding for the intervention, and they are trained differently. The [note on condition embeddings](QA/condition-embedding-where-it-comes-from.md) explains where $e$ comes from and whether it is learned within JEPA.
+- **The target stream encodes the actual outcome.** The EMA target encoder reads the real perturbed cell, $z' = f_{\bar\theta}(x_{\mathrm{out}})$, under a stop-gradient. This is the goal: what the cell actually became, written as a point on the map.
 
-- **Online stream now carries two inputs.** It encodes the baseline, $z_b = f_\theta(x_b)$, and it embeds the perturbation, $z_p = e(p)$, where $e$ is a small learned embedding of the intervention identity (a drug, a knocked-out gene). The predictor's "query" is no longer a position; it is the condition. So the predictor consumes the pair: $g_\phi(z_b, z_p)$. (These two are produced by *different* mechanisms, namely the encoder for the state and a learned embedding for the intervention, and are trained differently; the [Q&A on the condition embedding](QA/condition-embedding-where-it-comes-from.md) unpacks where $e$ comes from and whether it is learned within JEPA.)
-- **Target stream encodes the *actual outcome*.** The EMA target encoder reads the real perturbed cell: $z' = f_{\bar\theta}(x_{\text{out}})$, stop-grad. This is the goalpost: "what the cell actually became," in representation space.
-
-Still deterministic, the model is now "conditional JEPA": predict the outcome latent from baseline + condition, and match the EMA-encoded real outcome.
+The model is still deterministic. It is now a conditional JEPA, which predicts the outcome's latent from the baseline and the condition and matches it to the EMA-encoded real outcome:
 
 $$
 \hat z = g_\phi(z_b, z_p), \qquad \mathcal{L} = \big\lVert \hat z - \mathrm{sg}(z') \big\rVert^2.
@@ -74,15 +72,15 @@ $$
 
 ```mermaid
 flowchart LR
-    subgraph ON["online stream — trainable"]
+    subgraph ON["online stream: trainable"]
       XB["baseline x_b"] --> ENC["encoder f_θ"] --> ZB["z_b"]
-      P["perturbation p"] --> EMB["embed e(·)"] --> ZP["z_p"]
+      P["intervention p"] --> EMB["embed e(·)"] --> ZP["z_p"]
       ZB --> PRED["predictor g_φ"]
       ZP --> PRED
       PRED --> ZHAT["predicted outcome ẑ"]
     end
-    subgraph TG["target stream — EMA, stop-grad"]
-      XO["actual outcome x_out"] --> TENC["target encoder f_θ̄"] --> ZP2["z′ (goalpost)"]
+    subgraph TG["target stream: EMA, stop-grad"]
+      XO["actual outcome x_out"] --> TENC["target encoder f_θ̄"] --> ZP2["z′ (the goal)"]
     end
     ZHAT -. "match" .-> ZP2
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
@@ -91,128 +89,125 @@ flowchart LR
     class XB,ZB,P,ZP,ZHAT,XO,ZP2 io;
 ```
 
-This already resolves half the confusion. **$z_b$ and $z_p$ are produced in the online stream** (encoder and condition-embedding); **$z'$ is produced by the EMA target encoder, from the actual outcome.** None of this is generative yet, because the predictor still outputs a single point $\hat z$. The generative change is one more step.
+This already places three of the vectors. **$z_b$ and $z_p$ are produced in the online stream**, by the encoder and by the condition embedding. **$z'$ is produced by the EMA target encoder, from the actual outcome.** None of this is generative yet, because the predictor still returns a single point $\hat z$. The generative part takes two more steps.
 
----
+## Route B's first change: the predictor returns a distribution
 
-## 3. Route B's one change: predict a *distribution*, not a point
-
-The deterministic model above has the defect [Part 7](07-route-b-variational-and-beyond-gaussian.md) is about: one condition, one prediction, even though identical cells under the *same* perturbation respond *differently*, so the honest target is a *spread* of outcomes. Route B's entire architectural change is to make the predictor emit the **parameters of a distribution** over the outcome latent instead of a single vector. In the Gaussian case, that is a mean and a (log-)spread:
+The deterministic model above has the defect that [chapter 7](07-route-b-variational-and-beyond-gaussian.md) starts from. It gives one prediction per condition, while identical cells under the *same* intervention respond *differently*, so the right answer is a spread of outcomes. Route B's first change is to let the predictor return the **parameters of a distribution** over the outcome's latent instead of a single vector. In the Gaussian case these are a center and a spread for each coordinate, and chapter 7 calls the resulting distribution the **prior**, $\pi$, because it says what to expect before the outcome is seen:
 
 $$
-(\mu_\phi,\ \log \sigma_\phi^2) = g_\phi(z_b, z_p).
+(\mu_\pi, \sigma_\pi) = g_\phi(z_b, z_p), \qquad \pi(z \mid z_b, z_p) = \mathcal{N}\big(\mu_\pi, \mathrm{diag}(\sigma_\pi^2)\big).
 $$
 
-So the predictor's output head now has **two outputs, $\mu_\phi$ and $\sigma_\phi$**, where before it had one. That is the literal answer to "where do $\mu$ and $\sigma$ come from": they are the predictor's two output heads, computed in the online stream from $(z_b, z_p)$.
+Here $\mathcal{N}$ is a Gaussian, $\mu_\pi$ is its center, $\sigma_\pi$ holds one standard deviation per coordinate, and $\mathrm{diag}(\sigma_\pi^2)$ is the covariance matrix with those variances on the diagonal and zeros elsewhere. In code the network usually returns $\log \sigma_\pi^2$, which can be any real number, and the spread is recovered by exponentiating it. So the predictor's output layer now has **two outputs, $\mu_\pi$ and $\sigma_\pi$**, where before it had one. That is where the center and the spread come from: they are the predictor's two outputs, computed in the online stream from $(z_b, z_p)$.
 
-To turn those parameters into an actual sampled outcome latent, while keeping the whole thing differentiable so $g_\phi$ can be trained by gradient descent, you use the **reparameterization trick**: draw standard noise and shift-and-scale it by the predicted parameters.
+A sampled point is produced with the **reparameterization trick**. Draw standard noise, then scale and shift it by the predicted parameters:
 
 $$
-\hat z = \mu_\phi + \sigma_\phi \odot \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I),
+\hat z = \mu_\pi + \sigma_\pi \odot \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I),
 $$
 
-where $\odot$ is elementwise multiply. (The trick matters because you cannot backpropagate through a raw "sample from a distribution" step; but you *can* backpropagate through $\mu + \sigma \odot \varepsilon$, treating $\varepsilon$ as an external input. The randomness is pushed into $\varepsilon$, which has no parameters.) Each fresh $\varepsilon$ gives a different $\hat z$, so drawing repeatedly produces a *population* of predicted outcome latents from one $(z_b, z_p)$.
+where $\odot$ multiplies coordinate by coordinate and $I$ is the identity matrix. The trick matters for training. A gradient cannot pass through a bare "draw a sample" step, but it can pass through $\mu + \sigma \odot \varepsilon$, with $\varepsilon$ treated as an outside input. The randomness is moved into $\varepsilon$, which has no parameters. Each fresh $\varepsilon$ gives a different $\hat z$, so repeated draws produce a *population* of predicted outcome latents from one $(z_b, z_p)$.
 
-Training keeps the same goalpost: the predicted distribution's mean $\mu_\phi$ is pulled toward the EMA-encoded real outcome $z'$, so the cloud centers on what actually happened, while its spread $\sigma_\phi$ is free to widen to cover the heterogeneity.
+The center keeps the goal it had in conditional JEPA. The loss $\mathcal{L}_{\mathrm{predict}}$ of chapter 7 asks the predicted center to lie close to the embedding of the real outcome,
+
+$$
+\mathcal{L}_{\mathrm{predict}} = \big\lVert \mu_\pi - \mathrm{sg}(z') \big\rVert^2,
+$$
+
+so the cloud is centered on what actually happened. This is JEPA's own loss, and it keeps the map meaningful.
 
 ```mermaid
 flowchart LR
-    subgraph ON["online stream — trainable"]
+    subgraph ON["online stream: trainable"]
       XB["x_b"] --> ENC["f_θ"] --> ZB["z_b"]
       P["p"] --> EMB["e(·)"] --> ZP["z_p"]
       ZB --> PRED["predictor g_φ"]
       ZP --> PRED
-      PRED --> MU["μ_φ"]
-      PRED --> SIG["σ_φ"]
-      EPS["ε ~ N(0, I)"] --> SAMP["ẑ = μ_φ + σ_φ ⊙ ε"]
+      PRED --> MU["μ_π"]
+      PRED --> SIG["σ_π"]
+      EPS["ε ~ N(0, I)"] --> SAMP["ẑ = μ_π + σ_π ⊙ ε"]
       MU --> SAMP
       SIG --> SAMP
     end
-    subgraph TG["target stream — EMA, stop-grad"]
-      XO["x_out"] --> TENC["f_θ̄"] --> ZPR["z′ (goalpost)"]
+    subgraph TG["target stream: EMA, stop-grad"]
+      XO["x_out"] --> TENC["f_θ̄"] --> ZPR["z′ (the goal)"]
     end
-    MU -. "mean matches outcome" .-> ZPR
+    MU -. "center matches outcome" .-> ZPR
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
     class ENC,EMB,PRED,SAMP,TENC accent;
     class XB,ZB,P,ZP,MU,SIG,EPS,ZPR io;
-    class SAMP accent;
 ```
 
-That diagram is the heart of what you asked to see. Compared with vanilla JEPA, *nothing* about the two-stream skeleton changed: same online encoder, same EMA target, same stop-gradient goalpost. The only edit is that the predictor's single output became a $(\mu_\phi, \sigma_\phi)$ pair, and a reparameterized noise draw turns that pair into the sampled outcome latent $\hat z$.
+Compared with vanilla JEPA, nothing in the two-stream skeleton has changed: the same online encoder, the same EMA target, the same goal under a stop-gradient. The predictor's single output has become a pair $(\mu_\pi, \sigma_\pi)$, and a reparameterized noise draw turns that pair into a sampled point $\hat z$.
 
----
+What this diagram does not yet contain is anything that teaches $\sigma_\pi$ the right width. The center is pulled toward $z'$, but no term compares the spread with the spread of real outcomes. A model that stops here is Route A with a Gaussian output, which the section *Where the variety comes from* of [chapter 6](06-route-a-latent-decoder-head.md) describes: easy to build, with nothing in training that checks whether the spread is right. The second change supplies that check.
 
-## 4. Completing the variational picture: prior, and train-versus-test
+## Route B's second change: a posterior that sees the outcome
 
-There is one more piece, and it is the piece that earns the name "variational" (Route B rather than "Route A with a Gaussian head"). It comes from a simple problem: **at generation time you do not have the outcome.** During training the goalpost $z'$ exists (you have the real perturbed cell). At deployment you are *predicting* an unseen outcome, so the spread you sample from must be produced **without** seeing it.
+The check comes from a simple fact: **at generation time the outcome is not available.** During training the real perturbed cell exists, and so does its embedding $z'$. At deployment the model predicts an unseen outcome, so the distribution it samples from must be produced *without* seeing it. That distribution is the prior $\pi$ that the predictor already returns. To teach the prior its width, chapter 7 adds a second distribution, which is allowed to look at the answer during training.
 
-This forces a distinction between two distributions over the outcome latent:
+- The **prior** $\pi(z \mid z_b, z_p)$ is returned by the predictor $g_\phi$. It depends only on the baseline and the intervention, and never on the outcome. **This is what is sampled at generation.**
+- The **posterior** $q_\phi(z \mid z_b, z_p, x_{\mathrm{out}})$ is returned by a **second network**. It reads the same baseline and intervention and, in addition, the real outcome $x_{\mathrm{out}}$. It says where the outcome's latent is, once the outcome has been seen. In the Gaussian case it returns its own center and spread, written here $\mu_q$ and $\sigma_q$. A natural way for it to read the outcome is through the outcome's embedding $z'$, which places the outcome on the same map; the recognition-network diagram in [companion 7c](07c-which-network-is-the-prior.md) draws it that way. Chapter 7 writes the posterior with $x_{\mathrm{out}}$, and this page follows that notation.
 
-- a **prior** $\pi(z \mid z_b, z_p)$ that depends only on the baseline and the condition, *never* on the outcome. **This is what you sample at generation.**
-- a **posterior** $q_\phi(z \mid z_b, z_p)$, the predictor's training-time distribution and the one whose mean is pulled to the real outcome $z'$. It is allowed to be shaped by the outcome (through the matching loss and, in the fuller variational form, by taking $z'$ as an input).
-
-A **KL term** ties them, $\mathrm{KL}(q_\phi \Vert \pi)$, pulling the prior toward the posterior so that the cloud you sample at test agrees with the cloud the training signal shaped. The full Route B loss is the latent-prediction term plus this coupling (plus, for G2, a decoder term from [Part 6](06-route-a-latent-decoder-head.md)):
+During training, a point is drawn from the posterior and decoded, and the decoder must turn it into the real cell. The **Kullback–Leibler divergence** $\mathrm{KL}(q_\phi \Vert \pi)$, a measure that is zero when the two distributions are the same and grows as they part, ties the two together. Because the posterior has seen many different outcomes for the same baseline and intervention, the prior has to widen until it covers them, and this is how $\sigma_\pi$ learns the right spread. The full Route B loss of chapter 7 is the prediction term, this coupling, and the decoder term $\mathcal{L}_{\mathrm{decode}}$ of [chapter 6](06-route-a-latent-decoder-head.md), which reaches the data:
 
 $$
-\mathcal{L} = \underbrace{\lVert \mu_\phi - \mathrm{sg}(z') \rVert^2}_{\text{predict (match the outcome)}} + \lambda_{\text{kl}} \underbrace{\mathrm{KL}(q_\phi \Vert \pi)}_{\text{prior} \leftrightarrow \text{posterior}} + \lambda_{\text{dec}} \mathcal{L}_{\text{decode}}.
+\mathcal{L} = \underbrace{\lVert \mu_\pi - \mathrm{sg}(z') \rVert^2}_{\mathcal{L}_{\mathrm{predict}}} + \lambda_{\mathrm{kl}} \underbrace{\mathrm{KL}(q_\phi \Vert \pi)}_{\text{prior} \leftrightarrow \text{posterior}} + \lambda_{\mathrm{dec}} \mathcal{L}_{\mathrm{decode}}.
 $$
+
+The weights $\lambda_{\mathrm{kl}}$ and $\lambda_{\mathrm{dec}}$ set the balance among the three terms.
 
 ```mermaid
 flowchart LR
     subgraph TR["TRAINING (outcome available)"]
       direction LR
-      C1["(z_b, z_p)"] --> Q["posterior q_φ<br/>(shaped by the outcome z′)"]
-      ZPRIME["z′ = f_θ̄(x_out)"] -. "goalpost / shapes q" .-> Q
-      Q --> S1["sample ẑ → decode → match"]
-      C1 --> PI1["prior π(z | z_b, z_p)"]
-      Q -. "KL pulls π → q" .-> PI1
+      C1["(z_b, z_p)"] --> PI1["prior π(z | z_b, z_p)<br/>from the predictor g_φ"]
+      C1 --> Q["posterior q_φ<br/>second network"]
+      XOUT["real outcome x_out"] --> Q
+      Q --> S1["sample ẑ → decode → match the real cell"]
+      Q -. "KL ties π and q" .-> PI1
     end
     subgraph TE["GENERATION (no outcome)"]
       direction LR
-      C2["(z_b, z_p)"] --> PI2["prior π(z | z_b, z_p)"] --> S2["sample ẑ → decode → predicted outcome"]
+      C2["(z_b, z_p)"] --> PI2["prior π(z | z_b, z_p)<br/>from the predictor g_φ"] --> S2["sample ẑ → decode → predicted outcome"]
     end
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
     class Q,PI1,PI2 accent;
-    class C1,ZPRIME,S1,C2,S2 io;
+    class C1,XOUT,S1,C2,S2 io;
 ```
 
-> **The honest nuance, since you will meet both forms.** In the *fully* variational form, the posterior is literally a network that takes the outcome $z'$ as an *input* (a recognition model that "peeks" at the answer during training). That is the cleanest version, and it is the [Part 13](13-choosing-a-route.md) litmus: *a network that sees the true outcome at train → Route B*. In the *amortized* form the series mostly writes, the predictor $g_\phi(z_b, z_p)$ emits the distribution directly and the outcome enters only through the matching loss. Both are Route B; they differ in whether the outcome is an *input* to the posterior or only a *target* of the loss. Either way, the defining structure is the train/test asymmetry: sample the posterior (outcome-aware) at train and the prior (outcome-blind) at test, with KL coupling the two.
+The defining structure is the asymmetry between training and generation. During training the decoder learns from points drawn from the posterior, which knows the outcome. At generation the posterior cannot run, because there is no outcome for it to read, so points are drawn from the prior instead. The KL term is what makes these two clouds agree. [Companion 7b](07b-the-prior-and-the-kl-term.md) derives the term and the bound it comes from, and explains why the prior has to be learned and conditional rather than the fixed $\mathcal{N}(0, I)$ of a textbook VAE.
 
----
+## The full vector inventory: where each one is born
 
-## 5. The full vector inventory: where each one is born
+Here is the table the page has been building toward. It lists every vector in Route B, the network and stream that produce it, and whether it exists during training, at generation, or both.
 
-Here is the table the whole chapter was building toward. Every latent vector in Route B, the stream and component that produces it, and whether it exists at training, generation, or both.
-
-| vector | what it is | produced by | stream | train / test |
+| vector | what it is | produced by | stream | when it exists |
 |---|---|---|---|---|
-| $x_b$ | the baseline observation (control cell) | given data | input | both |
-| $z_b = f_\theta(x_b)$ | encoded baseline (the "before" / context) | online **encoder** $f_\theta$ | online | both |
-| $p,\ z_p = e(p)$ | the perturbation, and its learned embedding | condition **embedding** $e$ | online | both |
-| $\mu_\phi,\ \sigma_\phi$ | parameters of the outcome distribution | the **predictor** $g_\phi$'s two heads | online | both |
-| $\varepsilon \sim \mathcal{N}(0,I)$ | reparameterization noise (no parameters) | a noise draw | — | both |
-| $\hat z = \mu_\phi + \sigma_\phi \odot \varepsilon$ | a *sampled* predicted outcome latent | the reparameterization step | online | both |
-| $x_{\text{out}}$ | the *actual* outcome (real perturbed cell) | given data | input | **train only** |
-| $z' = f_{\bar\theta}(x_{\text{out}})$ | encoded real outcome, the **goalpost** | the **EMA target encoder** $f_{\bar\theta}$ | target | **train only** |
-| $\pi(z \mid z_b, z_p)$ | the prior you sample at generation | the prior network | online | both (sampled at test) |
+| $x_b$ | the baseline observation, a control cell | given data | input | both |
+| $z_b = f_\theta(x_b)$ | the encoded baseline, the "before" | online **encoder** $f_\theta$ | online | both |
+| $p$, $z_p = e(p)$ | the intervention, and its learned embedding | condition **embedding** $e$ | online | both |
+| $\mu_\pi$, $\sigma_\pi$ | center and spread of the prior $\pi(z \mid z_b, z_p)$ | the **predictor** $g_\phi$'s two outputs | online | both |
+| $x_{\mathrm{out}}$ | the *actual* outcome, a real perturbed cell | given data | input | **training only** |
+| $z' = f_{\bar\theta}(x_{\mathrm{out}})$ | the encoded real outcome, the **goal** of $\mathcal{L}_{\mathrm{predict}}$ | the **EMA target encoder** $f_{\bar\theta}$ | target | **training only** |
+| $\mu_q$, $\sigma_q$ | center and spread of the posterior $q_\phi(z \mid z_b, z_p, x_{\mathrm{out}})$ | the **posterior network** | online | **training only** |
+| $\varepsilon \sim \mathcal{N}(0, I)$ | reparameterization noise, with no parameters | a noise draw | none | both |
+| $\hat z$ | a *sampled* outcome latent: $\mu_q + \sigma_q \odot \varepsilon$ in training, $\mu_\pi + \sigma_\pi \odot \varepsilon$ at generation | the reparameterization step | online | both |
 
-Two readings of this table are worth saying out loud, because they are the crux:
+Two readings of this table carry most of the structure:
 
-- **The outcome ($x_{\text{out}}$, $z'$) exists only at training.** It is the goalpost the predicted distribution is fit to and, in the fully variational form, an input to the posterior. At generation it is gone, which is *why* you need the outcome-blind prior $\pi$ to sample from.
-- **$\mu$ and $\sigma$ are the predictor's outputs, not a separate module.** The "distribution" is not a new stream; it is the predictor growing a second head. The reparameterization step ($\mu + \sigma \odot \varepsilon$) is the only genuinely new arrow versus deterministic conditional JEPA.
+- **The outcome, $x_{\mathrm{out}}$ and $z'$, exists only during training,** and so does everything computed from it, including the posterior. The outcome is the goal for the prior's center and the input that lets the posterior know the answer. At generation it is gone, which is why the outcome-blind prior is the distribution one samples from.
+- **The prior is the predictor's output, not a separate module.** Its center and spread are the predictor growing a second output. The posterior is the one genuinely new network, and it is used only during training.
 
----
+## Mapping back to chapter 7, and what comes next
 
-## 6. Mapping back to Part 7, and what comes next
+The notation lines up with chapter 7 directly. There the predictor returns the prior $\pi(z \mid z_b, z_p) = \mathcal{N}(\mu_\pi, \mathrm{diag}(\sigma_\pi^2))$, a second network returns the posterior $q_\phi(z \mid z_b, z_p, x_{\mathrm{out}})$, and the two are tied by $\mathrm{KL}(q_\phi \Vert \pi)$. Those are the pieces drawn above. The section *How it relates to familiar models* of [chapter 7](07-route-b-variational-and-beyond-gaussian.md) observes that, with a Gaussian, the whole model is a conditional VAE living on JEPA's map, and the wiring shows this literally. An outcome-aware posterior, a conditional prior, a KL between them and a decoder form the skeleton of a conditional VAE. It is wrapped around JEPA's online and EMA-target streams, and the EMA target supplies a goal in representation space on top of the goal the decoder has in data space.
 
-A quick reconciliation so the notation lines up. [Part 7](07-route-b-variational-and-beyond-gaussian.md) wrote the predictor's output as the posterior $q_\phi(z \mid z_b, z_p) = \mathcal{N}(\mu_\phi,\ \mathrm{diag}(\sigma_\phi^2))$ and noted a learnable prior $\pi$ coupled by KL. Those are exactly the pieces above, just drawn abstractly. And [Part 7 §6](07-route-b-variational-and-beyond-gaussian.md) observed that this whole thing, with a Gaussian, *is a conditional VAE living in JEPA's latent space.* You can now see that literally in the wiring: an encoder, a latent distribution with a learnable prior, a KL, and a decoder form the CVAE skeleton, wrapped around JEPA's online/EMA-target two streams, with the EMA target playing the role of the "reconstruction goalpost" in representation space.
-
-And the seam to the rest of the survey is now concrete too. The *only* limited piece in this architecture is the shape of that predicted distribution: a diagonal Gaussian, which is unimodal per condition. Everything else (the two streams, the EMA goalpost, the reparameterized sample, the prior/posterior/KL) stays exactly as drawn when you climb the [expressive-posterior ladder](07-route-b-variational-and-beyond-gaussian.md). Replace the Gaussian $(\mu_\phi, \sigma_\phi)$ head with a **conditional flow field** $v_\eta(z, t, z_b, z_p)$ and you have the [conditional flow prior](09-conditional-flow-prior.md) of Part 9: same skeleton, with a more expressive distribution where the Gaussian head used to be.
-
-> **Recap.** Vanilla JEPA is two streams: an online encoder+predictor and an EMA target encoder, matched in latent space with a stop-gradient goalpost. The conditional/generative task keeps that skeleton and changes the target to a *different observation*, which introduces $z_b$ (encoded baseline, online), $z_p$ (embedded condition, online), and $z'$ (EMA-encoded actual outcome, the goalpost, train-only). Route B's one architectural change is to make the predictor emit a *distribution* $(\mu_\phi, \sigma_\phi)$ instead of a point, sampled via reparameterization into $\hat z$, with an outcome-blind prior to sample at test, KL-coupled to the outcome-aware posterior. Every vector has a home; the table in §5 is the map.
+The same wiring also shows which piece is limited. It is the shape of the predicted distribution: a Gaussian with one spread per coordinate, which has a single peak for each condition. Everything else stays as drawn when one climbs the ladder of distributions in the section *One peak is not enough* of [chapter 7](07-route-b-variational-and-beyond-gaussian.md): the two streams, the EMA goal, the sampled point, and the roles of prior and posterior. At the top of that ladder, the Gaussian center and spread are replaced by a conditional velocity field $v_\eta(z, t, c)$, with weights $\eta$, a flow time $t$ and the condition $c$, which moves noise onto the outcome in many small steps. That is the [conditional flow prior](09-conditional-flow-prior.md) of chapter 9: the same skeleton, with a far more expressive distribution where the Gaussian used to be.
 
 ---
 
-*Companion to [Part 7: Route B](07-route-b-variational-and-beyond-gaussian.md). Background: [Part 1: The JEPA encoder](01-the-jepa-encoder.md). Next in the survey: [Part 8: Route C](08-route-c-conditioned-diffusion.md); the expressive limit: [Part 9: The conditional flow prior](09-conditional-flow-prior.md). Symbols: the [notation reference](notation.md).*
+*Back to [Part 7, Route B](07-route-b-variational-and-beyond-gaussian.md). Background: [Part 1, the JEPA encoder](01-the-jepa-encoder.md). Next close-ups: [7b, the prior and the KL term](07b-the-prior-and-the-kl-term.md), and [7c, which network is the prior](07c-which-network-is-the-prior.md). Next chapter: [Part 8, Route C](08-route-c-conditioned-diffusion.md). Symbols: the [notation reference](notation.md).*

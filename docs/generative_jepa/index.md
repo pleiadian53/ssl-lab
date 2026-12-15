@@ -1,82 +1,74 @@
 # Generative JEPA
 
-*Turning a model that understands data into one that can generate it.*
+*From a model that understands data to one that can create it, answer with it, and plan with it.*
 
-JEPA learns by **predicting embeddings, not pixels**: hide part of an input, predict the *representation* of the hidden part from the representation of the visible part. The reward is a famously good encoder, but only an encoder. It has no decoder, defines no density, and cannot produce a new data point. This series is about the smallest honest set of additions that turn that encoder into a **sampleable generative model**, and about what each addition costs.
+Show a child enough handwriting and something forms in their head that is not a stack of pictures. They can tell a hasty 4 from a 9, they can write a 4 of their own, and they can write the kind you ask for, big or slanted or crossed. Understanding and creating draw on the same inner picture of what digits are like.
 
-The recipe is two bolt-on pieces. JEPA gives you a map of the data: a latent space where *meaning* is organized. To generate, you need a way to **pick a point on that map at random** (a prior over latents) and a way to **walk from a latent back to a data point** (a decoder). Train the encoder once, freeze it, then learn those two pieces on top.
+**JEPA**, the joint-embedding predictive architecture, learns such an inner picture from unlabeled data. It hides part of an example and learns to predict what the hidden part *means*, as a short list of numbers called an **embedding**. What comes out is a map on which similar things lie close together. JEPA stops there. It can place a digit on the map, and it has no way to go from a place on the map back to a digit.
 
-## The pipeline
+This series builds what is missing, and then asks what the finished model is good for.
 
-```mermaid
-flowchart TD
-    X["observation x"] -->|"encoder f_θ (frozen)"| Z["latent z"]
-    Z -.->|"train prior on the latents"| P["flow-matching<br/>prior p(z)"]
-    Z -.->|"train decoder on the latents"| D["decoder D_ω"]
-    P ==>|"sample z ~ p(z)"| Znew["latent z*"]
-    Znew ==>|"decode"| Xnew["generated sample x̃"]
-```
+![Three cards over the same map of points. Make something new: points on the map become five generated digits. Make what was asked for: points where the sevens are become four different sevens. Choose what to do: the path across the map that reaches a goal, with the steps eat, inject and walk.](images/three-uses.svg)
 
-Read top-to-bottom in two passes. **Solid arrows** are the forward path at training time: encode observations into latents. **Dashed arrows** are the two things you fit on the frozen latents: a prior and a decoder. **Bold arrows** are sampling: draw a latent from the prior, decode it into a brand-new observation.
+***Figure 1.** One map, three uses. The map and the digits come from the models built in Part I. The right card is a drawing.*
 
-Stated as four stages:
+**Part I makes something new.** We learn a map, learn to pick a believable point on it, and learn to turn that point into data. The example is handwritten digits, because one can see at a glance whether a digit is any good.
 
-1. **Encoder** $f_\theta$: JEPA representation learning. Predict masked-region *embeddings* from context embeddings; no reconstruction. Freeze when done. *(Stage 1.)*
-2. **Latent prior** $p(z)$: a **rectified-flow** model fit to the frozen latents, so you can sample new latents from noise. *(Stage 2.)*
-3. **Decoder** $D_\omega$: maps a latent back to data space, trained on the frozen latents. *(Stage 3.)*
-4. **Sampling**: draw $z \sim p(z)$, then $\tilde x = D_\omega(z)$. *(Stage 4, plus how to know whether the samples are any good.)*
+**Part II makes what was asked for.** A useful generator answers a question: what would these cells look like with that gene switched on? The same question has many right answers, since no two cells respond alike, so the model has to return a whole population of them.
 
-## Why this shape
+**Part III chooses what to do.** A person's day is a chain of actions, and each one acts on a body the last one has changed. Here the model is asked to look ahead: to try out sequences of actions on the map and find one that leads where we want to go. This is where learning to *predict* on the map pays off most directly, because looking ahead is what JEPA was trained to do.
 
-The design is deliberately the *simplest* thing that closes the loop, because the point of the starter is to make every joint visible. Three choices define the v0 route, each revisited in the chapters:
+## The chapters
 
-- **Train once, freeze, then add.** The encoder never sees the prior or decoder loss. This keeps the representation purely self-supervised and makes the generative head a clean post-hoc study. The cost is that the latents were never trained to be *decodable* (see [Stage 3](03-the-decoder.md)).
-- **One latent per observation.** We mean-pool the patch embeddings into a single vector $z$, so the prior and decoder are small and the math is transparent. Per-patch latents are the obvious next step for sharper, more diverse samples.
-- **Flow matching for the prior.** Rectified flow gives a simple regression objective and straight noise-to-data paths, which makes it a clean, modern alternative to a diffusion prior.
+**Part I: make something new**
 
-This is the recipe that, in vision, underlies "encode with a strong representation model, then learn a prior and decoder on top." JEPA's contribution is the *encoder objective*; everything downstream is the generative stack.
+| Chapter | What you learn |
+|---|---|
+| [0 · What it means to generate](00-generative-models-and-why-jepa.md) | What a generative model is, and why one would build it on a map |
+| [1 · The JEPA encoder](01-the-jepa-encoder.md) | How a map is learned by predicting what is hidden |
+| [2 · The latent prior](02-the-latent-prior.md) | How to pick a new, believable point: a flow from noise to data |
+| [3 · The decoder](03-the-decoder.md) | How to get from a point back to data, and what is lost on the way |
+| [4 · Sampling and evaluation](04-sampling-and-evaluation.md) | Generating, and finding out whether the results are any good |
 
-## Reading order
+**Part II: make what was asked for**
 
-The series has **two halves**. **Parts 0–4** build one complete generative model end-to-end. It is the simplest thing that closes the loop (a flow prior + decoder on a frozen JEPA encoder) and the *worked example* the rest opens from. **Parts 5–13** are the **design-space survey**: the full set of ways to make JEPA generative, the two applications they were built for, and a closing discussion of which route to build first.
+| Chapter | What you learn |
+|---|---|
+| [5 · Two gaps, four routes](05-two-gaps-four-routes.md) | What a generative JEPA has to add, and the four ways to add it |
+| [6 · Route A: a decoder on the latent](06-route-a-latent-decoder-head.md) | Matching the decoder to the data, with gene counts as the example |
+| [7 · Route B: a predictor that knows its uncertainty](07-route-b-variational-and-beyond-gaussian.md) | Predicting a distribution, and why one bell curve is often not enough |
+| [8 · Route C: conditioned diffusion](08-route-c-conditioned-diffusion.md) | Generating by removing noise, steered by the map |
+| [9 · The conditional flow prior](09-conditional-flow-prior.md) | The model this project builds, where the routes meet |
 
-*The starter (build one, end-to-end):*
+**Part III: choose what to do**
 
-| Part | Stage | What you get |
-|---|---|---|
-| **[0. Generative models, and why JEPA](00-generative-models-and-why-jepa.md)** | background | what a generative model *is*, the latent-variable recipe, and why JEPA is a good substrate; no prior familiarity assumed |
-| **[1. The JEPA encoder](01-the-jepa-encoder.md)** | encode | predict embeddings not pixels; masking, the EMA target, and why collapse is the thing to watch |
-| **[2. The latent prior](02-the-latent-prior.md)** | sample latents | rectified flow over frozen $z$: the interpolant, the conditional flow-matching loss, ODE sampling |
-| **[3. The decoder](03-the-decoder.md)** | latents to data | $D_\omega: z \to x$ on frozen latents, and the decodability caveat this route makes honest |
-| **[4. Sampling and evaluation](04-sampling-and-evaluation.md)** | generate + judge | close the loop, then *measure* sample quality without eyeballing |
+| Chapter | What you learn |
+|---|---|
+| [10 · Route D: planning with a world model](10-route-d-world-model-planning.md) | Rolling actions forward on the map, and where JEPA has its natural advantage |
+| [11 · Cells: one action at a time](11-application-computational-biology.md) | The toolkit on gene perturbations, and what seventeen rounds of experiments taught |
+| [12 · A person: actions in sequence](12-application-digital-phenotyping.md) | The toolkit on a day of meals, insulin and walks |
+| [13 · Choosing a route](13-choosing-a-route.md) | Which model to build for which question |
 
-*The design-space survey (the full set of routes, and what they are for):*
+**Close-ups.** Some chapters have companions that work one idea through slowly. You can skip them on a first reading.
 
-| Part | Stage | What you get |
-|---|---|---|
-| **[5. Two gaps, four routes](05-two-gaps-four-routes.md)** | the map | the two gaps (G1, G2) every generative JEPA must close, and the four routes that pair them; **start of the survey** |
-| **[6. Route A: a decoder on the latent](06-route-a-latent-decoder-head.md)** | route | the lowest-friction closure; count-aware NB/ZINB decoders (likelihood written out), and the CVAE-collapse honesty |
-| &nbsp;&nbsp;↳ **[6a. From rate to counts: library size, worked through](06a-rate-library-size-and-counts.md)** | companion | one small cell end to end: softmax rate $\rho$ → scale by depth $\ell$ → $\mu = \ell\rho$ → NB draw; why depth is nuisance and a perturbation reshaping $\rho$ is effect size |
-| **[7. Route B: variational JEPA](07-route-b-variational-and-beyond-gaussian.md)** | route | the predictor becomes its own conditional prior; the Gaussian critique and the expressive-posterior ladder |
-| &nbsp;&nbsp;↳ **[7a. JEPA two streams, rebuilt for Route B](07a-jepa-two-streams-and-route-b.md)** | companion | the architecture from scratch: which stream produces $z_b$, $z_p$, the EMA goalpost $z'$, $\mu/\sigma$, the sampled $\hat z$, as a vector-by-vector inventory |
-| &nbsp;&nbsp;↳ **[7b. The learnable prior and the KL term, up close](07b-the-prior-and-the-kl-term.md)** | companion | why a learnable *conditional* prior (not $\mathcal{N}(0,I)$), why the posterior is held close to it (train/test consistency), and the ELBO + closed-form-KL derivations behind the §5 loss |
-| &nbsp;&nbsp;↳ **[7c. Which network is the prior?](07c-which-network-is-the-prior.md)** | companion | prior (before outcome) vs posterior (after) without VAE background; amortized vs recognition forms + a recognition-form wiring diagram; which object the "predictor becomes the prior" slogan names; the action-operator generalization |
-| **[8. Route C: conditioned diffusion](08-route-c-conditioned-diffusion.md)** | route | diffusion from scratch, conditioned on the JEPA latent; the most modular, most expressive route |
-| **[9. The conditional flow prior](09-conditional-flow-prior.md)** | synthesis | the starter made conditional: one model that is Route B's flow posterior and Route C-with-flow at once |
-| &nbsp;&nbsp;↳ **[9a. The three identities, made precise](09a-three-identities-formalized.md)** | companion | the formal version: all three are one conditioned push-forward $(\Phi_c)_* \mathcal{N}(0,I)$, exact as generative objects and coincident as training objectives only in the limit |
-| &nbsp;&nbsp;↳ **[9b. Classifier-free guidance](09b-classifier-free-guidance.md)** | companion | a sampling-time knob that sharpens the conditional response; the CFG derivation (Bayes → delete the classifier), condition-dropout training, and the `--p-drop` / `--guidance` flags in the perturbation code |
-| **[10. Route D: world-model planning](10-route-d-world-model-planning.md)** | route | generate *decisions*, not data: plan over actions toward a goal; the bridge to operator world models |
-| **[11. Application: computational biology](11-application-computational-biology.md)** | application | the routes assembled for perturbation response, where **effect size** is the benchmark |
-| **[12. Application: digital phenotyping](12-application-digital-phenotyping.md)** | application | a personalized, controllable diabetes world model, sampling future trajectories under an intervention |
-| **[13. Discussion: choosing a route to build](13-choosing-a-route.md)** | discussion | which route to implement first, and why: a reasoned, *goal-contingent* recommendation with trade-offs kept live |
-| **[Appendix: data-modalities primer](appendix-data-modalities.md)** | background | scRNA-seq, EHR codes, wearable streams, explained from scratch for readers without a bio background |
+| Companion | Subject |
+|---|---|
+| [6a · From rate to counts](06a-rate-library-size-and-counts.md) | One small cell, from gene shares to a count, in numbers |
+| [6b · The count likelihood](06b-the-count-likelihood.md) | The negative binomial: where its formula comes from and how to compute it |
+| [7a · JEPA's two streams](07a-jepa-two-streams-and-route-b.md) | Which network produces which vector |
+| [7b · The prior and the KL term](07b-the-prior-and-the-kl-term.md) | Why the prior is learned, with the derivation |
+| [7c · Which network is the prior?](07c-which-network-is-the-prior.md) | Before and after seeing the outcome, without assuming any background |
+| [9a · Three descriptions of one model](09a-three-identities-formalized.md) | Why routes B and C lead to the same object |
+| [9b · Classifier-free guidance](09b-classifier-free-guidance.md) | A dial that makes a generator follow its condition more closely |
 
-New to the symbols? The [notation reference](notation.md) defines every one.
+The [notation reference](notation.md) lists every symbol. The [data primer](appendix-data-modalities.md) explains gene counts, health records and sensor streams from scratch.
 
-## The reference run
+## Where to start
 
-Each chapter points at the runnable code in [`examples/generative_jepa/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/generative_jepa) and the scripts `01`–`06`. On full MNIST (a proof-of-concept; the core is modality-agnostic), one A40 run produced: encoder effective rank **103.7 / 128** with **95.3%** linear-probe accuracy; generated digits that an independent classifier reads as **all ten classes** with high confidence and that sit **as far from the training set as real held-out images do**. In other words, they are genuinely new, not memorized. The numbers, and how to read them, are in [Stage 4](04-sampling-and-evaluation.md).
+- **New to generative models or to JEPA:** begin with [chapter 0](00-generative-models-and-why-jepa.md) and read Part I in order.
+- **You know latent generative models:** begin with [chapter 5](05-two-gaps-four-routes.md), which lays out the whole design space.
+- **You care about planning and sequences of actions:** read [chapter 1](01-the-jepa-encoder.md) for the idea of JEPA, then go to [chapter 10](10-route-d-world-model-planning.md).
 
----
+## The code
 
-*New to generative modeling or JEPA? Start with [Part 0: Generative models, and why JEPA](00-generative-models-and-why-jepa.md). Already comfortable with latent-variable generative models? Jump to [Part 1: The JEPA encoder](01-the-jepa-encoder.md). Already know the starter and want the full design space? Go straight to [Part 5: Two gaps, four routes](05-two-gaps-four-routes.md).*
+Part I is runnable from [`examples/generative_jepa/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/generative_jepa). The models of Part II are applied to cells in [`examples/perturbation_response/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/perturbation_response), and the sequences of Part III are studied in [`examples/digital_phenotyping/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/digital_phenotyping).

@@ -1,133 +1,104 @@
-# Part 11 — Application: computational biology (perturbation response)
+# Part 11 — Cells: one action at a time
 
-*The toolkit is built; here is the first thing it is for. We assemble the routes into one model that predicts how a cell responds to a perturbation, and confront the metric that has quietly governed every design choice: effect size.*
+*The toolkit of Part II, assembled into one model and put to work on a real question from biology: what happens to a cell when two of its genes are switched on? Seventeen rounds of experiments show what each part contributes.*
 
-> **Recap: where this sits.** [Parts 6–10](05-two-gaps-four-routes.md) built four routes to turn a JEPA encoder into a generator: decode the latent (A), a variational posterior (B), conditioned diffusion (C), and planning on top (D). They also built the conditional flow prior that unifies B and C. This chapter does not introduce new machinery. It **assembles** those pieces into a concrete model for one of the two domains that motivated the whole series: predicting single-cell responses to perturbations, the central problem in computational drug discovery. The perturbation setup is reintroduced here from scratch; for the data itself the [data-modalities primer](appendix-data-modalities.md) covers it, and for a deeper standalone treatment (datasets, baselines, the broader modeling progression) see the optional companion [genai-lab perturbation-prediction guide](https://github.com/pleiadian53/genai-lab/blob/main/docs/applications/perturbation_prediction.md).
+A cell's state can be read by counting the messenger molecules of each of its genes, a few thousand numbers per cell. The [data primer](appendix-data-modalities.md) explains the measurement. In a **Perturb-seq** experiment one changes something in each cell, for example switches on a particular gene with CRISPR activation, and then reads the state of thousands of such cells one by one. The question is whether a model can predict the outcome of an experiment that was not run.
 
-We have spent five chapters building a controllable generative model on top of a JEPA encoder, in the abstract. The natural question is what it is *for*, and the answer that has been pulling on every design decision (the count decoder, the effect-size constraint) is this domain. So let us put the toolkit to work, on a problem that is both economically enormous and a clean test of everything we built.
+The dataset we use, from Norman and colleagues (2019), switched on single genes and pairs of genes in a line of leukemia cells. 105 genes give 5,460 possible pairs, and 131 pairs were measured. Most pairs will never be measured, so a model that predicts unmeasured pairs well would let a laboratory choose which experiments are worth running.
 
-**The problem, from scratch.** A cell's state can be read as a vector of gene-expression counts (the [primer](appendix-data-modalities.md) explains the measurement). Take a **baseline** (control) cell and **apply a perturbation**: knock out a gene, add a drug, or a combination. The cell then shifts to a new **perturbed** state. The task is to **predict that perturbed state from the baseline cell and the perturbation, without running the experiment**, and to predict it as a *distribution*, because identical cells respond heterogeneously. Do this well and you can screen millions of interventions in silico instead of at the bench. That is the prize.
+![Left: a triangle of 5,460 possible gene pairs, of which 131 have been measured. Right: for IGDCC3 and ZBTB25, a pair held out of training, the activity of four genes in untouched, generated and measured cells. The generated cells move in the same direction as the measured ones, usually by less.](../images/perturbed-population.svg)
 
----
+***Figure 1.** The question. Twenty of the measured pairs are held out of training and predicted. On the right, one of them: the generated cells move in the same direction as the measured ones.*
 
-## 1. Why this problem fits generative JEPA, and the trap
+In the language of this series this is one action, applied once. An untouched cell is the state, switching on a pair of genes is the action, and the answer is a population of perturbed cells. There is no sequence and no plan, which makes it the cleanest test of Part II.
 
-Two features of single-cell perturbation data make it almost a designed fit for the JEPA approach, and one feature makes it a trap if you are not careful.
+## The assembled model
 
-**It fits, reason one: label scarcity.** You can sequence an ocean of *unlabeled* cells cheaply, but *perturbation-labelled* cells (this cell, under this specific drug) are comparatively scarce. That is precisely the regime self-supervised pretraining was built for: learn a strong representation from the unlabeled ocean, then attach the conditional machinery to the labelled trickle.
-
-**It fits, reason two: latent prediction is the right bet.** Most of a raw count vector is nuisance: dropout zeros and technical noise (again, the [primer](appendix-data-modalities.md)). A reconstruction model spends capacity reproducing that noise; JEPA's "predict in latent space, not data space" instinct spends it on the *meaningful* structure instead. Predicting the *embedding* of a perturbed cell is a far better-posed target than predicting its 20,000 exact (mostly-zero) counts.
-
-**The trap: effect size.** Here is the constraint from [Part 5 §3](05-two-gaps-four-routes.md), now in its native habitat. A model can learn an excellent *representation* of cell state, one that clusters cell types and transfers zero-shot, and still badly mis-estimate the **effect size**: the *magnitude and pattern of the change* a perturbation causes, measured as the correlation between predicted and true differential expression on the most-affected genes. Recent single-cell JEPA work reports exactly this split (good absolute state, poor effect-size estimation), and effect size *is the benchmark* this field is scored on. The consequence drives the whole architecture: **a decoder back to count space is not optional polish — it is the mechanism that recovers calibrated effect sizes.** A model that stops at the latent will look great on representation metrics and fail the test that matters.
-
----
-
-## 2. The assembled model: three stages
-
-Putting the routes together gives a three-stage model. Each stage is a piece you already know, used where it is strongest: JEPA pretraining for a robust encoder, a conditional predictor as the core, and a count-decoder head to close both gaps and recover effect size.
+Each part of the model is a chapter of this series.
 
 ```mermaid
-flowchart TD
-    subgraph A["Stage A — encoder pretraining (self-supervised)"]
-      RAW["unlabeled cells (counts)"] -->|"mask genes, predict held-out embeddings<br/>EMA target + VICReg"| ENC["dropout-robust encoder f_θ"]
-    end
-    subgraph B["Stage B — perturbation predictor (the conditional core)"]
-      CTRL["control cell x_b"] -->|"f_θ"| ZB["z_b"]
-      PERT["perturbation p"] -->|"embed e(p)"| ZP["z_p"]
-      ZB --> PRED["predictor g_φ(z_b, z_p)<br/>emits a posterior, not a point"]
-      ZP --> PRED
-    end
-    subgraph C["Stage C — generative head (closes G1 + G2)"]
-      PRED -->|"sample ẑ (G1)"| ZH["perturbed latent ẑ"]
-      ZH -->|"NB/ZINB decoder + library size (G2)"| OUT["predicted count distribution"]
-    end
+flowchart LR
+    CELL["untouched cell<br/>(gene counts)"] -->|"encoder f_θ"| ZB["its point<br/>on the map"]
+    PERT["the two genes<br/>switched on"] -->|"embedding"| C["condition c"]
+    ZB --> FLOW["conditional flow<br/>chapter 9"]
+    C --> FLOW
+    FLOW -->|"draw again and again"| ZP["points of<br/>perturbed cells"]
+    ZP -->|"count decoder<br/>chapter 6"| OUT["a population of<br/>perturbed cells"]
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
-    class ENC,PRED,ZH accent;
-    class RAW,CTRL,ZB,PERT,ZP,OUT io;
+    class FLOW,ZP accent;
+    class CELL,ZB,PERT,C,OUT io;
 ```
 
-**Stage A: encoder pretraining.** This is the *same* masked-embedding-prediction objective you met in [Part 1](01-the-jepa-encoder.md), with one swap: **genes** now play the role that image patches played there. Train the encoder $f_\theta$ self-supervised on the unlabeled ocean: mask a random subset of a cell's genes and predict the *embedding* of the held-out genes from the visible ones, against a slow EMA target, with **VICReg** anti-collapse. (Hide some, predict their representation from the rest; patches became genes, nothing else changed.) (Reminder: VICReg, short for variance-invariance-covariance regularization, keeps the latent from shrinking to a constant by enforcing per-dimension variance and decorrelation; without it, predict-your-own-embedding objectives can collapse to "embed everything as the same vector.") This is the regime where latent prediction clearly beats reconstruction, and it uses far more data than the labelled subset.
+**The map.** An encoder turns the counts of 5,000 genes into a point with 256 coordinates. The JEPA version learns it as in [chapter 1](01-the-jepa-encoder.md), with genes in the place of image patches: hide some genes of a cell, and predict the embedding of the hidden ones from the rest.
 
-**Stage B: the perturbation predictor.** This is the conditional predictor from the routes, in its biology form. Encode the control cell to the context $z_b = f_\theta(x_b)$; embed the perturbation to $z_p = e(p)$ (per-gene/per-drug embeddings, combinations composed); and predict the perturbed latent with $g_\phi(z_b, z_p)$. (In the language of the companion [Operator World Models](../operator_world_models/index.md) line, an active and still-developing line in this project, this predictor *is* an action operator in its *static* form: the perturbation is the action, carrying the baseline latent to the perturbed one, with no time axis. [Part 12](12-application-digital-phenotyping.md) takes the same object into the *temporal* setting.) Crucially, make it **variational** ([Route B](07-route-b-variational-and-beyond-gaussian.md)): emit a *posterior* over the perturbed latent, not a single point, so it can represent the cell-to-cell heterogeneity (the G1 gap). For richer, multimodal responses, the posterior can be the [conditional flow prior](09-conditional-flow-prior.md) or a [conditioned diffusion](08-route-c-conditioned-diffusion.md) instead of a Gaussian.
+**The condition.** Each gene has a learned embedding, and a pair of genes is described by the sum of the two. A pair that was never measured can still be described, as long as each of its genes was seen in some other experiment.
 
-**Stage C: the generative head.** Sample a perturbed latent $\hat z$ from the posterior (closes **G1**; draw repeatedly for a population), and decode it with an **NB/ZINB count head** conditioned on library size ([Route A](06-route-a-latent-decoder-head.md)'s decoder, closes **G2**). This produces actual count profiles *and* recovers the effect-size magnitude a latent-only model misses, which is the whole point.
+**The flow.** A conditional flow, as in [chapter 9](09-conditional-flow-prior.md), carries the point of an untouched cell to where that cell would be after the perturbation. Each draw takes a different untouched cell, so the result is a cloud of points rather than one point. This closes the first gap of [chapter 5](05-two-gaps-four-routes.md).
 
-The training objective collects the pieces, trained in stages (A, then B+C jointly):
+**The decoder.** A negative binomial decoder, as in [chapter 6](06-route-a-latent-decoder-head.md), turns every point into gene counts, using the cell's total count to set the scale. This closes the second gap.
 
-$$
-\mathcal{L} = \mathcal{L}_{\text{predict}} + \lambda_{\text{vic}} \mathcal{L}_{\text{VICReg}} + \lambda_{\text{nb}} \mathcal{L}_{\text{NB}} + \lambda_{\text{kl}} \mathcal{L}_{\text{KL}}.
-$$
+## How we score a prediction
 
-Each term has a job: $\mathcal{L}_{\text{predict}}$ and $\mathcal{L}_{\text{VICReg}}$ carry the JEPA representation quality; $\mathcal{L}_{\text{NB}}$ (the count likelihood written out in [Part 6](06-route-a-latent-decoder-head.md)) is what forces effect-size calibration; $\mathcal{L}_{\text{KL}}$ (the variational coupling of [Part 7](07-route-b-variational-and-beyond-gaussian.md)) is what makes the prior sampleable. The main tuning lever is $\lambda_{\text{nb}}$ against the latent terms: too small and effect sizes stay uncalibrated; too large and the model degenerates into a plain conditional count-VAE, losing the JEPA pretraining benefit.
+A prediction is a population of cells, and a measurement is another. They can agree in several ways, and a model can be good in one and poor in another, so we score each separately. The [chapter on metrics](../experimental-method/02-evaluation-metrics.md) of the methodology series explains every score with pictures.
 
----
+- **The direction of the change.** For each held-out pair, take the average change of the 20 genes that the perturbation moved most, predicted and measured, and compute the correlation between the two. This correlation, written $\Delta r$, is $1$ when every gene moves in the right proportion to the others. It is the score the field reports most often.
+- **The size of the change.** The correlation does not notice if every gene moves by half the right amount. The size-aware error $e_p$ is the distance between the predicted and the measured change, divided by the size of the measured change. A perfect prediction scores $0$, and predicting no change at all scores $1$.
+- **The population.** Do the generated cells vary as much as real ones do, and in the same genes? **Coverage** asks, gene by gene, what share of the real held-out cells fall within the range where the model puts 80% of its cells, with $0.80$ as the target. The **spread correlation** compares how much each gene varies across generated and real cells. The **energy distance** measures how far apart the two clouds of cells are as a whole, and lower is better.
 
-## 3. Two masking schemes: keep them distinct
+Two references give these numbers a scale. The **additive reference** needs no training: it predicts a pair by adding the measured effects of its two genes, each switched on alone. It predicts one average profile and no population. The **conditioned NB-VAE** is a conditional variational autoencoder trained from scratch on the same cells, the standard model of the field in its strongest form.
 
-A subtlety that trips people up: there are **two different masking/prediction tasks** in this model, and conflating them muddies the design.
+## What the experiments taught
 
-- **Intra-cell (Stage A, pretraining).** Mask *genes within one cell*, predict the held-out genes' embedding from the visible ones. This learns the **encoder**, a representation of cell state. It is condition-blind (no perturbation involved).
-- **Inter-cell (Stage B, the predictor).** Context is a *control cell plus a perturbation*; the target is the *perturbed cell's* embedding. This learns the **action**, which is how a perturbation moves cell state.
+The same twenty held-out pairs have been scored in every round since the first. The table shows the full pipeline with five different maps, beside the two references.
 
-They are complementary: the first builds the representation, the second models the transformation on it. And they sit at the two ends of the awareness dial from [Part 9 §6](09-conditional-flow-prior.md). The Stage-A encoder is condition-blind, and Stage B adds the conditioning on top (frozen-encoder for clean modularity, or jointly trained if the conditional task should shape the representation, at the cost of the collapse risk).
+| The map, or the model | $\Delta r$, higher is better | $e_p$, lower is better | Coverage, target 0.80 | Spread correlation | Energy distance |
+|---|---|---|---|---|---|
+| 256 principal components | 0.925 | 0.442 | 0.785 | 0.661 | 0.500 |
+| Encoder trained with the decoder, from a random start | 0.921 | 0.461 | 0.811 | 0.738 | 0.478 |
+| JEPA encoder trained further with the decoder | 0.900 | 0.472 | 0.797 | 0.701 | 0.564 |
+| Geneformer V2, frozen, projected to 256 | 0.866 | 0.539 | 0.761 | 0.680 | 0.750 |
+| JEPA encoder, frozen | 0.830 | 0.578 | 0.774 | 0.673 | 0.895 |
+| Conditioned NB-VAE, trained from scratch | 0.939 | 0.455 | 0.776 | 0.819 | 0.355 |
+| Additive reference | 0.961 | 0.289 | | | |
 
----
+Four findings stand out.
 
-## 4. Evaluation: report all three axes, never one
+**The decoder decides as much as the map.** A count decoder has to know how many molecules were counted in a cell, because a cell with twice the count shows every gene twice as often. Counting that total over the genes the decoder actually models, instead of over all measured genes, raised every model that has a decoder, the conditioned NB-VAE from 0.858 to 0.939 in $\Delta r$. [Companion 6b](06b-the-count-likelihood.md) shows where the total enters the likelihood.
 
-This is the methodological discipline the effect-size trap forces, and it is the single most important thing to get right when reporting results. **Never report representation quality alone**, because a model can ace latent metrics and still fail the benchmark that matters. Report three axes:
+**For one action with plenty of data, the map need not be learned.** Principal component analysis describes each cell by 256 weighted sums of its genes, computed directly from the training cells in a few minutes. With the same flow and decoder, it does as well as the best learned encoder. The frozen JEPA encoder is behind on 19 of the 20 pairs. A simple test of the maps on their own, before any flow is trained, points the same way.
 
-| axis | what it measures | example metric | what it catches |
-|---|---|---|---|
-| **Representation** | did the encoder learn biology? | zero-shot cell-type transfer (AvgBIO), neighborhood structure | JEPA's strength |
-| **Effect size** | did it get the *magnitude of the change* right? | Pearson / R² between predicted and true differential expression on top-$K$ DE genes | the standard benchmark, and JEPA's weak spot |
-| **Calibration** | is the predicted uncertainty *real*? | predicted vs. observed cell-to-cell variance; coverage of posterior intervals | whether the distribution is honest, not decorative |
+![Two probes on four sets of vectors. Which genes were switched on: JEPA encoder 8.8% of cells labeled correctly, the same encoder untrained 8.0%, random sums of genes 12.8%, principal components 28.0%. What switching them on does: 0.85, 0.89, 0.91 and 0.94.](../images/probe-floors.svg)
 
-(AvgBIO is a standard aggregate of biology-conservation scores for how well the latent separates known cell types; the DE-gene Pearson is the differential-expression correlation from [Part 5 §3](05-two-gaps-four-routes.md).) And test the *world-model* claim on the right splits: not just held-out single perturbations, but held-out **combinations**, so the model is judged on genetic-interaction structure rather than memorized singletons. The established baselines to measure against are the field's perturbation-prediction models, namely **scGen, CPA, GEARS, scPPDM**, on a standard genetic-interaction benchmark such as the Norman et al. Perturb-seq dataset.
+***Figure 2.** A linear model reads two things off each map. Simple maps without any training are hard to beat on this question.*
 
-> **The reporting trap, stated once.** If you publish only AvgBIO and the neighborhood plots, you will look excellent and have shown nothing about the thing the field measures. Representation **and** effect size **and** calibration, every time.
+**Training the map together with the decoder improves the populations.** When the encoder is trained jointly with the decoder, the generated cells vary more like real ones: coverage reaches 0.81 and the spread correlation 0.74, against 0.79 and 0.66 for principal components. Starting this training from the JEPA encoder or from random weights ends in about the same place.
 
----
+**Adding the two single effects is a strong guess for the average.** No learned model has yet predicted the average change of a pair better than the additive reference, in direction or in size. What the learned models add is the population: the variety among cells, which the additive reference does not describe at all. The [results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md) has every round, with the settings and the confidence intervals.
 
-## 5. From prediction to discovery: screening as planning
+## What this says about JEPA
 
-Everything so far is a *forward* model: perturbation in, response out. The economically decisive use is the *inverse*, and it is exactly [Route D](10-route-d-world-model-planning.md). Once the perturbation predictor is calibrated, treat it as a world model and **plan**: given a *diseased* cell state $z_b$ and a *target* healthy or differentiated state $z_{\text{goal}}$, search the perturbation space of single knockouts, drugs, and their combinations for the intervention whose predicted outcome lands closest to the goal, using the CEM loop of [Part 10 §2](10-route-d-world-model-planning.md). This turns in-silico screening from "rank a fixed candidate list" into "optimize over perturbation and combination space". This is computational drug-target discovery as goal-directed search.
+These results fit what one would expect from the setting. JEPA's objective is to predict, from what is visible, what is hidden. Its value shows where that skill is needed: where labeled examples are few, and where a model has to look ahead through several steps. In this benchmark neither holds. There is a single step from untouched to perturbed, and nearly a hundred thousand cells to train on. A map that keeps the largest directions of variation in the data, which is what principal components do, has everything the flow needs.
 
-The caveat travels with it: the plan is only as good as the predictor, and an observational predictor gives *associational* dynamics, so the chosen perturbation is a **hypothesis to test at the bench**, not a verdict. Calibration (Stage C) is what makes that hypothesis worth testing.
+The same encoder design does help elsewhere. On heart recordings, where diagnoses are known for only a few patients, pretraining an encoder the JEPA way and then fine-tuning it raised the area under the ROC curve by 0.078 when labels were available for 5% of the patients, and the advantage shrank to nothing when every patient was labeled ([the ECG study](https://github.com/pleiadian53/ssl-lab/blob/main/examples/ecg_rhythm/README.md)). Few labels is one of JEPA's natural settings. Sequences of actions are the other, and they are the subject of [chapter 12](12-application-digital-phenotyping.md).
 
----
+The shape of the transition carries a similar message. In this one-step setting, a plain affine map $z' = (I + M) z + b$, written with the identity matrix $I$, a matrix $M$ and a vector $b$, predicts as well as the exponential form $\exp(M) z + b$ of [chapter 10](10-route-d-world-model-planning.md) and as well as a nonlinear network. With one step, the structure of the operator has nothing to act on. With a sequence of steps, it decides whether a model can learn that the order of actions matters.
 
-## 6. How each route shows up here
+## Choosing experiments by planning
 
-The synthesis, mapped back to the design space so the assembly is explicit:
+The forward model answers "what does this pair do?". The question a laboratory cares about is often the reverse: which pair would move these cells toward a state we want, for example toward a healthy cell type? That is [Route D](10-route-d-world-model-planning.md) with a plan of length one. Encode the target state as $z_{\mathrm{goal}}$, let the model predict the population for every candidate pair, and rank the pairs by how close their predicted cells come to the goal. With 5,460 pairs the search can try all of them. With triples of genes, or doses of drugs, it would need the cross-entropy method of chapter 10.
 
-| design-space piece | role in the perturbation model |
+Whatever the search proposes is a hypothesis for the bench. The model has learned which changes tended to come with which perturbations in the measured cells, and a pair whose predicted effect looks best may be one the model understands least. The experiments chosen this way are also the ones that teach the model the most when their results come back.
+
+## In code
+
+| Piece | Where |
 |---|---|
-| **JEPA pretraining** ([Parts 1](01-the-jepa-encoder.md)) | Stage A: the dropout-robust encoder, from unlabeled cells |
-| **Route B** (variational predictor) | Stage B: the conditional perturbation predictor, emitting a posterior for heterogeneity |
-| **Conditional flow prior / Route C** ([Parts 9](09-conditional-flow-prior.md), [8](08-route-c-conditioned-diffusion.md)) | Stage B/C upgrade: an expressive, multimodal posterior when a Gaussian is too coarse |
-| **Route A** (count decoder) | Stage C: the NB/ZINB head that closes G2 and recovers effect size |
-| **Route D** (planning) | Section 5: screening as goal-directed search over perturbations |
+| The pipeline, step by step | [`examples/perturbation_response/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/perturbation_response), with the [guide to running it](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/running-the-pipeline.md) |
+| The method in depth | [Conditional flow JEPA](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/conditional-flow-jepa/index.md) |
+| Every experiment, with settings | [The results ledger](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/docs/results/index.md) |
+| How to judge a generated population | [The methodology series](../experimental-method/index.md) |
 
 ---
 
-## 7. The honest notes
-
-Three, carried from the routes and sharpened by the application.
-
-**This is a conditional count-VAE with JEPA pretraining; show it earns its keep.** Structurally, Stage B+C is a conditional NB-VAE living in JEPA's latent ([Route A §4](06-route-a-latent-decoder-head.md), [Route B §6](07-route-b-variational-and-beyond-gaussian.md)). The JEPA contribution is the dropout-robust pretrained encoder. So the experiment you owe is the baseline: does the JEPA-pretrained model beat a from-scratch conditional NB-VAE on effect size, on calibration, on data efficiency? If not, the pretraining bought nothing here, and you should say so.
-
-**Associational, not causal.** The predictor learns the dynamics that *accompany* a perturbation in observational data, not necessarily those it would *cause* if newly imposed, and §5's planner acts on exactly that gap. Genuine causal claims need interventional data or defended assumptions.
-
-**Likelihood and de-novo design remain open.** A count decoder recovers effect-size magnitude, but a tractable *data-space* likelihood, the thing that would let you score arbitrary cell states or design de-novo, is not free in any of these routes ([Part 5 §5](05-two-gaps-four-routes.md)). The diffusion/flow heads come closest (their ODE gives an in-principle density), but a decoder after them breaks exactness. Naming this honestly is part of the job.
-
----
-
-## 8. Where this leaves us
-
-> **Recap, and the turn to the second domain.** Assembling the routes gives a staged perturbation model: JEPA pretraining for a dropout-robust encoder (Stage A), a variational, or flow/diffusion, perturbation predictor for heterogeneity (Stage B), and an NB/ZINB count head that closes G2 and *recovers effect size* (Stage C), with Route D planning on top for screening. The discipline that makes it honest is reporting representation **and** effect size **and** calibration, and proving JEPA beats a from-scratch count-VAE. This was the first motivating domain: cells and drugs. The [final chapter](12-application-digital-phenotyping.md) turns the same toolkit on the second: a *person*, monitored continuously, and a **personalized world model for chronic-disease management**, where the "cell" is a patient, the "perturbation" is an intervention they can choose, and the goal is their own health.
-
----
-
-*Previous: [Part 10: Route D](10-route-d-world-model-planning.md). Next: [Part 12: Application to digital phenotyping](12-application-digital-phenotyping.md). Background: the [data-modalities primer](appendix-data-modalities.md); the optional [genai-lab perturbation-prediction guide](https://github.com/pleiadian53/genai-lab/blob/main/docs/applications/perturbation_prediction.md). Symbols: the [notation reference](notation.md).*
+*Previous: [Part 10, planning with a world model](10-route-d-world-model-planning.md). Next: [Part 12, a person, actions in sequence](12-application-digital-phenotyping.md).*

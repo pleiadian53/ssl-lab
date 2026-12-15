@@ -1,41 +1,50 @@
 # Part 3 — The decoder
 
-*Stage 3 of the [pipeline](index.md): learn to walk from a latent back to a data point.*
+*From a point on the map back to data.*
 
-The [prior](02-the-latent-prior.md) gives us new latents; it does not give us images. The second bolt-on piece is a **decoder** $D_\omega$ that maps a latent back to data space. It is the simplest network in the pipeline, and it is also the place where the "freeze first" design has to be honest about a real cost.
+We can now pick a believable point on the map. A point is 128 numbers, and nobody can read them. The **decoder** $D_\omega$ turns them into an image. It is the simplest network in the pipeline, and it tells us something about the map itself.
 
-## Trained on frozen latents
+## Training it
 
-With the encoder frozen, every training image $x$ has a fixed pooled latent $z = \mathrm{pool}(f_\theta(x))$. The decoder learns to invert that map. For MNIST's pixel values in $[0, 1]$ we treat each pixel as a Bernoulli probability and minimize binary cross-entropy,
+The encoder is finished and stays fixed. Each training image $x$ therefore has a fixed point $z = \mathrm{pool}(f_\theta(x))$, and the decoder learns to go the other way. The pixels of our digits lie between 0 and 1, so we read each as a probability of ink and use the matching loss, binary cross-entropy (BCE):
 
 $$
-\mathcal{L}_{\mathrm{rec}}(\omega) = \mathbb{E}_{x}\mathrm{BCE}\big(D_\omega(\mathrm{sg}(z)), x\big), \qquad z = \mathrm{pool}\big(f_\theta(x)\big),
+\mathcal{L}_{\mathrm{rec}}(\omega) = \mathbb{E}_{x}\mathrm{BCE}\big(D_\omega(z), x\big), \qquad z = \mathrm{pool}\big(f_\theta(x)\big).
 $$
 
-with stop-gradient on $z$ to make explicit that no signal reaches the encoder: $\theta$ is fixed, and only $\omega$ moves. In code, $D_\omega$ is a small MLP that outputs $28 \times 28$ pixel logits.
+Only the decoder's parameters $\omega$ are trained. For $28 \times 28$ images, a small multilayer perceptron is enough.
 
-## The decodability caveat (a feature, not a bug)
+## What the map remembers
 
-Here is the catch the route makes you confront. JEPA was trained to predict *embeddings*, and a good JEPA embedding deliberately **discards** the surface detail it judged unpredictable, such as the exact stroke texture or the pixel-level wiggle. That is the source of its semantic strength. But information the encoder threw away is information the decoder cannot recover. The latents were never trained to be *decodable*; the decoder is therefore asked to **hallucinate** a plausible appearance consistent with a semantic latent, not to recover the original pixels.
+![Ten handwritten digits the models never saw, and below each the image decoded from its embedding. The decoded digits keep identity, slant and size, and their strokes are softer.](images/decoded-digits.svg)
 
-The visible consequence is soft, slightly averaged reconstructions and samples. They are sharp enough to read, but not crisp. This is expected and instructive: it is the honest price of keeping the representation purely self-supervised. Two design choices compound it, and both are levers for later:
+***Figure 1.** Ten test digits, encoded to 128 numbers and decoded again.*
 
-- **Freeze-then-add.** Because the encoder never sees the reconstruction loss, it has no incentive to retain decodable detail. A *hybrid* route co-trains a light decoder head during JEPA so the latents stay decodable, at the risk of dragging the encoder back toward modeling appearance, the very thing JEPA set out to avoid. It is a knob, not a free lunch.
-- **One latent per image.** Mean-pooling to a single vector erases spatial layout, so the decoder must reinvent *where* things go from a global summary. Keeping a *per-patch* set of latents preserves that structure and is the most direct path to sharper, more varied output.
+Compare the rows. The decoded digits have the right identity, the right slant and about the right proportions. The 2 keeps its loop. What changes is the stroke: edges are softer, and the thin 5 turns gray.
 
-Both appear in the [next steps](04-sampling-and-evaluation.md#next-steps).
+This is the encoder's choice becoming visible. JEPA learned to predict embeddings, and the exact edge of a pen stroke cannot be predicted from the rest of the digit, so it was never worth recording. The decoder fills in a typical stroke where the real one was not remembered.
 
-## Reconstruction as a diagnostic
+Decoding real examples like this is also the first test of any latent generator, because it sets the limit for everything that follows. If the decoder cannot draw a *real* point well, no prior can help it draw an invented one. Later we call this limit the **readout ceiling**, and for cells it turned out to be the number to work on first.
 
-Before trusting *samples*, check *reconstructions*. Feed real latents through the decoder: if it cannot reproduce images it was trained on, sampled latents have no hope. Reconstruction quality is the ceiling on sample quality. In the reference run the reconstructions are faithful and legible, because the decoder inverts the pooled latent well, and that is what licenses moving on to sampling. The reconstruction grid (real on top, decoded below) is saved each run for exactly this eyeball check, alongside the quantitative story in [Stage 4](04-sampling-and-evaluation.md).
+## Choosing how much to remember
+
+The softness is adjustable. There are three ways to get more detail through, each with a price:
+
+| Way | What it gives | What it costs |
+|---|---|---|
+| Keep a point per patch instead of one per image | The decoder knows where things are | A larger and more structured prior |
+| Train the encoder together with the decoder | The map keeps whatever the decoder needs | The map is now shaped by repainting as well as by prediction |
+| Use a map that was built to preserve detail, such as principal components | Detail, with no training at all | A map organized by variation, and not by what is predictable |
+
+Which is best depends on the job. For handwriting, soft strokes are no obstacle. For measuring how strongly a gene responds, fine detail *is* the answer, and in [chapter 11](11-application-computational-biology.md) the second and third rows of this table win clearly. For planning ahead, less detail can be better, as [chapter 10](10-route-d-world-model-planning.md) explains.
 
 ## In code
 
 | Piece | Where |
 |---|---|
-| Train the decoder on frozen latents | [`examples/generative_jepa/03_train_decoder.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/03_train_decoder.py) |
-| The decoder network | [`src/ssllab/models/decoder.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/models/decoder.py) |
+| Train the decoder | [`examples/generative_jepa/03_train_decoder.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/03_train_decoder.py) |
+| The network | [`src/ssllab/models/decoder.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/models/decoder.py) |
 
 ---
 
-*Next: [Part 4: Sampling and evaluation](04-sampling-and-evaluation.md), where the loop closes and we measure whether the samples are any good.*
+*Previous: [Part 2, the latent prior](02-the-latent-prior.md). Next: [Part 4, sampling and evaluation](04-sampling-and-evaluation.md).*

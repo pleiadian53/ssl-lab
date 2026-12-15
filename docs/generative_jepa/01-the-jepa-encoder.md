@@ -1,67 +1,85 @@
 # Part 1 — The JEPA encoder
 
-*Stage 1 of the [pipeline](index.md): learn a representation by predicting embeddings, then freeze it.*
+*How a model draws a map of the data by guessing what is hidden.*
 
-If generative modeling or JEPA is new to you, [Part 0](00-generative-models-and-why-jepa.md) sets the stage: what a generative model is, the latent-variable recipe, and why JEPA is the substrate. Everything downstream, from the prior to the decoder to the samples, depends on one object: a frozen encoder $f_\theta$ that maps an observation to a latent where *meaning* is organized. This chapter is how JEPA learns that encoder without labels and without ever reconstructing a pixel, and how we check that it learned something real.
+Cover part of a photograph of a street with your hand. You cannot say what color the third car is. You can say, with some confidence, that there are cars, that they are parked, and that they face the same way. You predicted the content of the hidden part without predicting its pixels.
 
-## Predict the representation, not the input
+JEPA turns this into a way of learning. It hides part of an example, and it asks the model for the *embedding* of the hidden part: a short list of numbers that says what is there.
 
-Self-supervised learning hides part of the input and asks the model to fill it back in. The families differ in *what* gets predicted. A masked autoencoder predicts the missing **pixels**, and so it spends capacity modeling texture and noise that are fundamentally unpredictable. JEPA predicts the missing **embedding**: it asks "what is the *representation* of the hidden region?" A representation is free to ignore the unpredictable surface detail and keep only what is structurally meaningful. That is the whole bet, and it is why JEPA encoders tend to be semantically strong per unit of compute.
+![A handwritten two cut into sixteen patches, five of them hidden. A model that repaints predicts every hidden pixel. JEPA predicts the embedding of each hidden patch, drawn as bars, and compares it with the target embedding.](images/hide-and-predict.svg)
 
-Concretely, an image $x$ is cut into patch tokens. On the $28 \times 28$ MNIST POC, that is a $4 \times 4$ grid of $7 \times 7$ patches, so 16 tokens. A random subset of tokens is the **target**; the rest are the **context**. Three small networks then play their roles:
+***Figure 1.** Two ways to learn from a hidden region. The bars are a drawing of embeddings.*
 
-- the **encoder** $f_\theta$ (a small vision transformer) embeds the context tokens;
-- the **predictor** $g_\phi$ takes those context embeddings plus the *positions* of the target tokens and predicts what the target embeddings should be;
-- the **target encoder** $f_{\bar\theta}$ embeds the full image and supplies the actual target embeddings.
+A model that repaints has to commit to every pixel, including strokes that could have gone either way. It spends effort on things that no one could foresee. JEPA can leave them out, because the embedding it predicts is one the model itself defines. Whatever cannot be predicted tends to drop out of the embedding, and what can be predicted stays.
 
-The loss lives entirely in embedding space. Writing $\mathrm{sg}$ for stop-gradient and using subscripts $\mathrm{ctx}$ and $\mathrm{tgt}$ for the context and target token sets,
+## Three networks
+
+In our running example, a digit of $28 \times 28$ pixels is cut into a $4 \times 4$ grid of patches. A random subset is hidden and called the **target**. The rest is the **context**. Three networks take part:
+
+- the **encoder** $f_\theta$, a small vision transformer, turns the visible patches into embeddings;
+- the **predictor** $g_\phi$ receives those embeddings and the *positions* of the hidden patches, and predicts their embeddings;
+- the **target encoder** $f_{\bar\theta}$ sees the whole image and says what the embeddings of the hidden patches should have been.
+
+Training makes the prediction and the target agree. Write $x_{\mathrm{ctx}}$ for the context patches and $\mathrm{tgt}$ for the positions of the target patches. Then the loss is
 
 $$
 \mathcal{L}(\theta, \phi) = \mathbb{E}_{x, \mathrm{mask}} \mathrm{SmoothL1}\Big( g_\phi\big(f_\theta(x_{\mathrm{ctx}}), \mathrm{tgt}\big), \mathrm{sg}\big(f_{\bar\theta}(x)_{\mathrm{tgt}}\big)\Big).
 $$
 
-There is no decoder anywhere in this objective and no term that touches pixels. The prediction is an embedding; the target is an embedding; the distance is measured between embeddings.
+The average $\mathbb{E}$ runs over images and random choices of what to hide. SmoothL1 is a distance that behaves like a squared error for small differences and like an absolute error for large ones. The symbol $\mathrm{sg}$, for *stop-gradient*, means that the target is taken as given and is not adjusted to make the task easier. Every quantity in this loss is an embedding. Pixels appear only as input.
 
-## The target encoder, and why it is a slow copy
+## Keeping the map from collapsing
 
-A subtle question hides in that loss: where do the targets come from? If the targets came from the *same* network being trained, there is a trivial way to win: map every input to the same constant vector. Prediction becomes effortless and the representation becomes useless. This is **representation collapse**, the central failure mode of any predict-your-own-embedding scheme.
+There is a lazy way to win this game. If every image is mapped to the same point, every prediction is perfect and the map is worthless. This is called **collapse**.
 
-JEPA's main guard is to make the targets come from a **separate, slowly moving copy** of the encoder. The target encoder $f_{\bar\theta}$ is not trained by gradient descent; its weights track the student by an exponential moving average,
+JEPA avoids it by making the target a slow copy of the encoder. The parameters $\bar\theta$ of the target encoder are never trained directly. They follow the encoder as a running average,
 
 $$
 \bar\theta \leftarrow m \bar\theta + (1-m)\theta,
 $$
 
-with momentum $m$ ramped from $0.996$ toward $1$ on a cosine schedule, and a stop-gradient so no learning signal flows into it. Because the target is a moving goal that the student cannot instantaneously match, the degenerate constant solution stops being a free lunch. As a second, optional belt, a VICReg-style variance–covariance penalty on the embeddings explicitly rewards spread and decorrelation across the batch.
+with a momentum $m$ that rises from $0.996$ to $1$ during training. The goal moves too slowly for the encoder to pull it into a corner. A second safeguard can be added, a penalty that keeps each coordinate of the embedding spread out and keeps different coordinates from repeating each other.
 
-## Knowing it worked: collapse diagnostics
+Two numbers show whether a map is healthy, and both cost almost nothing to compute during training:
 
-"No collapse" is not a vibe. It is measurable, and you should measure it every epoch. Two cheap signals do the job, and they are distinct:
+- The **feature standard deviation** says how far the embeddings spread along each coordinate. If it falls toward zero, all examples are moving to the same point.
+- The **effective rank** counts how many independent directions the map really uses. A map can be widely spread along two axes and flat along a hundred others. The first number misses that, and this one catches it.
 
-- **feature standard deviation**: the mean, over latent dimensions, of each dimension's spread across a batch. Drifting to zero means every input is mapping to the same point.
-- **effective rank**: a soft count of *how many independent directions* the representation actually uses, computed as the exponential of the entropy of the (normalized) singular-value spectrum of the centered embeddings. It catches the sneakier failure where variance crams into a few axes while the rest go dead, a failure that feature std alone can miss.
+In the reference run on digits, the effective rank rises from about $74$ to $103.7$ out of $128$ possible directions, and the standard deviation stays near $0.75$. The [note on representation diagnostics](https://github.com/pleiadian53/ssl-lab/blob/main/examples/jepa_basics/docs/representation-diagnostics.md) defines both in detail.
 
-The full definitions and how to read them live in the companion note [Representation diagnostics](https://github.com/pleiadian53/ssl-lab/blob/main/examples/jepa_basics/docs/representation-diagnostics.md). The headline from the reference run: effective rank climbs from $\approx 74$ to $\mathbf{103.7}$ out of $128$ over training, with feature std steady around $0.75$, the signature of a high-rank, non-collapsed latent. A separate sanity check, a **linear probe**, fits a logistic regression on the frozen latents and reaches **95.3%** test accuracy on digit classification: the representation is not merely high-variance, it is *semantically* organized, with classes linearly separable, despite never seeing a label.
+## Looking at the map
 
-## The handoff: one latent per observation
+![Two thousand handwritten digits placed by the similarity of their embeddings, about a hundred of them drawn. Digits of the same kind form neighborhoods.](images/map-of-digits.svg)
 
-The predictor $g_\phi$ has done its job once training ends; we keep only the encoder. For the generative head we need a single vector per observation, so we **mean-pool** the encoder's patch embeddings into
+***Figure 2.** Two thousand digits the encoder never saw in training, placed so that digits with similar embeddings are neighbors. The 128 numbers of each embedding were reduced to two for drawing, with t-SNE.*
+
+The encoder was never told that there are ten digits, or that digits exist. The neighborhoods in Figure 2 formed because digits of a kind are predictable from their parts in the same way. A simple classifier that may only draw straight boundaries on this map recognizes $95.3\%$ of the test digits.
+
+## One point per image
+
+The encoder returns one embedding per patch. For the generator of the next chapters we want a single point per image, so we average them:
 
 $$
 z = \mathrm{pool}\big(f_\theta(x)\big) \in \mathbb{R}^{128}.
 $$
 
-This pooled $z$ is the currency of the rest of the pipeline: [Stage 2](02-the-latent-prior.md) learns a distribution over these vectors, and [Stage 3](03-the-decoder.md) learns to turn one back into an image. Pooling to a single vector is the choice that keeps the prior and decoder small and the story clear; it also throws away spatial layout, which is exactly the lever the [next steps](04-sampling-and-evaluation.md#next-steps) reach for when chasing sharper, more diverse samples.
+This keeps the next two models small. It also gives up the knowledge of *where* in the image things were, and [chapter 4](04-sampling-and-evaluation.md#where-to-go-from-digits) comes back to that.
+
+## What happens to the predictor
+
+In Part I we keep the encoder and set the predictor aside. It has done its job, which was to make the encoder learn. This is how most work uses JEPA: prediction is the means, and the map is the result.
+
+Keep the predictor in mind, though. It is a model that looks at a situation and says, on the map, what it cannot yet see. If what it cannot see is *the future*, and if we tell it what is about to be done, the means becomes the result. That is the turn the story takes in [Part III](10-route-d-world-model-planning.md).
 
 ## In code
 
 | Piece | Where |
 |---|---|
 | Train the encoder | [`examples/jepa_basics/01_train_jepa_mnist.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/jepa_basics/01_train_jepa_mnist.py) |
-| Encoder, predictor, EMA target, loss | [`src/ssllab/jepa/`](https://github.com/pleiadian53/ssl-lab/tree/main/src/ssllab/jepa), [`src/ssllab/objectives/jepa_loss.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/objectives/jepa_loss.py) |
-| Pooled latent | `JEPAEncoder.embed_pooled` in [`src/ssllab/models/encoder.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/models/encoder.py) |
-| Collapse diagnostics + probe | [`src/ssllab/eval/`](https://github.com/pleiadian53/ssl-lab/tree/main/src/ssllab/eval) |
+| Encoder, predictor, target encoder, loss | [`src/ssllab/jepa/`](https://github.com/pleiadian53/ssl-lab/tree/main/src/ssllab/jepa), [`src/ssllab/objectives/jepa_loss.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/objectives/jepa_loss.py) |
+| One point per image | `JEPAEncoder.embed_pooled` in [`src/ssllab/models/encoder.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/models/encoder.py) |
+| Diagnostics and the linear classifier | [`src/ssllab/eval/`](https://github.com/pleiadian53/ssl-lab/tree/main/src/ssllab/eval) |
 
 ---
 
-*Next: [Part 2: The latent prior](02-the-latent-prior.md), where a rectified-flow model learns to sample new $z$'s from noise.*
+*Previous: [Part 0, what it means to generate](00-generative-models-and-why-jepa.md). Next: [Part 2, the latent prior](02-the-latent-prior.md), where we learn to pick a new point on the map. A question that often comes up: [how the hidden patches are chosen](QA/jepa-target-selection-and-coverage.md).*

@@ -75,31 +75,32 @@ nav:
       - Related projects: project/related-projects.md
   - Generative JEPA:
       - Overview: generative_jepa/index.md
-      - 0 · Generative models, and why JEPA: generative_jepa/00-generative-models-and-why-jepa.md
-      - 1 · The JEPA encoder: generative_jepa/01-the-jepa-encoder.md
-      - 2 · The latent prior: generative_jepa/02-the-latent-prior.md
-      - 3 · The decoder: generative_jepa/03-the-decoder.md
-      - 4 · Sampling and evaluation: generative_jepa/04-sampling-and-evaluation.md
-      - 5 · Two gaps, four routes: generative_jepa/05-two-gaps-four-routes.md
-      - 6 · Route A — a decoder on the latent: generative_jepa/06-route-a-latent-decoder-head.md
-      - "6a · From rate to counts: library size, worked through": generative_jepa/06a-rate-library-size-and-counts.md
-      - 7 · Route B — variational JEPA and the trouble with Gaussian: generative_jepa/07-route-b-variational-and-beyond-gaussian.md
-      - "7a · JEPA two streams, rebuilt for Route B": generative_jepa/07a-jepa-two-streams-and-route-b.md
-      - "7b · The learnable prior and the KL term, up close": generative_jepa/07b-the-prior-and-the-kl-term.md
-      - "7c · Which network is the prior? (and the action-operator view)": generative_jepa/07c-which-network-is-the-prior.md
-      - 8 · Route C — representation-conditioned diffusion: generative_jepa/08-route-c-conditioned-diffusion.md
-      - 9 · The conditional flow prior: generative_jepa/09-conditional-flow-prior.md
-      - "9a · The three identities, made precise": generative_jepa/09a-three-identities-formalized.md
+      - "0 · What it means to generate": generative_jepa/00-generative-models-and-why-jepa.md
+      - "1 · The JEPA encoder": generative_jepa/01-the-jepa-encoder.md
+      - "2 · The latent prior": generative_jepa/02-the-latent-prior.md
+      - "3 · The decoder": generative_jepa/03-the-decoder.md
+      - "4 · Sampling and evaluation": generative_jepa/04-sampling-and-evaluation.md
+      - "5 · Two gaps, four routes": generative_jepa/05-two-gaps-four-routes.md
+      - "6 · Route A: a decoder on the latent": generative_jepa/06-route-a-latent-decoder-head.md
+      - "6a · From rate to counts": generative_jepa/06a-rate-library-size-and-counts.md
+      - "6b · The count likelihood": generative_jepa/06b-the-count-likelihood.md
+      - "7 · Route B: a predictor that knows its uncertainty": generative_jepa/07-route-b-variational-and-beyond-gaussian.md
+      - "7a · JEPA's two streams": generative_jepa/07a-jepa-two-streams-and-route-b.md
+      - "7b · The prior and the KL term": generative_jepa/07b-the-prior-and-the-kl-term.md
+      - "7c · Which network is the prior?": generative_jepa/07c-which-network-is-the-prior.md
+      - "8 · Route C: conditioned diffusion": generative_jepa/08-route-c-conditioned-diffusion.md
+      - "9 · The conditional flow prior": generative_jepa/09-conditional-flow-prior.md
+      - "9a · Three descriptions of one model": generative_jepa/09a-three-identities-formalized.md
       - "9b · Classifier-free guidance": generative_jepa/09b-classifier-free-guidance.md
-      - 10 · Route D — world-model planning: generative_jepa/10-route-d-world-model-planning.md
-      - 11 · Application — computational biology: generative_jepa/11-application-computational-biology.md
-      - 12 · Application — digital phenotyping: generative_jepa/12-application-digital-phenotyping.md
-      - "13 · Discussion — choosing a route to build": generative_jepa/13-choosing-a-route.md
-      - "Appendix — data-modalities primer": generative_jepa/appendix-data-modalities.md
+      - "10 · Route D: planning with a world model": generative_jepa/10-route-d-world-model-planning.md
+      - "11 · Cells: one action at a time": generative_jepa/11-application-computational-biology.md
+      - "12 · A person: actions in sequence": generative_jepa/12-application-digital-phenotyping.md
+      - "13 · Choosing a route": generative_jepa/13-choosing-a-route.md
+      - "Data primer": generative_jepa/appendix-data-modalities.md
       - Notation reference: generative_jepa/notation.md
       - Q&A:
-          - "Targets — how chosen, and coverage": generative_jepa/QA/jepa-target-selection-and-coverage.md
-          - "Baseline vs condition — why two mechanisms": generative_jepa/QA/condition-embedding-where-it-comes-from.md
+          - "Targets: how they are chosen, and coverage": generative_jepa/QA/jepa-target-selection-and-coverage.md
+          - "Baseline and condition: why two mechanisms": generative_jepa/QA/condition-embedding-where-it-comes-from.md
   - Time-Series JEPA:
       - Overview: time_series_jepa/index.md
       - From I-JEPA to Time-Series JEPA: time_series_jepa/01-from-ijepa-to-tjepa.md

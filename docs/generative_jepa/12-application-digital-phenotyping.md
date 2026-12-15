@@ -1,107 +1,105 @@
-# Part 12 — Application: digital phenotyping (a personalized world model for chronic-disease management)
+# Part 12 — A person: actions in sequence
 
-*The last chapter, and the one the whole series was aimed at. We turn the toolkit on a person, monitored continuously over time, and build a world model you can roll into the future, sample plausible outcomes from, and steer with the interventions that person can actually choose.*
+*A day is a chain of actions, each acting on a body the last one has changed. This chapter puts the toolkit to work on that setting, the one where a world model that predicts on the map has the most to offer.*
 
-> **Recap: where this sits.** [Parts 6–10](05-two-gaps-four-routes.md) built the toolkit (four data-routes + the conditional flow prior + planning); [Part 11](11-application-computational-biology.md) applied it to **cells**: a *static* perturbation, one baseline-plus-drug step. This chapter turns the same toolkit on the second motivating domain: a **person**, monitored continuously, where the world evolves *over time* and the "perturbation" is an intervention they can choose and sustain. It is where this series meets the [Operator World Models](../operator_world_models/index.md) line most directly, so we recap that idea before building on it. The data streams are covered in the [primer](appendix-data-modalities.md) (which also carries the standing caveat for all health data); the deep companion is the [diabetes worked example](../operator_world_models/05-worked-example-diabetes.md).
+**Digital phenotyping** means following a person's health through the devices they carry: a glucose sensor that reads every five minutes, a watch that counts steps and heartbeats, a phone on which meals and insulin doses are logged. The [data primer](appendix-data-modalities.md) describes these streams. For a person with type 1 diabetes, whose body no longer makes insulin, they record a day of decisions and their consequences.
 
-There is a long-standing dream behind this chapter: a *world model of a person*. Not a dashboard of where their health has been, but a model of how their state *evolves*, one that can roll their next two weeks forward in its head, and answer "what would happen to me if I changed something?" For someone managing a chronic condition like type-2 diabetes, that is the difference between a passive monitor and an actionable companion. The previous eleven chapters built every piece this needs; this one assembles them, and in doing so closes the loop with the action-operator world model the sibling series develops in full.
+![Top: one day of glucose, heart rate and steps for a person with type 1 diabetes, with four meals and two walks marked. Bottom: the same day drawn as six operators applied in order, and a second row in which the afternoon walk and the meal after it swap places.](../images/one-day-of-actions.svg)
 
----
+***Figure 1.** One day of a person with type 1 diabetes, from the open [HUPA-UCM dataset](https://data.mendeley.com/datasets/3hbcscwz44/1) (CC BY 4.0). Below, the same day as a sequence of actions, and a second version with two of them swapped.*
 
-## 1. The setup: a person as a continuously-monitored system
+The top of Figure 1 is what the devices give. The bottom is how a world model reads it. The person begins the morning in some state. Breakfast changes that state, the walk changes the result, and so on through the day. In the afternoon this person walked and then ate, and glucose stayed high for hours. Would it have gone differently with the meal first and the walk after it?
 
-First, the domain, from scratch. **Digital phenotyping** is the continuous, passive, multimodal monitoring of a person's physiological and behavioral state from wearables and sensors. It decodes everyday signals into health-relevant estimates, with little or no active input from the person. For diabetes management, the streams are concrete (the [primer](appendix-data-modalities.md) describes the data): a **continuous glucose monitor** reading blood sugar every five minutes, an **insulin** pen logging doses, **carbohydrate** intake, **steps/exercise**, **sleep**, **weight**, and the person's **medical-code history** (diagnoses, prescriptions, labs) as a sparse symbolic stream.
+That is a question [chapter 11](11-application-computational-biology.md) never had to ask. A cell received one action. Here actions follow one another, and the effect of each depends on what came before.
 
-Two features make this, like the cell problem, a natural fit for the JEPA approach:
+## The model
 
-- **Label scarcity.** You get gigabytes of passive sensor stream per person per month against a trickle of sparse, noisy labels (occasional self-reports, quarterly labs). That is the self-supervised-pretraining regime exactly.
-- **Latent prediction is the right bet.** You do not want to spend model capacity reconstructing accelerometer micro-noise or the exact shape of every glucose wiggle. You want the latent that is *predictive of the next chunk of behavior*, which is JEPA's instinct, again.
+The world model is the one [chapter 10](10-route-d-world-model-planning.md) built, with three parts.
 
-So the encoder is built the same way as everywhere in this series: self-supervised, by masked-embedding prediction (here over windows of the multimodal stream, with genes-or-patches replaced by *time-and-modality* blocks). It produces the object everything downstream acts on: a **latent metabolic state** $z_t$, the person's situation at time $t$, encoded from the recent window of all their streams. (This is exactly the encoder the [diabetes worked example](../operator_world_models/05-worked-example-diabetes.md) builds; we reuse it.)
+**The state.** An encoder reads the last three hours, glucose and the logged actions, together with the time of day, and turns them into a state of twelve numbers. Three hours, because a meal or a dose keeps acting for that long. The state holds what the current glucose reading cannot: food still being digested, insulin still under the skin, muscles still taking up glucose after a walk.
 
----
+**The operators.** Every five minutes, an operator moves the state forward, chosen by what the person did in those five minutes:
 
-## 2. From a static outcome to a temporal rollout
+$$
+z_{t+1} = \exp\big(M(a_t)\big) z_t + b(a_t),
+$$
 
-Here is the one genuine difference from [Part 11](11-application-computational-biology.md), and it is the hinge of the chapter. There, the model predicted a *single* outcome: cell plus drug, one step, the perturbed cell. A person's health is not one step; it **evolves over time**. So the predictor is not a one-shot map; it is a **temporal** one that advances the latent state through time, $z_t \to z_{t+1}$, and conditioning it on what the person *did* between $t$ and $t+1$, whether an insulin dose, a walk, or a meal, gives an **action-conditioned predictor**.
+where $z_t$ is the state, $a_t$ says how many grams were eaten, how many units of insulin were taken and whether the person was walking, $M(a_t)$ is a matrix and $b(a_t)$ a vector. Each kind of action has one learned matrix, called its generator, and $M(a_t)$ adds the generators up, each weighed by the amount of its action. Time passing has a generator of its own, present in every step, which describes how the body returns to rest.
 
-That object has a name in the sibling series, and it is worth recapping here because a reader may not have met it. The [Operator World Models](../operator_world_models/index.md) series is an **active, still-developing companion line** in this project, which we build on in its current form rather than treat as a finished framework. It reads an action as an **operator** that *carries the latent state to its successor*: the action $c_t$ configures a transformation $f_{\theta(c_t)}$ that takes $z_t$ to $z_{t+1}$. Iterate it and you get a **rollout**: the model imagining a trajectory days ahead without living through it. Swap the action and re-roll and you get a **counterfactual rollout**: the same starting state, a different intervention, a different future. (For the structure of that operator, such as why it is built as $\exp(M)$, how interventions compose, and how its eigenvalues flag a destabilizing trajectory, that series is the deep dive; here we only need it as the *world model* this chapter makes generative.)
+**The readout.** A linear map reads glucose off each state, so a sequence of operators becomes a forecast of glucose.
 
-The connection to this series is one-to-one, and it is the same one [Part 10 §5](10-route-d-world-model-planning.md) drew: the action-conditioned predictor $g_\phi(z_t, c_t)$ we have been writing *is* that action operator $f_{\theta(c_t)}(z_t)$: same arrow $z_t \to z_{t+1}$, two notations. (Part 10 carries the full reconciliation table; the one trap to remember is that $f_\theta$ is the *encoder* here but the *operator* there.)
+Training compares five hours of forecast glucose with what the sensor showed. In the experiments below the encoder, the operators and the readout learn together, from this one goal.
 
-> **So the world model in this chapter is the operator world model.** What this series adds is not the dynamics, which that series has, but the machinery to make the rollout *generative*: a *distribution* over futures rather than a single predicted trajectory. That is the marriage the next section makes.
+## Does the order matter?
 
----
+A walk helps muscles take up glucose, and it has more to work on once breakfast reaches the blood. So the same walk lowers glucose more after a meal than before it. A model in which every action adds a fixed change to the state, a **shift**, cannot represent this: the effects of a meal and a walk simply add, in either order. With a matrix per action, the effect of a walk depends on the state it meets.
 
-## 3. Making the rollout generative: a fan of plausible futures
+Recorded days cannot show what would have happened in the other order, so we test this on a simulated body, where any morning can be replayed with the actions rearranged. The model sees what a sensor and a logbook would give: noisy glucose every five minutes, approximate grams, the walks.
 
-A bare operator rollout produces *one* predicted trajectory, a single line into the future. But a person's future is not a line; it is a spread of plausible outcomes, and an honest model should say so (the same G1 argument as everywhere: one condition, many possible futures). The routes are exactly what turn the single line into a sampled fan.
+What the simulator showed:
 
-Apply Route B / the [conditional flow prior](09-conditional-flow-prior.md) at *each step*: instead of predicting a single next latent, the action-conditioned predictor emits a **distribution** over $z_{t+1}$ given the current state and the intervention; sample from it, then advance again. Roll that forward and you do not get one future; you get a **fan of plausible future trajectories** under the chosen intervention. And to *see* those futures as actual streams (a predicted glucose curve, not just a latent), decode with a per-modality head. This is [Route A](06-route-a-latent-decoder-head.md)'s G2 generalized to the mix of streams: a Gaussian-like likelihood for the continuous CGM signal, a count/event likelihood for discrete logs, a categorical one for medical codes.
+- With matrices, the model learns the interaction between a meal and a walk from 300 ordinary days and misses about 1% of it. With shifts alone it misses most of it.
+- In a simulated body where the effects do add up, the same model learns an interaction a tenth as large. It finds the effect where there is one and stays quiet where there is none.
+- With 14 days, the length of a typical recording, it still recovers most of the interaction, provided large matrices are penalized during training.
 
-```mermaid
-flowchart LR
-    ZT["latent state z_t"] --> STEP["action-conditioned predictor<br/>(sample z_{t+1} given c_t)"]
-    CT["intervention c_t<br/>(exercise / insulin / diet)"] --> STEP
-    STEP --> FAN["a fan of next latents"]
-    FAN -->|"advance + repeat"| ROLL["distribution over future trajectories"]
-    ROLL -->|"per-modality decode"| STREAMS["plausible future streams<br/>(e.g. glucose curves)"]
-    classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
-    classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
-    class STEP,ROLL accent;
-    class ZT,CT,FAN,STREAMS io;
-```
+The [first results page](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/results/01-shifts-and-matrices.md) has the curves and the full comparison.
 
-That is the whole synthesis in one line: **controllable generation = the operator world model's action-conditioned rollout + generative JEPA's per-step sampling and decoding.** The operator series supplies *what happens next under an action*; this series supplies *the distribution over what happens, sampled and rendered*.
+## What habits let a model learn
 
----
+Real people have habits, and a habit removes comparisons. In the HUPA-UCM recordings, most morning walks follow breakfast, and people with type 1 diabetes take their insulin with meals. The second study builds such habits into the simulated person and asks what a model can still learn. Unless said otherwise, the findings come from models trained on 300 days.
 
-## 4. What it is for: three capabilities
+**Insulin can be learned only from doses that vary.** If the dose always matches the meal exactly, food and insulin arrive together every time, and the recording only ever shows their sum. The model then gets the effect of half a dose badly wrong, worse than if it had assumed the dose does nothing. With doses that vary from meal to meal, as they do in real life when people misjudge a meal or correct a high reading, it misses less than 1% of insulin's effect.
 
-With a sampleable, action-conditioned rollout in hand, the same three uses the [diabetes worked example](../operator_world_models/05-worked-example-diabetes.md) lays out become *generative*:
+**An order can be learned only where it was seen.** A model that saw walks only after meals learns that order well. For a walk before a meal it misses 75% of the effect, and it gives a confident curve anyway.
 
-- **Counterfactual rollout: the headline.** "What would my glucose look like over the next two weeks under my current regimen, versus adding a daily walk, versus intensifying insulin?" Each is the same rollout run under a different $c$, now returning a *distribution* of trajectories (with its uncertainty), not a single line. This is the difference between a passive monitor and a system that helps you *choose*. Read the futures out in clinically meaningful terms (predicted time-in-range, hypoglycemia risk), as that example does.
-- **Surprise / change detection.** The gap between the predicted future and the observed one is a personalized change-point signal: when the world model, conditioned on the *known* interventions, keeps being surprised, that residual is *change not explained by anything the person did*, the substrate for catching a metabolic decline early. The generative version sharpens it: ask whether the observed trajectory sits in the *tail* of the predicted distribution, scored against the person's own history.
-- **Planning ([Route D](10-route-d-world-model-planning.md)).** Invert it: given the current state and a goal (a target time-in-range), search the space of interventions the person can sustain, such as exercise, dose adjustments, and diet, for the regimen the world model predicts reaches the goal. Personalized, goal-directed intervention as search.
+**A clock belongs in the state.** Food raises glucose more in the morning in this simulated body, and for a person with routines the order of actions goes with the hour. A model that cannot see the time of day mistakes one for the other, and misses two to four times as much of the true interaction.
 
----
+**Variety counts for more than length.** Going from 14 days to 300 does not teach a model what insulin does if the doses always match. A few days on which dose and meal part ways teach it more than months on which they never do.
 
-## 5. The honest notes: sharper in the personal/health setting
+The [second results page](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/results/02-habits-and-insulin.md) has all five combinations of habits.
 
-Every caveat from the routes returns here, and the stakes raise them.
+These findings matter most for planning. In [chapter 10](10-route-d-world-model-planning.md) the model trained on matched doses forecast ordinary days well, and then planned a breakfast with no insulin at all, because nothing in its data said that insulin matters on its own. A forecast is judged on the days the person lived. A plan is judged on a day the person has not yet lived, and the search goes straight to the actions the data covered least.
 
-**Associational, not causal, and a person will act on it.** The model learns from a person's *observational* history, so its conditioned dynamics capture what *accompanies* an intervention, not necessarily what it *causes* (maybe they only ever walked on days they already felt well). Counterfactual validity needs interventional data or defended assumptions. Treat every rollout as **decision support to discuss with a clinician**, never a verdict. This is the lesson that sank earlier digital-phenotyping ventures that overclaimed.
+## Many evenings from one supper
 
-**Non-stationarity.** Personal baselines drift with seasons, jobs, devices, and life changes. Separating a *meaningful state change* from ordinary baseline *drift* is the core statistical problem of the whole domain, and it is genuinely hard; a change-point signal that ignores drift will cry wolf.
+Suppose the person eats the same supper on 400 evenings, with the same dose. Glucose will not follow the same curve each time. Stress, sleep, an illness coming on and the time since the last meal all act on the body, and none of them is written in the log.
 
-**The explain-away risk.** Conditioning is double-edged: if the intervention model is too expressive, it can absorb a *genuine* decline into "some intervention effect" and *flatten* the surprise signal you built it to raise. Keeping the intervention representation small and structured (the named-basis discipline of the operator series) is what keeps the detector honest. It is the same expressiveness-vs-structure dial, now load-bearing for safety.
+![Two fans of glucose curves. Staying in, the peak lies between 84 and 100 in eight evenings out of ten. With a walk after the meal it lies between 56 and 67.](images/fan-of-evenings.svg)
 
----
+***Figure 2.** The simulated body after a supper of 70 grams, on 400 evenings that differ only in influences nobody logged. The shaded bands hold half and eight tenths of the evenings, the thick line is the middle one.*
 
-## 6. The synthesis: two series, one controllable world model
+This is the first gap of [chapter 5](05-two-gaps-four-routes.md) again, now in time. One question, "what happens after this supper if I take a walk?", has many right answers. A world model that returns a single curve answers it with the middle line and hides the spread. A model that returns a distribution of next states, as in [chapter 7](07-route-b-variational-and-beyond-gaussian.md) and [chapter 9](09-conditional-flow-prior.md), rolled forward step by step, draws the whole fan. Then a planner can choose by what matters for safety: not the plan with the best average, but one that keeps glucose in range on most evenings and rarely lets it fall too low.
 
-It is worth seeing the two series as the two halves of one system, because that is the payoff:
+## What such a model is for
 
-| piece | supplied by |
+**Asking "what if".** Replay a stretch of days with one action changed: a walk moved after a meal, a larger dose, a later supper. This is the use behind Figure 1, and it needs only the forward model.
+
+**Noticing change.** A model that knows the logged actions can say what glucose should have done. When the sensor keeps showing something else, the gap is change that the logged actions do not explain: an infection, a new medication, a slow drift in how the body handles sugar. A model with a distribution can say how unusual the gap is, against the person's own history.
+
+**Planning.** Choose the dose and the walk for the next meal, as in [chapter 10](10-route-d-world-model-planning.md), or a routine for the next weeks.
+
+All three rest on the same question: does the model know what each action does, or only what tended to happen around it? Real people walk *because* their glucose is high, and take extra insulin *because* a meal was large. In recorded data an action and the reason for it arrive together. Where the data contain enough variety, the effect of the action can be separated from its reason. Where they do not, a model's advice is a hypothesis for the person and their clinician to try, never an instruction.
+
+## Where JEPA comes in
+
+So far the state was learned end to end from one person's days, for one goal, forecasting glucose. This is where JEPA's way of learning has the most to offer, for the reasons [chapter 10](10-route-d-world-model-planning.md) collected.
+
+Most of the recorded signal has no actions written beside it: weeks of heart rate and steps, glucose from people who logged little. A map can be learned from all of it by predicting what comes next on the map, and only the operators need the logged actions. A map learned across many people can carry what is common to bodies, so that one person's two weeks of data are spent on what is particular to them. And a predictor trained on the map, rather than on every wiggle of the sensor, spends its effort on what actions can change.
+
+The next steps follow from that. HUPA-UCM includes one person followed for 574 days. Counting how often their doses and meals part ways tells us whether their recording has the variety a planner needs. Training the model on their earlier days and testing it on later ones tells us whether it holds up on a real body. And a state trained the JEPA way across all 25 people, compared with one trained end to end on a single person at the task of planning, will test the advantage that the published robot experiments point to, in a setting with far less data.
+
+## In code
+
+| Piece | Where |
 |---|---|
-| the **encoder** (latent metabolic state from multimodal streams) | JEPA pretraining ([Part 1](01-the-jepa-encoder.md)) |
-| the **temporal, action-conditioned dynamics** ($z_t \to z_{t+1}$ under an intervention) | the [Operator World Models](../operator_world_models/index.md) series, as the action operator |
-| the **per-step distribution** over the next state (a fan, not a line) | Route B / the [conditional flow prior](09-conditional-flow-prior.md) |
-| the **decoder** to actual streams (predicted glucose curves) | Route A's G2, per-modality |
-| **choosing** the intervention toward a goal | [Route D](10-route-d-world-model-planning.md) planning |
-
-The operator series answers *how the state moves under an action*; this series answers *how to sample and render the spread of what could happen, and how to choose*. Together they are a **controllable, sampleable, personalized world model**, the thing the opening dream described.
-
----
-
-## 7. Closing the series
-
-> **The whole arc, in one breath.** A JEPA encoder gives a *map* of data but cannot generate. Making it generative means closing **two gaps**: a *distribution* over outcomes (G1) and a *decoder* to data (G2). There are **four routes** that pair those closures (decode the latent, a variational posterior, conditioned diffusion, and planning on top), plus the **conditional flow prior** that unifies the middle two and completes the starter. The constraint that governs every choice is **effect size**: a latent-only model can ace representation and miss the change that matters, so a decoder to *data* space is load-bearing. We then put the toolkit to work on the two domains that motivated it: **cells** (static perturbation, effect-size benchmark) and **people** (a temporal, controllable world model for chronic-disease management). What stays open is honestly open: a tractable *data-space likelihood* for de-novo design and scoring, and genuine *causal* validity for the counterfactuals. The reward, when it works, is a model that does not just describe a system but lets you ask it *what if* — and, in the personal case, helps someone steer their own health.
-
-This is the foundation the lab set out to build: turning a strong self-supervised representation into a generative model that keeps the representation's semantic strength, and onward into a world model you can act on. The cell and the person are the same construction with the dial turned: a static perturbation versus a temporal rollout. That is exactly why one toolkit serves both.
-
-That closes the *conceptual* arc. If you are not only reading but *building*, one question remains: of all these routes, which do you implement first? The closing [discussion chapter](13-choosing-a-route.md) collapses the survey into a single reasoned recommendation (and is honest about the goal that recommendation assumes).
+| The study, with its data and results | [`examples/digital_phenotyping/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/digital_phenotyping) |
+| Counting meals and walks in the real recordings | [`00_count_order_episodes.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/00_count_order_episodes.py) |
+| The simulated body, with habits and insulin | [`03_simulate_habits.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/03_simulate_habits.py) |
+| Operators with shifts and matrices | [`02_compare_operators.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/02_compare_operators.py) |
+| What habits allow a model to learn | [`04_compare_habits.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/04_compare_habits.py) |
+| Planning a morning | [`05_plan_a_morning.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/05_plan_a_morning.py) |
+| A fuller model of a person | [Operator World Models, the worked example on diabetes](../operator_world_models/05-worked-example-diabetes.md) |
 
 ---
 
-*Previous: [Part 11: Application to computational biology](11-application-computational-biology.md). Next: [Part 13: Discussion on choosing a route to build](13-choosing-a-route.md). The deep dive on the temporal action operator: the [Operator World Models](../operator_world_models/index.md) series and its [diabetes worked example](../operator_world_models/05-worked-example-diabetes.md). Back to the [series overview](index.md); symbols in the [notation reference](notation.md).*
+*Previous: [Part 11, cells](11-application-computational-biology.md). Next: [Part 13, choosing a route](13-choosing-a-route.md).*

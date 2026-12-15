@@ -1,57 +1,57 @@
 # Part 9b — Classifier-free guidance: a volume knob for the condition
 
-*The [Part 9](09-conditional-flow-prior.md) conditional flow prior can already generate "a latent given a condition." This chapter adds the one thing it was still missing: a dial that controls **how hard** it leans on that condition. It is a knob you can turn up at sampling time to make the perturbation's fingerprint sharper, without retraining. That dial is classifier-free guidance (CFG), and it is the reason two innocuous flags, `--p-drop` and `--guidance`, appear in the perturbation-response code.*
+*A companion to [chapter 9](09-conditional-flow-prior.md). The conditional flow of that chapter generates a point on the map for a given condition. This page adds a dial that sets how strongly the flow follows its condition, and the dial can be turned at sampling time without retraining. It is called classifier-free guidance, and it is the reason two flags, `--p-drop` and `--guidance`, appear in the perturbation-response code.*
 
-> **Recap: where this sits.** [Part 9](09-conditional-flow-prior.md) took the Parts 0–4 flow prior and gave its velocity field one extra input, the condition $c$, turning the marginal $p(z)$ into the conditional $p(z\mid c)$. We could then fix a drug, release noise, follow the $c$-steered arrows, and land on a perturbed-cell latent. That closed the "generate *given* an intervention" story, but only at a single, fixed *strength* of conditioning. This chapter adds a strength knob. Everything is recalled, not re-derived; the [notation reference](notation.md) holds the symbols, and the flow-matching mechanics live in [Part 9](09-conditional-flow-prior.md).
-
----
-
-## 1. The hook: a conditional model that still hedges
-
-Picture the pipeline running exactly as [Part 9](09-conditional-flow-prior.md) left it. We have a frozen JEPA encoder, a trained conditional velocity field $v_\eta(z, t, c)$, and a count decoder. We pick a perturbation, say the transcription factor knockout **KLF1**. We build its condition $c = (z_b, z_p)$ from a control-cell baseline $z_b$ and the perturbation embedding $z_p$, and generate a few hundred cells. We decode, we look at the effect: the generated cells *do* move in KLF1's direction… but weakly. The predicted change from control is smeared, timid, half-swallowed by the average-cell signal. The model responded to the drug, but it *hedged*.
-
-Why would a correctly-trained conditional generator hedge? Two honest reasons, and they compound:
-
-1. **Regression rewards the average.** The conditional flow is trained by a squared-error objective (predict the velocity $u_t = z_1 - z_0$; [Part 9 §1](09-conditional-flow-prior.md)). Squared error is minimized by conditional *means*. Scarce or noisy data for a given condition are the usual case in a perturbation screen, where each drug may have a few hundred cells. There, the safest prediction is to drift toward the pooled marginal $p(z)$, because that is where most of the probability mass sits. The condition's distinctive push is real but faint, and a mean-seeking loss under-uses it.
-
-2. **We sometimes *want* to trade diversity for fidelity.** Even with a perfectly-trained model, at generation time we may care less about capturing every last cell in the responding population and more about answering "what does this perturbation do, *distinctively*?" That is a deliberate re-weighting we would like to control at sampling time: a dial, not a retrain.
-
-So we want a single scalar knob $s$ with a clean meaning: **at $s=1$, generate honestly from $p(z\mid c)$; turn $s$ above $1$ to lean harder into the condition, sharpening the response at the cost of some diversity.** Classifier-free guidance is precisely that knob. The rest of this chapter earns it, from the ground up.
+The page builds guidance from a picture up to a derivation. It starts with guidance as arithmetic on two arrows, shows where that arithmetic comes from in Bayes' rule, explains how a single network is trained to supply both arrows, and ends with what the dial is expected to do to a generated population of cells and how one would measure it. The symbols follow the [notation reference](notation.md), and the flow-matching mechanics are those of [chapter 2](02-the-latent-prior.md) and [chapter 9](09-conditional-flow-prior.md).
 
 ---
 
-## 2. The small idea first: guidance is arrow arithmetic
+## A conditional model that still hedges
 
-Before any probability theory, here is the whole intuition as a picture, in the latent space the flow lives in.
+Picture the pipeline of chapter 9 at work. There is a JEPA encoder $f_\theta$, a trained conditional velocity field $v_\eta(z, t, c)$ whose network parameters are $\eta$, and a count decoder. In the velocity field, $z$ is a point on the map, $t \in [0, 1]$ is the flow time, which runs from noise at $t = 0$ to data at $t = 1$, and $c$ is the condition. We pick a perturbation, say switching on the transcription factor KLF1. We build its condition $c = (z_b, z_p)$ from the embedding $z_b$ of an untouched control cell and the perturbation embedding $z_p$, generate a few hundred cells, decode them, and compare their average change from control with the measured change. The generated cells move in KLF1's direction, but by less than the measured cells do. The model responded to the perturbation, and it hedged. The cell experiments of [chapter 11](11-application-computational-biology.md) show this pattern: in its first figure, the generated cells of a held-out pair move in the same direction as the measured ones, usually by less.
 
-Freeze the clock at some point $(z, t)$ along the generation: you are at position $z$ at flow-time $t$, deciding which way to step. Two velocity fields could tell you where to go:
+Why would a correctly trained conditional generator hedge? There are two reasons, and they compound.
 
-- $v_\eta(z, t, \varnothing)$ is the **unconditional** arrow. The symbol $\varnothing$ (read "null") means "no condition given"; this arrow points the way the *pooled, drug-agnostic* cloud flows. It is the "just make some plausible cell" direction.
-- $v_\eta(z, t, c)$ is the **conditional** arrow, with $c$ the KLF1 condition. This one points the way the *KLF1-response* cloud flows.
+1. **A squared error is learned as an average.** The conditional flow is trained with a squared error: it predicts the velocity $u_t = z_1 - z_0$ of a straight line from a noise point $z_0$ to a data point $z_1$, as in the section "One more input" of chapter 9. A squared error is minimized by an average. With unlimited data and a large enough network, that average is exactly the field that carries noise onto the right distribution, as chapter 2 explains in "Where the arrows come from". A perturbation screen is far from that limit, since each perturbation may have only a few hundred cells. With so few examples per condition and a network of limited size, the safest prediction drifts toward the pooled distribution $p(z)$ of all cells, where most of the probability mass sits. The condition's distinctive push is real, but it is learned only faintly.
+
+2. **One may want to trade variety for fidelity on purpose.** Even with a perfectly trained model, at generation time we may care less about capturing every cell of the responding population and more about the question "what does this perturbation do, distinctively?" That is a deliberate re-weighting, and we would like to control it at sampling time with a dial rather than with a new training run.
+
+So we want a single number $s$ with a clear meaning. At $s = 1$ the model generates from $p(z \mid c)$ as it was trained. Above $1$ it leans harder into the condition, sharpening the response at the cost of some variety. Classifier-free guidance is that number, and the rest of this page builds it from the ground up.
+
+---
+
+## Guidance as arithmetic on arrows
+
+Before any probability theory, here is the whole idea as a picture, on the map where the flow lives.
+
+Freeze the clock at some point of the generation: you are at position $z$ at flow time $t$, deciding which way to step. Two velocity fields could tell you where to go.
+
+- $v_\eta(z, t, \varnothing)$ is the **unconditional** arrow. The symbol $\varnothing$, read "null", means that no condition is given. This arrow points the way the pooled cloud of all cells flows, whatever perturbation they received. It is the direction of "just make some plausible cell".
+- $v_\eta(z, t, c)$ is the **conditional** arrow, with $c$ the KLF1 condition. It points the way the cloud of cells responding to KLF1 flows.
 
 The difference between them,
 
 $$
-\Delta v  =  v_\eta(z, t, c)  -  v_\eta(z, t, \varnothing),
+\Delta v = v_\eta(z, t, c) - v_\eta(z, t, \varnothing),
 $$
 
-is the part of the motion that exists **because of the condition**. Strip out "cell-ness in general," and what remains is the drug-specific push. Read the symbols: $\Delta v$ is a vector in latent space; it is the conditional arrow minus the unconditional arrow, i.e. "how the drug bends the flow relative to no-drug."
+is the part of the motion that exists because of the condition. Take away what all cells have in common, and what remains is the push specific to the perturbation. The quantity $\Delta v$ is a vector on the map: the conditional arrow minus the unconditional arrow, which says how the perturbation bends the flow relative to no perturbation.
 
-Guidance says: *don't just take one Δv-worth of drug push; take $s$ of them.* The **guided velocity** is
+Guidance takes not one $\Delta v$ of push from the perturbation, but $s$ of them. The **guided velocity** is
 
 $$
-\tilde v_s(z, t, c)  =  v_\eta(z, t, \varnothing)  +  s \big[  v_\eta(z, t, c) - v_\eta(z, t, \varnothing)  \big]  =  v_\eta(z, t, \varnothing) + s \Delta v.
+\tilde v_s(z, t, c) = v_\eta(z, t, \varnothing) + s \big[ v_\eta(z, t, c) - v_\eta(z, t, \varnothing) \big] = v_\eta(z, t, \varnothing) + s \Delta v .
 $$
 
-Every symbol: $\tilde v_s$ is the guided arrow we will actually follow; $s \ge 0$ is the **guidance scale** (the knob); the bracket is $\Delta v$, the drug-specific push. Start at the unconditional arrow, then add $s$ copies of the drug push.
+Here $\tilde v_s$ is the guided arrow we will actually follow, $s \ge 0$ is the **guidance scale**, the dial, and the bracket is $\Delta v$, the push specific to the perturbation. Start at the unconditional arrow, then add $s$ copies of that push.
 
 Three settings tell the story:
 
-- $s = 0$: $\tilde v_0 = v_\eta(z,t,\varnothing)$, so the drug is ignored entirely and the model generates a generic cell.
-- $s = 1$: $\tilde v_1 = v_\eta(z,t,\varnothing) + \Delta v = v_\eta(z,t,c)$, exactly the honest conditional. **No amplification.**
-- $s > 1$: **extrapolate past** the conditional, stepping *further* in the drug direction than the model, on its own, would.
+- $s = 0$: $\tilde v_0 = v_\eta(z, t, \varnothing)$. The perturbation is ignored entirely and the model generates a generic cell.
+- $s = 1$: $\tilde v_1 = v_\eta(z, t, \varnothing) + \Delta v = v_\eta(z, t, c)$, exactly the plain conditional. Nothing is amplified.
+- $s > 1$: the arrow **extrapolates past** the conditional, stepping further in the direction of the perturbation than the model, on its own, would.
 
-Here is the geometry. The guided arrow lands at the conditional when $s=1$, and marches one more $\Delta v$ beyond it for each unit of extra guidance.
+Here is the geometry. The guided arrow lands on the conditional one when $s = 1$, and reaches one more $\Delta v$ beyond it for each unit of extra guidance.
 
 <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vector diagram of classifier-free guidance as arrow arithmetic">
   <defs>
@@ -80,109 +80,121 @@ Here is the geometry. The guided arrow lands at the conditional when $s=1$, and 
   <text x="300" y="52" font-family="ui-sans-serif, system-ui" font-size="13" fill="#d97706">guided  (s=2)</text>
 </svg>
 
-The unconditional arrow (gray) and the conditional arrow (indigo) share a tail. Their tip-to-tip gap is $\Delta v$ (dashed). Guidance with $s=2$ (amber) starts at the unconditional tip and lays down **two** $\Delta v$'s, landing well beyond the honest conditional. That "beyond" is the amplification: the flow now pushes into regions *more* distinctively KLF1-like than the training data alone would suggest.
+The unconditional arrow, in gray, and the conditional arrow, in indigo, share a tail. The gap between their tips is $\Delta v$, drawn dashed. Guidance with $s = 2$, in amber, starts from the unconditional tip and lays down two copies of $\Delta v$, landing beyond the conditional arrow. That overshoot is the amplification: the flow now pushes into regions that look more distinctively like a KLF1 response than the training data alone would suggest.
 
-That is the entire mechanism. Everything below explains *why it is legitimate*, *why it needs a special training trick*, and *what it costs*.
-
----
-
-## 3. The ancestor: classifier guidance, and a Bayes identity
-
-Guidance did not begin classifier-*free*. It began with an actual classifier, and the free version is best understood as a clever way to delete that classifier. So let us meet the ancestor first; it is one line of Bayes.
-
-We need one tool: the **score**. The score of a distribution $p$ at a point $z$ is
-
-$$
-\nabla_z \log p(z) \quad=\quad \text{"the direction in which } \log p \text{ increases fastest at } z\text{."}
-$$
-
-Read it plainly: $\nabla_z$ is the gradient with respect to $z$ (a vector of partial derivatives, one per latent dimension); $\log p(z)$ is the log-density. So the score is the vector pointing "uphill in probability". Nudge $z$ a little along the score and it becomes more typical of $p$. Score-based generative models (diffusion, and by close analogy flows) work by repeatedly stepping along an estimate of the score.
-
-Now the one line. Bayes' rule relates the conditional density $p(z \mid c)$ to the unconditional $p(z)$ and a classifier $p(c \mid z)$, the probability that a point $z$ belongs to condition $c$:
-
-$$
-p(z \mid c)  =  \frac{p(c \mid z)  p(z)}{p(c)}.
-$$
-
-Take the log, which turns products into sums, and then the gradient $\nabla_z$. The term $\log p(c)$ has no $z$ in it, so its gradient vanishes:
-
-$$
-\underbrace{\nabla_z \log p(z \mid c)}_{\text{conditional score}}  =  \underbrace{\nabla_z \log p(z)}_{\text{unconditional score}}  +  \underbrace{\nabla_z \log p(c \mid z)}_{\text{classifier gradient}}.
-$$
-
-Read it in words: **the direction toward a more-probable cell-given-drug equals the direction toward a more-probable cell-in-general, plus the direction that makes a classifier more sure the cell is a drug-response.** The last term is a signpost pointing at "more KLF1-like."
-
-**Classifier guidance** exploits this by *scaling the signpost*. Instead of adding one classifier gradient, add $\gamma$ of them ($\gamma \ge 1$):
-
-$$
-s_{\text{guided}}(z)  =  \nabla_z \log p(z)  +  \gamma \nabla_z \log p(c \mid z).
-$$
-
-With $\gamma > 1$ you steer harder toward the class than the honest conditional would. It works, but it has a cost baked in: you must **train a separate classifier** $p(c \mid z)$, and not on clean cells, but on the *noised* intermediate latents the generator passes through at every time $t$. That is an extra model, extra training, and a notorious source of brittleness. This is the thing classifier-free guidance deletes.
+That is the entire mechanism. The sections below explain why it is legitimate, why it needs a special step during training, and what it costs.
 
 ---
 
-## 4. The trick: deleting the classifier
+## The ancestor: classifier guidance and a Bayes identity
 
-The insight (Ho & Salimans, 2022) is almost cheeky: we never actually needed the classifier as a separate object, because the same Bayes identity that *introduced* it can be rearranged to *express* it in terms of things we already have. Solve the boxed equation of §3 for the classifier gradient:
+Guidance did not begin free of classifiers. It began with an actual classifier, and the classifier-free version is best understood as a clever way to remove it. So we meet the ancestor first, and it takes one line of Bayes' rule.
+
+We need one tool, the **score**. The score of a distribution $p$ at a point $z$ is the gradient
 
 $$
-\nabla_z \log p(c \mid z)  =  \underbrace{\nabla_z \log p(z \mid c)}_{\text{conditional score}}  -  \underbrace{\nabla_z \log p(z)}_{\text{unconditional score}}.
+\nabla_z \log p(z),
 $$
 
-In words: **the classifier's signpost is just (conditional score − unconditional score).** We do not need to train $p(c\mid z)$ at all; we can *manufacture* its gradient by subtracting the unconditional score from the conditional score, both of which come from a generative model, not a classifier.
+where $\nabla_z$ is the vector of partial derivatives with respect to the coordinates of $z$, one per dimension of the map, and $\log p(z)$ is the logarithm of the density. The score points in the direction in which $\log p$ increases fastest at $z$, which is uphill in probability. Nudge $z$ a little along the score and it becomes more typical of $p$. Score-based generative models, diffusion and, by close analogy, flows, work by repeatedly stepping along an estimate of the score.
 
-Substitute this back into the classifier-guidance formula and collect terms. Writing $s$ for the guidance scale (renaming $\gamma \to s$ to match the code):
+Now the one line. Bayes' rule relates the conditional density $p(z \mid c)$ to the unconditional density $p(z)$ and a classifier $p(c \mid z)$, the probability that a point $z$ belongs to condition $c$:
+
+$$
+p(z \mid c) = \frac{p(c \mid z) p(z)}{p(c)}.
+$$
+
+Take the logarithm, which turns products into sums, and then the gradient $\nabla_z$. The term $\log p(c)$ does not depend on $z$, so its gradient vanishes:
+
+$$
+\underbrace{\nabla_z \log p(z \mid c)}_{\text{conditional score}} = \underbrace{\nabla_z \log p(z)}_{\text{unconditional score}} + \underbrace{\nabla_z \log p(c \mid z)}_{\text{classifier gradient}}.
+$$
+
+In words: the direction toward a more probable cell given the perturbation equals the direction toward a more probable cell in general, plus the direction that makes a classifier more confident that the cell is a response to this perturbation. The last term is a signpost pointing toward "more like a KLF1 response".
+
+**Classifier guidance** uses this by scaling the signpost. Instead of adding one classifier gradient, it adds $\gamma$ of them, with a weight $\gamma \ge 1$:
+
+$$
+\mathrm{score}_\gamma(z) = \nabla_z \log p(z) + \gamma \nabla_z \log p(c \mid z).
+$$
+
+With $\gamma > 1$ the sampler steers harder toward the class than the plain conditional would. It works, but it carries a cost: a separate classifier $p(c \mid z)$ has to be trained, and not on clean examples but on the noisy intermediate points that the generator passes through at every time $t$. That is an extra model, extra training, and a frequent source of fragility in practice. This is the piece that classifier-free guidance removes.
+
+---
+
+## Removing the classifier
+
+The insight of Ho and Salimans (2022) is that the classifier was never needed as a separate object, because the same Bayes identity that introduced it can be rearranged to express it through quantities we already have. Solve the identity of the previous section for the classifier gradient:
+
+$$
+\nabla_z \log p(c \mid z) = \underbrace{\nabla_z \log p(z \mid c)}_{\text{conditional score}} - \underbrace{\nabla_z \log p(z)}_{\text{unconditional score}}.
+$$
+
+In words, the classifier's signpost is the conditional score minus the unconditional score. There is no need to train $p(c \mid z)$ at all. Its gradient can be manufactured by subtracting the unconditional score from the conditional score, and both of these come from a generative model, not from a classifier.
+
+Substitute this back into the formula for classifier guidance and collect terms. We rename the weight $\gamma$ to $s$ to match the code:
 
 $$
 \begin{aligned}
-s_{\text{guided}}
-&= \nabla_z \log p(z)  +  s \big[\nabla_z \log p(z \mid c) - \nabla_z \log p(z)\big] \\[4pt]
-&= (1 - s) \nabla_z \log p(z)  +  s \nabla_z \log p(z \mid c).
+\mathrm{score}_s(z)
+&= \nabla_z \log p(z) + s \big[\nabla_z \log p(z \mid c) - \nabla_z \log p(z)\big] \\[4pt]
+&= (1 - s) \nabla_z \log p(z) + s \nabla_z \log p(z \mid c).
 \end{aligned}
 $$
 
-Two ways to read the final line, both worth holding:
+The final line can be read in two ways, and both are worth holding.
 
-- **As an interpolation/extrapolation** between the unconditional and conditional scores, with weights $(1-s)$ and $s$. At $s=0$ you get the pure unconditional; at $s=1$ the pure conditional; at $s>1$ you extrapolate *past* the conditional, away from the unconditional.
-- **As "conditional plus extra push":** rearranged, $s_{\text{guided}} = \nabla_z\log p(z\mid c) + (s-1)\big[\nabla_z\log p(z\mid c) - \nabla_z\log p(z)\big]$, which is the honest conditional plus $(s-1)$ extra copies of the drug-specific direction. This is the §2 arrow picture, now derived rather than asserted.
+- **As an interpolation or extrapolation** between the unconditional and the conditional score, with weights $(1 - s)$ and $s$. At $s = 0$ it is the pure unconditional score, at $s = 1$ the pure conditional score, and at $s > 1$ it extrapolates past the conditional score, away from the unconditional one.
+- **As the conditional score plus an extra push.** Rearranged, $\mathrm{score}_s = \nabla_z \log p(z \mid c) + (s - 1)\big[\nabla_z \log p(z \mid c) - \nabla_z \log p(z)\big]$, which is the plain conditional score plus $(s - 1)$ extra copies of the direction specific to the condition. This is the picture of arrows from earlier on this page, now derived rather than asserted.
 
-No classifier appears anywhere. All you need is one model that can produce **both** the conditional score and the unconditional score. And that "both from one model" is the last piece, covered in §6.
+No classifier appears anywhere. All that is needed is one model that can produce both the conditional and the unconditional score. How one model does both is the subject of the section on condition dropout below.
 
 ---
 
-## 5. From scores to velocities: CFG in a flow
+## From scores to velocities: guidance in a flow
 
-We built the flow prior on **velocity fields**, not scores ([Part 9](09-conditional-flow-prior.md)): the network $v_\eta(z, t, c)$ predicts how fast a particle at position $z$, time $t$, under condition $c$, should move. So we need CFG stated for velocities.
+The flow prior is built on **velocity fields**, not on scores. The network $v_\eta(z, t, c)$ predicts how fast a particle at position $z$ and time $t$, under condition $c$, should move. So we need guidance stated for velocities.
 
-The good news is structural: in these generative families the velocity field plays the same role the score plays in diffusion: it is the learned vector field you integrate to turn noise into data. The guidance combination transfers verbatim. Replace each score by the corresponding velocity, keep the exact same weights:
+The structure carries over directly. In a flow, the velocity field plays the role that the score plays in diffusion: it is the learned vector field one follows to turn noise into data. The guidance combination transfers unchanged. Replace each score by the corresponding velocity and keep the same weights:
 
 $$
-\boxed{ \tilde v_s(z, t, c)  =  v_\eta(z, t, \varnothing)  +  s \big[  v_\eta(z, t, c) - v_\eta(z, t, \varnothing)  \big] }
+\boxed{ \tilde v_s(z, t, c) = v_\eta(z, t, \varnothing) + s \big[ v_\eta(z, t, c) - v_\eta(z, t, \varnothing) \big] }
 $$
 
-with, equivalently, $\tilde v_s = (1-s) v_\eta(z, t, \varnothing) + s v_\eta(z, t, c)$. This is identical to the §2 arrow arithmetic, and that is the point: the picture we started with *is* the classifier-free guidance formula, now with a derivation behind it. Symbols once more: $\tilde v_s$ is the guided velocity we integrate; $v_\eta(\cdot,\cdot,\varnothing)$ is the unconditional velocity (null condition); $v_\eta(\cdot,\cdot,c)$ the conditional; $s$ the guidance scale.
+or equivalently $\tilde v_s = (1 - s) v_\eta(z, t, \varnothing) + s v_\eta(z, t, c)$. This is the arithmetic on arrows from the start of the page, and that is the point: the picture we began with is the classifier-free guidance formula, now with a derivation behind it. Once more, $\tilde v_s$ is the guided velocity we follow, $v_\eta(z, t, \varnothing)$ is the unconditional velocity under the null condition, $v_\eta(z, t, c)$ is the conditional velocity, and $s$ is the guidance scale.
 
-To generate, we integrate the guided field instead of the plain conditional one. The only change to the [Part 9](09-conditional-flow-prior.md) sampler is which velocity we ask for at each step:
+To generate, we follow the guided field instead of the plain conditional one. The only change to the sampler of chapter 9 is which velocity is asked for at each step:
 
 $$
 \frac{dz}{dt} = \tilde v_s(z, t, c), \qquad z(0) \sim \mathcal N(0, I), \qquad z^\ast = z(1).
 $$
 
-**One honest technical note.** For diffusion, guidance on the score corresponds *exactly* to sampling a re-weighted distribution (roughly $p(z\mid c)^{s} p(z)^{1-s}$, a "sharpened" tilt of the conditional toward the class). For flows the velocity-space combination is the standard, well-behaved *analogue* rather than an exact identity for arbitrary curved paths. For **rectified (near-straight) flows**, though, which is what your codebase runs, it behaves as intended and is the accepted practice. We take the sharpening interpretation as a faithful mental model, and treat the precise density it targets as an in-principle question, consistent with the "implicit density" honesty of [Part 9 §5](09-conditional-flow-prior.md).
+Here $\mathcal N(0, I)$ is the standard Gaussian and $z^\ast$ is the generated point.
+
+**How exact is the transfer?** For the flows of chapter 2, which start from Gaussian noise and are trained on straight lines $z_t = (1 - t) z_0 + t z_1$, it is exact, and a short calculation shows why. The trained velocity at a place is the average of $z_1 - z_0$ over all training lines that pass through it, $v(z, t) = \mathbb{E}[z_1 - z_0 \mid z_t = z]$, where $\mathbb{E}[\cdot \mid z_t = z]$ averages over the lines that are at $z$ at time $t$. Write $p_t$ for the distribution of all travelers at time $t$. Because $z_t$ is a data point shrunk by $t$ and blurred with Gaussian noise of size $1 - t$, a standard identity for Gaussian blur, known as Tweedie's formula, ties the average starting noise to the score of $p_t$: $\mathbb{E}[z_0 \mid z_t = z] = -(1 - t) \nabla_z \log p_t(z)$. Since $z = t \mathbb{E}[z_1 \mid z_t = z] + (1 - t) \mathbb{E}[z_0 \mid z_t = z]$, these two facts give
+
+$$
+v(z, t) = \frac{z + (1 - t) \nabla_z \log p_t(z)}{t}, \qquad 0 < t \le 1 .
+$$
+
+The same holds with a condition, for $v_\eta(z, t, c)$ and the conditional score $\nabla_z \log p_t(z \mid c)$, with the same coefficients. Because the guidance weights $(1 - s)$ and $s$ add up to one, the guided velocity is exactly the velocity that belongs to the guided score, at every time $t$.
+
+What the guided score describes is a tilted distribution at each time, proportional to $p_t(z \mid c)^s p_t(z)^{1-s}$. It sharpens the conditional toward what is distinctive about $c$. The tilted distributions at different times are not exactly blurred versions of one tilted distribution of data, so the points that arrive at $t = 1$ follow $p(z \mid c)^s p(z)^{1-s}$ only approximately. The same is true for diffusion. The sharpening is therefore a faithful mental model of what guidance does, and the exact distribution it reaches is known, like every distribution of a flow, through its samples, as chapter 9 notes in "Why a flow". Nothing here needs the paths to be straight: each training line is straight, but the learned field bends gently, as chapter 2 shows, and the identity above holds all the same.
+
+One arrangement falls outside this argument. When the flow starts not from noise but at a real untouched cell, as in the paragraph "Where to start the flow" of chapter 9 and in the perturbation pipeline, the starting distribution is not Gaussian and the link between velocity and score above does not hold. Guidance is then the same arithmetic on arrows, without this probabilistic reading.
 
 ---
 
-## 6. Why you need dropout: one network, two jobs
+## One network, two jobs: condition dropout
 
-The guidance formula needs two outputs from the *same* weights $\eta$: the conditional velocity $v_\eta(z,t,c)$ and the unconditional velocity $v_\eta(z,t,\varnothing)$. But our network was built to take a condition. How does it produce a *no-condition* output?
+The guidance formula needs two outputs from the same weights $\eta$: the conditional velocity $v_\eta(z, t, c)$ and the unconditional velocity $v_\eta(z, t, \varnothing)$. But the network was built to take a condition. How does it produce an output with no condition?
 
-The answer is the training trick that makes the whole thing "classifier-free": **condition dropout.** During training, on each example, with some probability $p_{\text{drop}}$ we hide the condition by replacing $c$ with a fixed **null token** $\varnothing$, and ask the network to predict the velocity anyway. The rest of the time it sees the real $c$. So the same weights are trained on a mixture of two tasks:
+The answer is the training step that makes the method free of classifiers: **condition dropout**. During training, for each example and with some probability $p_{\mathrm{drop}}$, we hide the condition by replacing $c$ with a fixed **null token** $\varnothing$ and ask the network to predict the velocity anyway. The rest of the time it sees the real $c$. So the same weights are trained on a mixture of two tasks:
 
-- most of the time (prob. $1 - p_{\text{drop}}$): "given the drug, predict the velocity" → learns $v_\eta(z,t,c)$;
-- some of the time (prob. $p_{\text{drop}}$): "given nothing, predict the velocity" → learns $v_\eta(z,t,\varnothing)$, which is exactly the pooled, marginal flow.
+- most of the time, with probability $1 - p_{\mathrm{drop}}$, "given the perturbation, predict the velocity", which teaches $v_\eta(z, t, c)$;
+- some of the time, with probability $p_{\mathrm{drop}}$, "given nothing, predict the velocity", which teaches $v_\eta(z, t, \varnothing)$, the flow of the pooled distribution of all cells.
 
-One model, two roles, separated only by whether the condition slot holds $c$ or $\varnothing$. That is the economy CFG buys: no second network, no classifier, just a dropout coin flip during training.
+One model plays two roles, and the only thing that separates them is whether the condition slot holds $c$ or $\varnothing$. That is the economy of classifier-free guidance: no second network and no classifier, only a coin flip during training.
 
 ```mermaid
 flowchart LR
@@ -204,7 +216,7 @@ This is where the `--p-drop` flag lives. In `04_train_cond_flow.py` the loss is 
 loss = cfm_loss(flow, z1, c=c, p_drop=args.p_drop)   # default p_drop = 0.1
 ```
 
-so on ~10% of examples the condition is nulled, teaching the shared weights the unconditional job alongside the conditional one. A reference implementation, matching your `VelocityMLP(z, t, c)` interface and typed for clarity:
+so on about 10% of examples the condition is nulled, which teaches the shared weights the unconditional job alongside the conditional one. Here is a reference implementation, matching the `VelocityMLP(z, t, c)` interface of the project and typed for clarity:
 
 ```python
 import torch
@@ -225,7 +237,7 @@ def cfm_loss(
     B, D = z1.shape
     device = z1.device
 
-    # 1. Straight-line interpolant between noise z0 and data z1 (Part 9 §1).
+    # 1. Straight-line interpolant between noise z0 and data z1 (chapter 2).
     z0 = torch.randn_like(z1)                        # z0 ~ N(0, I)
     t = torch.rand(B, 1, device=device)             # t ~ Uniform[0,1], per example
     zt = (1.0 - t) * z0 + t * z1                     # position on the line at time t
@@ -237,21 +249,21 @@ def cfm_loss(
     drop = (torch.rand(B, device=device) < p_drop)  # (B,) True where we null
     c_in = torch.where(drop.unsqueeze(1), c_null.expand_as(c), c)
 
-    # 3. One mean-squared regression — same objective as Part 9, unchanged.
+    # 3. One mean-squared regression, the same objective as chapter 9.
     v_pred = flow(zt, t, c_in)                       # v_η(z_t, t, c_in)
     return ((v_pred - u_t) ** 2).mean()
 ```
 
-Two design details worth flagging, because they matter for what "unconditional" *means* later (§9):
+Two design details matter for what "unconditional" will mean later on this page.
 
-- **What the null token is.** The reference above uses the zero vector for clarity, but this codebase uses the safer, standard choice: a *learned* null embedding. That embedding is `VelocityMLP.null_cond`, a trainable parameter (initialized to zeros) the network sees whenever the condition is dropped. Learned is preferable because a fixed zero may accidentally coincide with a meaningful region of condition space. (Because the null token lives on the model, the real `ssllab.generative.flow.cfm_loss(model, z1, c, p_drop)` reads it from `model.null_cond` rather than taking a `c_null` argument as the teaching version does.)
-- **Where the drop happens.** Here we null the *already-encoded* condition vector `c`. An alternative nulls further upstream, inside the `ConditionEncoder`, which opens the door to dropping only *part* of the condition. That is the subject of §9.
+- **What the null token is.** The reference above uses the zero vector for clarity. The project's code uses the safer, standard choice, a learned null embedding: `VelocityMLP.null_cond`, a trainable parameter initialized to zeros, which the network sees whenever the condition is dropped. A learned token is preferable because a fixed zero may coincide with a meaningful region of the space of conditions. Because the null token lives on the model, the project's `ssllab.generative.flow.cfm_loss(model, z1, c, p_drop, z0)` reads it from `model.null_cond` instead of taking a `c_null` argument as the version above does. Its optional argument `z0` sets the starting points of the lines, which is how the flow is made to start at untouched cells instead of noise.
+- **Where the drop happens.** Here we null the condition vector `c` after it has been encoded. An alternative nulls it further upstream, inside the condition encoder, which makes it possible to drop only part of the condition. That choice is the subject of the section on which part of the condition to drop, below.
 
 ---
 
-## 7. The sampling knob: `--guidance`
+## The sampling dial: `--guidance`
 
-The training half gave the network its two roles. The sampling half spends them. At generation we integrate the **guided** velocity of §5, and the guidance scale $s$ is your `--guidance` flag (default `1.0` = pure conditional, no amplification):
+Training gave the network its two roles, and sampling uses them. At generation we follow the guided velocity derived above, and the guidance scale $s$ is the `--guidance` flag, whose default `1.0` is the plain conditional, with nothing amplified:
 
 ```python
 @torch.no_grad()
@@ -259,9 +271,9 @@ def guided_velocity(
     flow: torch.nn.Module,
     z: Tensor, t: Tensor,       # current position and time
     c: Tensor, c_null: Tensor,  # real condition and null token
-    guidance: float,            # s: 1.0 = honest conditional, >1 amplifies
+    guidance: float,            # s: 1.0 = plain conditional, >1 amplifies
 ) -> Tensor:
-    """CFG-combined velocity  ṽ_s = v(z,t,∅) + s·[v(z,t,c) − v(z,t,∅)]."""
+    """Guided velocity  ṽ_s = v(z,t,∅) + s·[v(z,t,c) − v(z,t,∅)]."""
     v_c = flow(z, t, c)
     if guidance == 1.0:
         return v_c              # fast path: no need for the extra forward pass
@@ -288,19 +300,17 @@ def sample_perturbed_latents(
     return z                                                    # z* ~ sharpened p(z|c)
 ```
 
-This is the shape of the real `sample_perturbed_latents(bundle, pid, n, guidance, steps, ...)` call in `05_sample_perturbed.py`. Note the small efficiency point: at $s=1$ you can skip the unconditional forward pass entirely (the fast path above); at $s>1$ each integration step costs **two** network evaluations instead of one, the standard CFG tax.
+This has the shape of the project's `sample_perturbed_latents(bundle, pert_id, n, guidance, steps, ...)` in `src/ssllab/generative/perturb.py`, which `05_sample_perturbed.py` calls. There the guided step itself is taken by `euler_sample` in `src/ssllab/generative/flow.py`, which can also start from untouched cells instead of noise. Note the small point of efficiency. At $s = 1$ the unconditional forward pass can be skipped entirely, as in the fast path above. At $s \ne 1$ each integration step costs two network evaluations instead of one, the standard price of guidance.
 
-> **Smoke test: the identities you can assert.** Two properties should hold to machine precision and make good unit tests:
-> `guided_velocity(..., guidance=1.0) == flow(z, t, c)` (guidance 1 is the honest conditional), and
-> `guided_velocity(..., guidance=0.0) == flow(z, t, c_null)` (guidance 0 is the unconditional). If either fails, the sign or the interpolation weights are wrong.
+> **A unit test from the identities.** Two properties should hold to machine precision: `guided_velocity(..., guidance=1.0) == flow(z, t, c)`, because guidance 1 is the plain conditional, and `guided_velocity(..., guidance=0.0) == flow(z, t, c_null)`, because guidance 0 is the unconditional. If either fails, the sign or the interpolation weights are wrong.
 
 ---
 
-## 8. What guidance actually does to the population
+## What guidance does to a population
 
-The arrow picture (§2) shows guidance at one point. Zoom out to the whole generated population and a cleaner story appears: **guidance sharpens the conditional distribution.**
+The picture of arrows shows guidance at one point. Look at the whole generated population and a simpler description appears: guidance sharpens the conditional distribution.
 
-At $s=1$ you sample the honest $p(z\mid c)$: the full responding-cell population, with its real spread. As $s$ rises above $1$, sampling concentrates onto the regions that are *distinctively* this condition: high under $p(z\mid c)$ **and** low under the pooled $p(z)$. Generic "cell-ness", the mass both distributions share, gets suppressed; the drug's fingerprint gets exaggerated. The population's *center* pushes further from control, and its *spread* narrows.
+At $s = 1$ we sample $p(z \mid c)$ as trained: the full population of responding cells, with its real spread. As $s$ rises above $1$, sampling concentrates on the regions that are distinctive for this condition, where $p(z \mid c)$ is high and the pooled $p(z)$ is low. What all cells share, the mass that both distributions have in common, is suppressed, and the signature of the perturbation is exaggerated. The center of the population moves further from control, and its spread narrows.
 
 <svg viewBox="0 0 460 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Guidance sharpens and shifts the conditional distribution">
   <defs>
@@ -322,59 +332,62 @@ At $s=1$ you sample the honest $p(z\mid c)$: the full responding-cell population
   <line x1="292" y1="112" x2="322" y2="86" stroke="#d97706" stroke-width="1.8" marker-end="url(#ah2)"/>
 </svg>
 
-Left to right: the pooled marginal $p(z)$ (gray, broad, centered near the average cell); the honest conditional $p(z\mid c)$ (indigo, shifted toward the KLF1 response); and the $s>1$ guided distribution (amber, narrower, taller, pushed *further* from the pool). Guidance buys **effect strength and distinctiveness** and pays in **diversity**.
+From left to right: the pooled distribution $p(z)$, in gray, broad and centered near the average cell; the conditional $p(z \mid c)$, in indigo, shifted toward the KLF1 response; and the guided distribution for $s > 1$, in amber, narrower, taller and pushed further from the pool. Guidance buys strength and distinctiveness of the effect, and it pays in variety.
 
-This is the classic guidance trade-off, and it is not free in either direction:
+This is the classic trade of guidance, and it costs something in either direction:
 
-| turning $s$ **up** | turning $s$ **down (toward 1)** |
+| turning $s$ **up** | turning $s$ **down, toward 1** |
 |---|---|
-| stronger, more distinct perturbation effect | fuller, more faithful population spread |
-| better *precision* toward the condition | better *recall* / diversity |
-| risk of over-sharpening: artifacts, collapsed variance, biologically implausible extremes | risk of hedging: timid, smeared effects (the §1 failure) |
+| a stronger, more distinct effect of the perturbation | a fuller, more faithful spread of the population |
+| better *precision* toward the condition | better *recall*, more variety |
+| risk of over-sharpening: artifacts, collapsed variance, biologically implausible extremes | risk of hedging: timid, smeared effects, as described at the top of this page |
 
-There is a sweet spot, and it is empirical. That is exactly why `--guidance` is a *tunable evaluation knob*, not a fixed constant, in your effect-size pipeline (§10).
+There is a best setting, and it has to be found by measurement. That is why `--guidance` is a setting to sweep at evaluation rather than a fixed constant, as the section on cells below describes.
 
 ---
 
-## 9. Into JEPA: guidance lives downstream, and one real design choice
+## Where guidance sits, and which part of the condition to drop
 
-Where does all of this sit relative to the JEPA encoder? Cleanly *downstream* of it, and this is the payoff of the [Part 9 §6](09-conditional-flow-prior.md) "freeze-then-add" design.
+Where does all of this sit relative to the JEPA encoder? Cleanly downstream of it. Chapter 9 describes, in "How much should the map know about the question?", a scale of arrangements, and the conditional flow sits at the end where the condition enters downstream only. The encoder describes cells and never sees the perturbation. It produces the baseline embedding $z_b$, and all conditioning, and therefore all of guidance, lives in the flow's velocity field $v_\eta(z, t, c)$. Guidance does not touch JEPA at all: it is an operation on the flow's two velocity outputs, computed on the encoder's points. Turning `--guidance` up does not re-run, retrain or change the encoder. That modularity is what keeping the condition downstream buys.
 
-Recall the arrangement: the encoder is trained purely self-supervised on cell *states*, then **frozen**; it produces the baseline latent $z_b$ but never sees the perturbation. All conditioning, and therefore all of guidance, lives in the flow's velocity field $v_\eta(z, t, c)$. So classifier-free guidance touches JEPA not at all. The encoder is condition-blind; guidance is a manipulation of the *flow's* two velocity outputs on the frozen latents. Turning `--guidance` up does not re-run, re-train, or perturb the encoder. That modularity is precisely what freezing bought us.
+There is, however, one real design decision that the two-part condition forces. The condition is a pair, $c = (z_b, z_p)$: the baseline embedding $z_b$ from the JEPA encoder and the perturbation embedding $z_p$. When we drop the condition to $\varnothing$, which part do we drop?
 
-But there is one genuine design decision that JEPA's two-part condition forces, and your notes have already flagged it as the open question. The condition is a **pair**, $c = (z_b, z_p)$: the baseline cell latent $z_b$ (a JEPA activation) and the perturbation embedding $z_p$. When we "drop the condition to $\varnothing$," *which part do we drop?*
+**Option A: drop the whole condition, $c \to \varnothing$.** The unconditional model becomes the fully pooled $p(z)$, with both the baseline and the perturbation forgotten. Guidance then amplifies the distance from the average cell of the whole dataset. The extra push includes a component that says "be less like the population average", which has nothing to do with this perturbation in particular.
 
-**Option A: drop the whole condition, $c \to \varnothing$.** The unconditional model becomes the fully pooled marginal $p(z)$: baseline forgotten, drug forgotten. Guidance then amplifies "distance from the **global average cell**." The extra push includes "be more cell-like-under-*any*-perturbation, and less like the population mean."
+**Option B: drop only the perturbation, $z_p \to \varnothing$, and keep $z_b$.** The unconditional model becomes $p(z \mid z_b)$: where cells go from this baseline when the model is not told which perturbation was applied, averaged over the perturbations seen in training. Guidance then amplifies the push relative to that reference, $\Delta v = v_\eta(z, t, (z_b, z_p)) - v_\eta(z, t, (z_b, \varnothing))$, which isolates what distinguishes this perturbation, starting from this baseline, and removes the component common to all cells that Option A leaves in.
 
-**Option B: drop only the perturbation, $z_p \to \varnothing$, keep $z_b$.** The unconditional model becomes $p(z \mid z_b)$: "what this baseline does with **no drug**", essentially the control/self response. Guidance then amplifies specifically the **perturbation-relative push**, $\Delta v = v_\eta(z,t,(z_b,z_p)) - v_\eta(z,t,(z_b,\varnothing))$, which isolates *the drug's effect on this baseline* and strips out the "cell-is-a-cell" component that Option A leaves in.
-
-For perturbation biology, Option B is usually the more meaningful target: you want to sharpen the **drug effect**, not the generic difference from an average cell. It answers "make the KLF1-*specific* change bigger," holding the baseline fixed. That is exactly the quantity a perturbation screen cares about.
+For perturbation biology, Option B is usually the more meaningful target. The aim is to sharpen the effect of the perturbation, not the generic difference from an average cell. It answers "make the change specific to KLF1 larger", holding the baseline fixed, and that is the quantity a perturbation screen cares about. Its reference is the average over perturbations, not the response to no perturbation. A reference that means "no perturbation" would use the control condition in place of the null token, a variant this page does not develop further.
 
 ```mermaid
 flowchart TD
     C["condition c = (z_b, z_p)"] --> A["Option A<br/>drop all → ∅"]
     C --> B["Option B<br/>drop only z_p, keep z_b"]
-    A --> AU["uncond = p(z)<br/>pooled marginal"]
-    B --> BU["uncond = p(z | z_b)<br/>this baseline, no drug"]
-    AU --> AG["guidance amplifies:<br/>distance from AVERAGE cell"]
-    BU --> BG["guidance amplifies:<br/>the DRUG-SPECIFIC push"]
+    A --> AU["uncond = p(z)<br/>pooled over all cells"]
+    B --> BU["uncond = p(z | z_b)<br/>this baseline,<br/>perturbation unspecified"]
+    AU --> AG["guidance amplifies:<br/>distance from the AVERAGE cell"]
+    BU --> BG["guidance amplifies:<br/>the PERTURBATION-SPECIFIC push"]
     classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
     classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
     class BG accent;
     class C,A,B,AU,BU,AG io;
 ```
 
-Which one your code does is decided by **where the null-token dropout is applied**, and the current implementation is **Option A**. Here `ConditionEncoder.forward(z_b, pert_id)` fuses the baseline and the perturbation embedding through an MLP into a *single* condition vector `c` (there is no sliceable `z_b`/`z_p` split downstream), and `cfm_loss` nulls that whole `c` to `null_cond`. So "unconditional" means the fully pooled marginal $p(z)$, and guidance amplifies distance from the average cell. Option B would instead null *inside* the `ConditionEncoder`, replacing the `pert_id` pathway with a null perturbation while keeping the real $z_b$. That yields $p(z \mid z_b)$ as the unconditional reference. The two give *different meanings* to the same `--guidance` number, and therefore different biological readings of "stronger effect." If the goal is drug-effect sharpening, moving the drop into the condition encoder (Option B) is a small, high-leverage change to `ssllab.generative.condition.ConditionEncoder`.
+Which option the code implements depends on where the flow starts, because that decides what the condition vector contains.
+
+- **Starting from noise**, with `--flow-base gaussian`, the default of `04_train_cond_flow.py`. The condition encoder, `ConditionEncoder` or `GeneSetConditionEncoder`, fuses the baseline and the perturbation embedding through a small network into a single condition vector `c`. Downstream there is no separate $z_b$ or $z_p$ part to slice out, and `cfm_loss` nulls the whole `c` to `null_cond`. This is Option A: "unconditional" means the pooled $p(z)$, and guidance amplifies the distance from the average cell.
+- **Starting from an untouched cell**, with `--flow-base control`, the arrangement the perturbation pipeline of chapter 11 uses. The baseline is not part of the condition at all. It is the starting point of the flow, $z_0 = z_b$, and the condition is the perturbation embedding alone. Nulling the condition therefore keeps the baseline and drops only the perturbation, which is Option B in effect.
+
+The two options give different meanings to the same `--guidance` number, and therefore different biological readings of a "stronger effect". In the arrangement that starts from noise, Option B can be had by moving the drop inside the condition encoder, replacing the perturbation pathway with a null perturbation while keeping the real $z_b$. That is a small change to `ssllab.generative.condition.ConditionEncoder`.
 
 ---
 
-## 10. In the cell: the effect-size payoff
+## Guidance in the cell application
 
-Now the biology, which is where guidance stops being a curiosity and becomes a lever on the metric you actually report.
+Now the biology, where guidance becomes a lever on the scores one reports.
 
-Recall the evaluation ([`06_eval_effect_size.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/06_eval_effect_size.py)): for each held-out perturbation you generate a population, read out its **mean normalized expression** from the count decoder (`predicted_expression` uses the decoder's gene-rate $\rho$ as log1p-CP10K, so the metric is library-size-free), compute the **predicted** change from control on the top differentially-expressed (DE) genes, and correlate it against the **measured** change. That correlation is the **Δ-correlation** on top-$k$ DE genes (default $k = 20$). High Δ-correlation means "the model got the *shape and size* of the real response right."
+Recall the evaluation in [`06_eval_effect_size.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/06_eval_effect_size.py). For each held-out perturbation it generates a population and reads off the population's mean normalized expression from the count decoder. The function `predicted_expression` turns the decoder's gene shares $\rho$, which add up to one over the modeled genes, into the logarithm of one plus the count per ten thousand molecules, so the result does not depend on how many molecules were counted in a cell. It then computes the predicted change from control on the 20 genes that the perturbation moved most, and correlates it with the measured change. This correlation is the score $\Delta r$ of chapter 11. As chapter 11 explains in "How we score a prediction", $\Delta r$ measures the direction of the change and does not notice if every gene moves by half the right amount. The size of the change is measured by the size-aware error $e_p$: the distance between the predicted and the measured change, divided by the size of the measured change, so that $0$ is perfect and predicting no change at all scores $1$.
 
-The §1 failure of timid, smeared effects shows up here as a **low Δ-correlation**: the predicted change vector is too small and too diffuse, so its correlation with the sharp measured change is weak. Guidance is the direct antidote, and this is why `--guidance` threads through both the sampler and the evaluator:
+The hedging described at the top of this page is mainly a problem of size: generated cells that move the right way by too little. Guidance is the natural tool for it, and this is why `--guidance` runs through both the sampler and the evaluator:
 
 ```python
 # 06_eval_effect_size.py
@@ -385,54 +398,52 @@ def predict(pid, name):
                                 guidance=args.guidance, steps=args.steps, ...)
 ```
 
-The intended workflow is a **guidance sweep**: hold everything else fixed, evaluate Δ-correlation at $s = 1.0, 1.5, 2.0, 3.0, \dots$, and watch the curve. You will typically see it *rise* as guidance sharpens the timid effect toward the real one, *peak* at some $s^\ast$ where predicted and measured effects best align, then *fall* as over-guidance pushes the population into implausible extremes: variance collapses, artifact genes light up, the decoded counts drift off the data manifold. That inverted-U is the empirical sweet spot §8 promised, now measured in the currency that matters.
+Every result reported in chapter 11 was generated with guidance $1$, that is, without guidance. What guidance does to those scores is therefore a question to measure, and the measurement is a **sweep**: hold everything else fixed, evaluate at $s = 1, 1.5, 2, 3, \dots$, and record all the scores of chapter 11 at each setting. The mechanism suggests what to look for. The size-aware error $e_p$ should fall at first, as the predicted changes lengthen toward the measured ones, and rise again once guidance overshoots. $\Delta r$ measures direction, so it may change less, but it can fall once over-guidance pushes the population into implausible extremes, where artifact genes light up and the decoded counts drift away from anything a real cell shows. The population scores record the price. Coverage and the spread correlation are expected to fall as guidance narrows the population, and the energy distance shows whether the generated cloud as a whole moves toward the real one or away from it. The best $s$, if there is one above $1$, is where the gain in $e_p$ is worth the loss in population quality.
 
-**Reading the biology of the two knobs, together:**
+The two flags play different parts.
 
-- `--p-drop` (train, default `0.1`) is not a performance dial you tune per-perturbation; it is the *enabling* condition. It must be nonzero and modest (≈0.1–0.2) so the shared weights genuinely learn the unconditional job; too small and the null branch is undertrained (guidance becomes noisy), too large and the conditional job starves (the model forgets the drugs). Set it once, sensibly, and leave it.
-- `--guidance` (sample, default `1.0`) is the per-run lever you *do* sweep. It says, in biological terms, "how far to trust and amplify the model's read of what this perturbation distinctively does." At `1.0` you report the model's honest conditional; above `1.0` you trade responding-population diversity for a sharper, more distinct effect, and you let the Δ-correlation curve tell you how far is too far.
+- `--p-drop`, set at training with default `0.1`, is not a dial to tune for each perturbation. It is the condition that makes guidance possible at all. It must be nonzero and modest, about 0.1 to 0.2, so that the shared weights learn the unconditional job well. When it is too small, the null branch tends to be undertrained and guidance becomes noisy. When it is too large, the conditional job is starved and the model learns the perturbations less well. Set it once, sensibly, and leave it.
+- `--guidance`, set at sampling with default `1.0`, is the lever one does sweep. In biological terms it says how far to trust and amplify the model's reading of what this perturbation distinctively does. At `1.0` the result is the model's plain conditional. Above `1.0` the variety of the responding population is traded for a sharper, more distinct effect, and the scores of the sweep say how far is too far.
 
-And the honest caveat, in keeping with the series: a higher Δ-correlation under guidance is a statement about *effect-size recovery on top-DE genes*, not proof the full responding distribution is right. Guidance can improve the mean-effect metric while *narrowing* the population below its true spread. If your downstream question is "what is the **average** effect of KLF1?", guidance to the sweet spot is a clear win; if it is "what is the full *heterogeneity* of the KLF1 response, including a possible minority second fate?", push guidance gently and watch that you are not sharpening a genuinely multimodal population ([Part 9 §3](09-conditional-flow-prior.md)) down to a single mode. The knob that sharpens an effect can also erase a rare cell state.
+A better score under guidance is a statement about the average effect on the top genes, not proof that the whole responding population is right. Guidance can improve the mean effect while narrowing the population below its true spread. If the question is the average effect of KLF1, guidance up to the best setting serves it. If the question is the full variety of the KLF1 response, including a possible minority of cells that take a second fate, guidance should be pushed gently, while checking that a population with several modes, which a flow can represent as chapter 9 explains in "Why a flow", is not sharpened down to one. The dial that sharpens an effect can also erase a rare cell state.
 
 ---
 
-## 11. Guidance meets composition: extrapolating to unseen combinations
+## Guidance and composition: unseen combinations
 
-Guidance controls *how hard* you lean on a condition; it says nothing about *which* conditions you can form. For the flagship perturbation task the conditions that matter most are the ones never seen in training: **unseen gene combinations**. That capability comes from a different part of the code, one that composes cleanly with guidance.
+Guidance controls how hard the model leans on a condition. It says nothing about which conditions can be formed. For the perturbation task of chapter 11, the conditions that matter most are the ones never seen in training: **unseen combinations of genes**. That capability comes from a different part of the code, one that combines cleanly with guidance, and chapter 9 introduces it in the paragraph "How to write down a perturbation".
 
-The default condition encoder (`--cond-type table`) embeds each perturbation through a learned lookup table (a per-perturbation `nn.Embedding`). That is fine for perturbations seen in training, but it has no slot for a combination it never saw: `e(A+B)` simply does not exist. The alternative (`--cond-type geneset`, the `GeneSetConditionEncoder`) builds the perturbation embedding **from its target genes** instead:
+The default condition of `04_train_cond_flow.py`, `--cond-type table`, embeds each perturbation through a learned lookup table, a per-perturbation `nn.Embedding`. That works for perturbations seen in training, but the table has no slot for a combination it never saw: there is no entry for $A + B$. The alternative, `--cond-type geneset`, which the pipeline of chapter 11 uses, builds the perturbation embedding from its target genes instead. Write $e(g)$ for a learned vector of gene $g$. Then
 
 $$
 z_p(A + B) = e(A) + e(B),
 $$
 
-an additive pool over a learned *per-gene* table (`build_pert_gene_matrix` turns each perturbation into a multi-hot set of target genes; `control` targets none, so $z_p = 0$). Because the pooling is over gene slots and never over a per-perturbation slot, an unseen combination $A+B$ is assembled from the *already-trained* parts $e(A)$ and $e(B)$, so the flow can be conditioned on, and generate, a perturbation it has never observed. (A `deepsets` variant, $z_p = \phi(\sum_g \psi(e(g)))$, adds a permutation-invariant refinement for interactions a pure sum cannot capture.) This is exactly what the held-out `--split combo` evaluation ([`06_eval_effect_size.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/06_eval_effect_size.py)) tests.
+an additive pool over a learned table with one row per gene. The function `build_pert_gene_matrix` turns each perturbation into the set of genes it targets, and `control` targets none, so its $z_p$ is the zero vector. Because the pooling runs over gene slots and never over a slot per perturbation, an unseen combination $A + B$ is assembled from the already trained parts $e(A)$ and $e(B)$. The flow can therefore be conditioned on, and generate, a perturbation it has never observed. A variant called `deepsets` computes $z_p = h_2\big(\sum_g h_1(e(g))\big)$, where $h_1$ and $h_2$ are small networks and the sum runs over the targeted genes. It refines the sum in a way that does not depend on the order of the genes and can capture interactions that a pure sum cannot. The held-out pairs of chapter 11 are scored this way, with `--split combo` in [`06_eval_effect_size.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/06_eval_effect_size.py).
 
-The two levers are **orthogonal and composable**:
+The two levers are independent and can be combined:
 
-- **Composition** (the gene-set encoder) extends *which* conditions you can form, including combinations absent from training.
-- **Guidance** (CFG) controls *how hard* you lean on whichever condition you formed.
+- **Composition**, through the gene-set encoder, extends which conditions can be formed, including combinations absent from training.
+- **Guidance** controls how hard the model leans on whichever condition was formed.
 
-Point both at the same unseen combo and you *generate* $A+B$ (composition) and then *sharpen* its predicted effect (guidance). That is the "predict, then amplify, an unseen intervention" workflow a screen actually wants. It is also the in-code shadow of the **composition** property the recap (§12) attributes to the action operator: pooling interventions as $e(A)+e(B)$ here is the embedding-space version of composing operators $f_{\theta(c_2)} \circ f_{\theta(c_1)}$ there.
+Point both at the same unseen pair, and the model generates $A + B$ through composition and then sharpens its predicted effect through guidance. That is the workflow a screen wants: predict an unseen intervention, then amplify it. Building a pair from the sum of its genes' vectors also parallels the operators of [chapter 10](10-route-d-world-model-planning.md) and [chapter 12](12-application-digital-phenotyping.md), where the matrix of one step adds up the generators of the actions taken in that step.
 
-**One honest caution, sharper than for seen perturbations.** Guidance on an unseen combination amplifies the model's *extrapolated* belief about $A+B$, a belief resting on the additivity baked into $e(A)+e(B)$. Where that assumption fails (genuine epistasis, $A+B$ doing what neither single predicts), guidance faithfully sharpens the *wrong* effect. So the diversity–fidelity sweep of §10 carries an extra risk for held-out combos: you compound extrapolation error with amplification. Sweep guidance more cautiously there, and read the combo Δ-correlation, not the in-distribution one.
-
----
-
-## 12. Recap, cost, and where it points
-
-**Recap.** A pure conditional generator hedges: regression seeks the mean, and scarce per-condition data pull samples back toward the pooled marginal. Classifier-free guidance adds a sampling-time knob $s$ that leans harder into the condition, built from one Bayes identity: the classifier's signpost, $\nabla_z\log p(c\mid z)$, equals (conditional score − unconditional score), so we can *manufacture* guidance from a generative model alone, no classifier needed. Realized for flows, the guided velocity is $\tilde v_s = v_\eta(z,t,\varnothing) + s [ v_\eta(z,t,c) - v_\eta(z,t,\varnothing) ]$. Two pieces make it run: **condition dropout** at training (`--p-drop`) teaches one network to be both conditional and unconditional; the **guidance scale** at sampling (`--guidance`) spends those two outputs, $s=1$ honest, $s>1$ amplified.
-
-**What it costs.**
-
-- **Two forward passes per step** at $s \ne 1$: the standard CFG tax at sampling time.
-- **A diversity–fidelity trade**: guidance sharpens the effect and narrows the population; the sweet spot is empirical, found by sweeping against Δ-correlation.
-- **Sensitivity to `steps` at high $s$**: a strongly guided velocity field is more curved, so aggressive guidance may need more ODE integration `steps` to stay stable, and can still push latents off the data manifold (the §10 over-sharpening failure).
-- **A meaning that depends on the null-token design**: dropping all of $c$ (amplify distance from the average cell) versus dropping only $z_p$ (amplify the drug-specific push) give different biology; read the code before trusting the number.
-- **No cost to JEPA**: guidance is entirely downstream of the frozen encoder; the representation is untouched.
-
-**Where it points.** Guidance is a *sampling-time* correction bolted onto a *condition-blind* encoder. It sits at the [Part 9 §6](09-conditional-flow-prior.md) decoupled end of the awareness dial. It sharpens what the downstream flow already knows, but it cannot add conditioning the encoder never learned. The other end of that dial, where conditioning is *native* to the representation and learned as the encoder's pretext task, is the operator world model ([Part 10](10-route-d-world-model-planning.md), and the [Operator World Models](../operator_world_models/index.md) line, where the predictor becomes an action-configured operator $f_{\theta(c)}$). Guidance and native conditioning are not rivals: one turns up a condition the flow was told about; the other builds the representation *around* the condition from the start. Which you reach for depends on whether the intervention is a downstream steering signal or the substrate of the whole model.
+On an unseen combination, guidance needs more care than on a seen perturbation. It amplifies the model's extrapolated belief about $A + B$, and that belief rests on the additivity built into $e(A) + e(B)$. Where additivity fails, through genuine epistasis in which $A + B$ does what neither single gene predicts, guidance faithfully sharpens the wrong effect. So a sweep on held-out combinations carries an extra risk: error from extrapolation is compounded by amplification. Sweep more cautiously there, and read the scores of the held-out combinations, not those of perturbations seen in training.
 
 ---
 
-*Previous: [Part 9a: Three identities, formalized](09a-three-identities-formalized.md). Up: [Part 9: The conditional flow prior](09-conditional-flow-prior.md). Next: [Part 10: Route D, world-model planning](10-route-d-world-model-planning.md). Symbols: the [notation reference](notation.md). Code: [`04_train_cond_flow.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/04_train_cond_flow.py) (`--p-drop`), [`05_sample_perturbed.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/05_sample_perturbed.py) and [`06_eval_effect_size.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/06_eval_effect_size.py) (`--guidance`).*
+## What it costs, and where it points
+
+Guidance has five costs and properties to keep in view.
+
+- **Two forward passes per step** whenever $s \ne 1$: the standard price of guidance at sampling time.
+- **A trade between variety and fidelity.** Guidance sharpens the effect and narrows the population. The best setting has to be found by a sweep against the scores of chapter 11.
+- **Sensitivity to the number of steps at high $s$.** A strongly guided velocity field bends more, so aggressive guidance may need more integration `steps` to stay stable, and it can still push points off the region where real cells lie, the over-sharpening described in the section on cells.
+- **A meaning that depends on the null token.** Dropping all of $c$, which amplifies the distance from the average cell, and dropping only $z_p$, which amplifies the push specific to the perturbation, give different biology. Check which arrangement produced a number before interpreting it.
+- **No change to the map.** Guidance lives entirely downstream of the encoder, and the representation is untouched.
+
+Guidance is a correction at sampling time, added to an encoder that never sees the condition. It sits at the downstream end of the scale that chapter 9 lays out in "How much should the map know about the question?". It sharpens what the downstream flow already knows, but it cannot add conditioning that the encoder never learned. At the other end of that scale, conditioning is native to the representation and learned as the encoder's own task. That is the world model of [chapter 10](10-route-d-world-model-planning.md) and of the [Operator World Models](../operator_world_models/index.md) series, where the predictor becomes an operator configured by the action, $f_{\theta(c)}$ in that series' notation. Guidance and native conditioning are not rivals. One turns up a condition the flow was told about. The other builds the representation around the condition from the start. Which one to reach for depends on whether the intervention is a steering signal added downstream or the substance of the whole model.
+
+---
+
+*Companion to [Part 9, the conditional flow prior](09-conditional-flow-prior.md). Previous companion: [9a, three descriptions of one model](09a-three-identities-formalized.md). Next chapter: [Part 10, planning with a world model](10-route-d-world-model-planning.md). Symbols: the [notation reference](notation.md). Code: [`04_train_cond_flow.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/04_train_cond_flow.py) for `--p-drop`, and [`05_sample_perturbed.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/05_sample_perturbed.py) and [`06_eval_effect_size.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/perturbation_response/06_eval_effect_size.py) for `--guidance`.*

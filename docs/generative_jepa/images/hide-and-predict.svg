@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" role="img" aria-label="A handwritten two cut into sixteen patches, five of them hidden. A model that repaints predicts every hidden pixel. JEPA predicts the embedding of each hidden patch, drawn as bars, and compares it with the target embedding."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #eceae4; } .surface { fill: #fcfcfb; }
+  .old { fill: #a3a29c; } .oldt { fill: #5a5955; } .curve { stroke: #3b3a37; } .curvef { fill: #3b3a37; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .real { fill: #ee6a26; } .reals { stroke: #ee6a26; } .realt { fill: #b9470c; } .realbg { fill: #fdece3; stroke: #f47230; }
+  .walk { fill: #e1edfb; stroke: #257de0; } .walkt { fill: #1a5fae; } .walkf { fill: #6aa8ec; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #2b2b29; } .surface { fill: #1a1a19; }
+    .old { fill: #85847e; } .oldt { fill: #b5b4ae; } .curve { stroke: #dddcd6; } .curvef { fill: #dddcd6; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .real { fill: #f07a3c; } .reals { stroke: #f07a3c; } .realt { fill: #ff9d69; } .realbg { fill: #40271b; stroke: #e76624; }
+    .walk { fill: #1b304a; stroke: #338ced; } .walkt { fill: #86bbf7; } .walkf { fill: #3f7fc4; }
+  }
+</style>
+<rect class="surface" x="0.0" y="0.0" width="960.0" height="344.0" rx="12" />
+<text class="ink" x="24.0" y="34.0" font-size="20" font-weight="650" text-anchor="start">Hide a part, then predict what it means</text>
+<rect class="soft" x="40.0" y="92.0" width="192.0" height="192.0" rx="0" />
+<image x="40.0" y="92.0" width="192" height="192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAMy0lEQVR42u1a64+c1Xn//Z7zvjM7s95dxoa11/hS31iyNtAEUoeLOoagXNpUJaleB1XmEiq5F5UP/dhPs/MvtFI+WCWFyJbAo6pUSVChAu0o0BQIxVwyscF2sY29GIMHr71zfc/59cPu2htz2128FFccaT7M5Tnv+c1z+z3Pc4Av15frC714qfYolUoL3mt0tCxekNYXBSBLpRJrtRoLhYJljx61ieXL57Vff3+/3nzzTfT19alQKKher4dKpRIuNcgvqmVdCuuCLUSoVCqZdGkOcPFKksTt3LkzSpLELgXIz7RBqVSygwcPLjHrXOFcPACkPS44evNTJtadfgjNgguRBccU8FGkYJ6SFFKiCajV46NGg5zYvXv35P+JD0ogecE3/i5JcmfieLBj4SuR4asCbqKwkqST5EGRoJcgUBHALCQT2SYZKEhSC8BxCCfocETUq69lBv7rpV27ujPa/Kw+uRCAvOeee5bG9Nd7pVsojsjwVYI39fT0ODMiBMGMMDOQhPcB3W4XIQQ45xDHMYxE6lM0my1BekfEWyBf8B7/3iP3uvX2nj5w4ECnWq2m0+dcEEg39z+hZNVqVcViMervz90A4m4Cf0bHGwBcTVoOElLvEbxHCBfOM9lopj6El0LQG8Gn6nbTfp+m5kMAp1afhJWAVpthlRj6gzqtfH7NuWuvXdfdvHkza7UaJLFcLs8LYDTff6Svry9D4vdIFnO53GaFgFa7jRBCGqZQORpNXd/tpt0zFI4A/DXMXkTQJExrFbQmVchBzJIcEDUEaI2BqyStEDikoMiyZ1vo4vVKpeIBYPv27Q6AXxSAo6OjKpfLGBgYiKiQlVcPCQQIkjwAmFnsnANIdLudLoB9Eh83RM9alL4TLBekRk+QcgCciyyygCtFbgrwW4P0h2a2UdL1kiZcSN/PLkvHAbwLAIVCweYLkHP8jSSRpJIkWZLPuttI/cjM3SxqIHjFgCIAXZKnAbwn6iCFqtr4+SOPPfbWJz3gvvvuW+HUuj4E3Qmz70oaETAB4j8k7Mm0wi8fqlROX4gHU2e5VD54PvFWq1Vt3rzZZ8QWXGhC7BCkgNjABsj9Ap4yoALT45k0fmH1NdecqFarn3iYV1555dzIlt8/JeKUQRHJQYArSVwFoAdRdO5rN6078fLLBzozlvdpey7YB6f94dhf3ptUm1DdEYcNWCuCkA7T4/lcJ7z840rl3IzMgw9+J9turwkHDhzQ8PAw6/U6AeDs2bNsNpusVqutPXv2TCRJ8nImF2e90ixgMcF1gIqQTqVp/D9JkuyvVCqdi61rURJ9qVSyWq3WN5DJ9LUtzWcBNEPUIFm/OFlPm9Rs2ek3ZZTL0OxD/k2SLGlk8QdC9CNa+GOC/QJ+JfmfOh8/tXrTpuOjo6OepEqlkpXLZX0SyGih+bNcLgcAZ6ZfHwU+KhQKGhoa8iTD7O+nD/U79AxAZmRkpF0ul8/91Y7vv95i9DKAzZKuA7GBcFsR+SMHDx6sk5wAgLGxsU8NOgsF+IlmMQ2+O9fyp1KpKEkSPy2Hs2q2sohPBPCYwE0QBkluEfGq9/51ABMAMDw8zGq1isUAOKMlFgoFm/Gpz1DyaFoTTJLEOr1g3OFxpDgM6EZztiRIyyAUslllFjXRX6QlAgiSpkk1F1q0amRkRABUqVRCsVic3LBh6FBqfIsITecM6nqC8N1uV4teLl30z4ukpvOSFsoZR0dHz8tVq9X07Gr/HqD3AXSm9lQXsFY+n/OfJ8BFW4WVBc01mV8WAEdHR8/bd7FYjCZfnFwuaRBSFgIBxkDoaTSa7nIEyFqtNgNQAxs25FynuwnQRgB5HwIEBQAujmNelho8fPjw+bMsO3u2B8BqSOtJ9ocQAonTJOrtNjuXJcAbb7xxplNnLpPJItgygoOk9Qo4K2g/pf3OufMU8MCBA7rcgozK5XJwzolUFlJOQkriGIR9vo03Nm7c2JihmNu2bQuXZRRVT7vHIuuHMZZUB7Efga81QjhRLpfTUqnkpunip6alaBGaVwsK7UNDQ5rhpI1GWGumtUb2CRCFOhTenakkarXaDAf9XEyUpVKJxWLRJUky334pS6WSAcD4+DhX5vN9+Xw8DOgWBFxH2FIEOXm2kYlaFzXBFj3IzHSfVS6XQ7VaTSuViiehqcawOOs3/Lhu9fj4uAOgXbt2dYM1YsnfnM1kb49jt4lkDPIkiRPep+0Z+UKhoEXloqVSycYwZsPjw5wm1372d6dPn463b9+uUqk0KwiMoVYb1EVEnPV6PZqpPCY7WErDHdls9iZIPY1m810A/wng12fOtOszcvV6PZCf33QJSZJk+vuxJN/KpP+4Z8/EXCwnSRJOg4Uk7NjxgxURoz8C3d/39y/ZkKZpc7LReh7kPwPp080m3tlbqQRe6A/Nyd/dfDU3ODhotVpNs4vVOI6/AkRf95ZetfHWkZO1F2udT9kjWrUK8erVm0OtVgtHjx69yuDvEvjnBo6kaaqg8IaCfxrkU0fWnTzyxI+f8JuTxFVqtQ8VzJdcg8VSMbrh7aFljaYfSp2tDXQ3EuF6AhMQxjzwqhRa3rk05zTBBnzI+ZA7h+bsXs3MCOD9XPwNIv1b0v4kdlHcanfeIfGkEXu7IX52z7RVlIrFqFyt+vlE6miubcPZH2w6vnr1RLfzTTi7RdK1RFhF4CpBKcmthN42umMOOh4Cj4eM77guO61c9NaOHTtemunZJEniPsi666lwJ4gt2TgTgwDBk0B43mXcSw8/NMvkq9V5zyk4D4C2c+f3eprNaBUQ32bk9wne3tPT05umHmnanQgCezKZPjpDq9VugHibwmkQbQoTEGqknkHkDqRpNwWiqw36FsHvBmhzJop6pdBMU/9k5PAP//TIY7+EgFKpFJXL5fRSzyZmRtNWrVZVKhXdqVNL15vZtyH+KYWtmUx2wEi0O91jJJ+EoRZS3x+CL0hKAeQhrHPm1pFYJYQVgbZcCqsoDIO4lcDtZnaDGZd4HxoBqDHg6a4yz736yqszDS07cuTIggjEnNPE+Pg5RtDVkt1mxq0h6IpOp3PCgP0Axrz0AkEDcIgKGwARgXmQ6yVcTfJKicMEChCGBU5SWApglXOuVxDStHuCsieccazek3svSRK3d+/esH379gUXvp8K8Hyd9hIQtrgBhrA2iuMr2u1OauRzgh6lw4stp8mMi7O5ph3yoZ2zmEBLfYp0jWS3SLiDtHUklgepF0A65W6INVXRgsQ7oZs+M5Fi389/uqvz4IPfyY6OjnY/y4xwXomeIWQB9EdRxG43bVE6acBvH3r4sWOzlT1b5v77kzNK/ZUgt5AclJAn2RdFU4/23n8oEKxYsYJJkrilS8+D0qK3LIbWrydDECiRgHMWCVqXClt33pOs+SiZv77/h6u9t+to3EjDEgAppJQkzIgocoiiqTAQfBCgQYvsjskz728tFDKDhw59ENdqtfN8ddE1GMgmwA+894jjKOe9v5kGawdb8cC9P/zvkIbx1GgxrMfAwZZ0jQlfk2kLxFWOHDBnSH1ottudcRJnIGRArjCzZWbRBkrfS4PvDU09k80u27d796PnxwAlwMpAuKQAp/uVGD9ckI2crQfhULfbvSaK4mVRFC31Pv0GiBUh6FaYqztCAeoB1Q9xGRmuCsGWkThvlvDhiMh/EbCP8AXK7vQhfDuXyw143702bfsQhK7vcALAyQsMo2iYmipdEiZz0Vxwr+vt/df1CCjKh1tAXUtza6PIrYwiBwUhTVOIhJFwRphzCNOfp6k/Y0A9QKdIjsFcJZPp3ddonCrElv2Wl+7O9mRvjpwtTTtddH14AyH8IlCPh5DZn8/n63fW62H7NH+dK8j5UDVLkiQ7kEmXwdtAGmsVGX1TtPuW9PYO0gif+tndbZgZ0tSj2Ww2JYw56lnv+UpsevNMKxyrVCpNAHjggbtXpiluc879AMFvv+KKAbbbXTQak0cB/IzO/SKEyV89/Mi/nSGgYrEYVedI2ebjg5o+0NvTr9/8xb1J3UvxxLlzXzejySMlYICm2nw0h4Cumd4SwnOUPfvInkd/O5uoVyoV/5OfPHpix44dY9634QxqNpvrvEdGQN3I5ixtaDGDzIc2n2jitf5sOI2IhRCMFryCE80o503BAsUoWPANy7jTzvWf/ohhKgBg9+7d7951z11P99P9RkQvLEQW6CF/tsvovXx++eSs1r5fDBOdKnTHxmxwcNBGRkbCQvhhsVSMZhXKYeZC32yw/x8uyl2yy3aLep1y+sKcy+fzn5iIG41GGBl5NwDbwse1+iRx27ZtLpfLueXT1zL7+0+q3V4ThoaG/FxahIvRsqCk3xmc4OPniXOhXbz4Yu0c5b5cX67Ldf0vf9zmxE8WHAcAAAAASUVORK5CYII="/>
+<rect class="genbg" x="89.0" y="141.0" width="46.0" height="46.0" rx="3" stroke-width="1.2"/>
+<text class="gent" x="112.0" y="171.0" font-size="20" font-weight="600" text-anchor="middle">?</text>
+<rect class="genbg" x="137.0" y="141.0" width="46.0" height="46.0" rx="3" stroke-width="1.2"/>
+<text class="gent" x="160.0" y="171.0" font-size="20" font-weight="600" text-anchor="middle">?</text>
+<rect class="genbg" x="89.0" y="189.0" width="46.0" height="46.0" rx="3" stroke-width="1.2"/>
+<text class="gent" x="112.0" y="219.0" font-size="20" font-weight="600" text-anchor="middle">?</text>
+<rect class="genbg" x="137.0" y="189.0" width="46.0" height="46.0" rx="3" stroke-width="1.2"/>
+<text class="gent" x="160.0" y="219.0" font-size="20" font-weight="600" text-anchor="middle">?</text>
+<rect class="genbg" x="185.0" y="189.0" width="46.0" height="46.0" rx="3" stroke-width="1.2"/>
+<text class="gent" x="208.0" y="219.0" font-size="20" font-weight="600" text-anchor="middle">?</text>
+<line class="grid" x1="40.0" y1="92.0" x2="40.0" y2="284.0" stroke-width="1" />
+<line class="grid" x1="40.0" y1="92.0" x2="232.0" y2="92.0" stroke-width="1" />
+<line class="grid" x1="88.0" y1="92.0" x2="88.0" y2="284.0" stroke-width="1" />
+<line class="grid" x1="40.0" y1="140.0" x2="232.0" y2="140.0" stroke-width="1" />
+<line class="grid" x1="136.0" y1="92.0" x2="136.0" y2="284.0" stroke-width="1" />
+<line class="grid" x1="40.0" y1="188.0" x2="232.0" y2="188.0" stroke-width="1" />
+<line class="grid" x1="184.0" y1="92.0" x2="184.0" y2="284.0" stroke-width="1" />
+<line class="grid" x1="40.0" y1="236.0" x2="232.0" y2="236.0" stroke-width="1" />
+<line class="grid" x1="232.0" y1="92.0" x2="232.0" y2="284.0" stroke-width="1" />
+<line class="grid" x1="40.0" y1="284.0" x2="232.0" y2="284.0" stroke-width="1" />
+<text class="ink2" x="136.0" y="308.0" font-size="13.5" font-weight="400" text-anchor="middle">the encoder sees 11 of 16 patches</text>
+<line class="line" x1="250.0" y1="188.0" x2="297.0" y2="188.0" stroke-width="2.5" />
+<path class="linef" d="M306.0,188.0 l-11,-6 v12 Z"/>
+<rect class="card" x="322.0" y="74.0" width="614.0" height="112.0" rx="10" />
+<text class="ink" x="340.0" y="104.0" font-size="16" font-weight="650" text-anchor="start">A model that repaints</text>
+<text class="ink2" x="340.0" y="130.0" font-size="13.5" font-weight="400" text-anchor="start">predicts every pixel of the hidden part,</text>
+<text class="ink2" x="340.0" y="150.0" font-size="13.5" font-weight="400" text-anchor="start">including strokes that could go either way</text>
+<rect class="card" x="322.0" y="198.0" width="614.0" height="112.0" rx="10" />
+<text class="ink" x="340.0" y="228.0" font-size="16" font-weight="650" text-anchor="start">JEPA</text>
+<text class="ink2" x="340.0" y="254.0" font-size="13.5" font-weight="400" text-anchor="start">predicts the embedding of the hidden part,</text>
+<text class="ink2" x="340.0" y="274.0" font-size="13.5" font-weight="400" text-anchor="start">a short list of numbers that says what is there</text>
+<image x="776.0" y="82.0" width="96" height="96" href="data:image/png;base64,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"/>
+<rect class="gen" x="752.0" y="220.0" width="8.0" height="26.0" rx="2" />
+<rect class="gen" x="763.0" y="234.0" width="8.0" height="12.0" rx="2" />
+<rect class="gen" x="774.0" y="214.0" width="8.0" height="32.0" rx="2" />
+<rect class="gen" x="785.0" y="228.0" width="8.0" height="18.0" rx="2" />
+<rect class="gen" x="796.0" y="238.0" width="8.0" height="8.0" rx="2" />
+<rect class="old" x="752.0" y="270.0" width="8.0" height="26.0" rx="2" />
+<rect class="old" x="763.0" y="281.0" width="8.0" height="15.0" rx="2" />
+<rect class="old" x="774.0" y="264.0" width="8.0" height="32.0" rx="2" />
+<rect class="old" x="785.0" y="275.0" width="8.0" height="21.0" rx="2" />
+<rect class="old" x="796.0" y="288.0" width="8.0" height="8.0" rx="2" />
+<rect class="gen" x="814.0" y="232.0" width="8.0" height="14.0" rx="2" />
+<rect class="gen" x="825.0" y="216.0" width="8.0" height="30.0" rx="2" />
+<rect class="gen" x="836.0" y="236.0" width="8.0" height="10.0" rx="2" />
+<rect class="gen" x="847.0" y="224.0" width="8.0" height="22.0" rx="2" />
+<rect class="gen" x="858.0" y="218.0" width="8.0" height="28.0" rx="2" />
+<rect class="old" x="814.0" y="282.0" width="8.0" height="14.0" rx="2" />
+<rect class="old" x="825.0" y="263.0" width="8.0" height="33.0" rx="2" />
+<rect class="old" x="836.0" y="286.0" width="8.0" height="10.0" rx="2" />
+<rect class="old" x="847.0" y="271.0" width="8.0" height="25.0" rx="2" />
+<rect class="old" x="858.0" y="268.0" width="8.0" height="28.0" rx="2" />
+<rect class="gen" x="876.0" y="237.0" width="8.0" height="9.0" rx="2" />
+<rect class="gen" x="887.0" y="222.0" width="8.0" height="24.0" rx="2" />
+<rect class="gen" x="898.0" y="230.0" width="8.0" height="16.0" rx="2" />
+<rect class="gen" x="909.0" y="216.0" width="8.0" height="30.0" rx="2" />
+<rect class="gen" x="920.0" y="234.0" width="8.0" height="12.0" rx="2" />
+<rect class="old" x="876.0" y="287.0" width="8.0" height="9.0" rx="2" />
+<rect class="old" x="887.0" y="269.0" width="8.0" height="27.0" rx="2" />
+<rect class="old" x="898.0" y="280.0" width="8.0" height="16.0" rx="2" />
+<rect class="old" x="909.0" y="263.0" width="8.0" height="33.0" rx="2" />
+<rect class="old" x="920.0" y="284.0" width="8.0" height="12.0" rx="2" />
+<text class="ink2" x="740.0" y="240.0" font-size="12.5" font-weight="400" text-anchor="end">predicted</text>
+<text class="ink2" x="740.0" y="290.0" font-size="12.5" font-weight="400" text-anchor="end">target</text>
+</svg>

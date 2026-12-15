@@ -1,85 +1,68 @@
-# Part 0 — Generative models, and why JEPA
+# Part 0 — What it means to generate
 
-*The gentle starting point. No prior familiarity with JEPA or generative modeling assumed.*
+*What a generative model is, why it helps to have a map, and what JEPA brings to it.*
 
-This series builds a generative model on top of a JEPA encoder. Before any of that makes sense, two questions deserve plain answers: **what is a generative model**, and **why would you build one on JEPA** rather than on something more obviously suited to generation? This chapter answers both from the ground up. If you already think in terms of latent-variable generative models and JEPA representations, skip to [Part 1: The JEPA encoder](01-the-jepa-encoder.md).
+Most models answer questions about data they are given. Is this a 7? Will this patient come back? What is this house worth? A **generative** model does something else. It produces data of its own: a digit nobody wrote, a sentence nobody said, a cell nobody measured.
 
-## What "generative" means
+To do that well it has to know what the data are *like*. Not one example, but the whole range of them: which ones are common, which are rare and which never happen. In the language of probability, real examples are draws from some distribution $p_{\mathrm{data}}(x)$, where $x$ stands for one example, an image or a cell. The distribution is high where realistic examples live and close to zero everywhere else. Nobody gets to see it. We see a finite pile of draws from it, the training data. A generative model with parameters $\vartheta$ defines a distribution $p_\vartheta(x)$ of its own that we *can* draw from, and training brings the two together.
 
-Most machine learning you meet is **discriminative**: it takes an input and produces a label or a number: is this image a 7, is this email spam, what is this house worth. A **generative** model does something different and harder. It learns the *distribution* of the data well enough to **produce new examples** that could plausibly have come from it: a new handwritten digit, a new sentence, a new protein sequence that nature might have written but didn't.
+Once that works, the model is useful far beyond pretty pictures. It can propose molecules, fill in missing measurements, say how surprising a new observation is, and show what a population of cells might look like under a treatment that nobody has tried.
 
-The standard way to say this: real data are samples from some true distribution, written $p_{\mathrm{data}}(x)$. It is a probability over all possible data points $x$, high where realistic examples live and near zero elsewhere. We never see this distribution directly, only a finite pile of samples from it (our training set). A generative model is a thing we can **sample from**, written $x \sim p_\vartheta(x)$, whose samples we want to be indistinguishable from real ones. Train it so that its $p_\vartheta$ matches the data's $p_{\mathrm{data}}$, and you can draw new $x$'s forever.
+## Why one would want a map
 
-That single capability, to *sample new, plausible data points*, is the whole goal. It is also why generative modeling is useful beyond making pretty pictures: the same machinery underlies designing candidate molecules, imputing missing measurements, simulating "what a cell would look like under this drug," and scoring how surprising a new observation is.
+Suppose you tried to make a digit by choosing 784 gray values, one for each pixel of a $28 \times 28$ image. Almost every choice gives static. Realistic digits occupy a vanishingly small and oddly shaped corner of that enormous space, and a model would have to learn the exact shape of the corner.
 
-## Why it is hard, and the latent-variable shortcut
+People do not draw that way. Someone who writes a 4 does not decide on 784 shades of gray. They decide on a few things: which digit, how slanted, how large, crossed or open. Those few decisions are a much smaller space, and nearly every point in it gives something sensible.
 
-Generating directly in data space is brutal. An image is hundreds of pixels, a genome is millions of bases, and the realistic examples form a vanishingly thin sliver of that enormous space; almost every random pixel grid is noise, not a digit. A model has to learn the precise, intricate shape of that thin sliver.
+Modern generators work the same way, in three steps:
 
-The dominant modern trick is to **not** generate in data space at all. Instead:
-
-1. **Compress** each data point into a much smaller **latent** vector $z$, a compact code that keeps the meaningful content and drops the rest.
-2. **Generate in latent space**, which is small and (if you chose the encoder well) smoothly organized, so the shape to learn is far simpler.
-3. **Decode** the generated latent back into a full data point.
-
-This is the *latent-variable* recipe, and it factorizes generation into a **prior** over latents, $p(z)$, which is the part you sample from, and a **decoder** $p(x \mid z)$ that renders a latent into data:
+1. **Learn a map.** An **encoder** turns each example $x$ into a short list of numbers $z$, its **latent** or **embedding**. A good encoder keeps what matters and places similar examples close together.
+2. **Pick a point.** A **prior** $p(z)$ describes which points on the map are believable, so that we can draw a new one.
+3. **Draw what is there.** A **decoder** $p(x \mid z)$ turns the point into an example.
 
 $$
 z \sim p(z), \qquad x \sim p(x \mid z).
 $$
 
-It is exactly how systems like latent diffusion (the engine behind modern image generators) work: a strong encoder defines the latent space, a generative model learns to sample latents, and a decoder turns them into pixels. The encoder is trained once; the generative machinery is built on top.
+The symbol $\sim$ means "is drawn from". The image generators people use today follow this recipe, with a map learned first and a generator trained on top of it.
 
-## A quick map of the families
+There are other families. They differ in how they get from nothing to a sample:
 
-It helps to place the pieces against the broader landscape. Generative models differ mainly in *how* they learn to produce samples:
-
-| Family | Core idea | Where it shines |
+| Family | How it makes a sample | Where it does well |
 |---|---|---|
-| **Autoregressive** | predict the next token given the previous ones; sample one step at a time | language, DNA, anything sequential |
-| **VAE** | learn an encoder + decoder with a simple latent prior, trained to reconstruct | fast, structured latents; often blurry samples |
-| **GAN** | a generator competes against a discriminator that tries to spot fakes | sharp images; tricky to train |
-| **Diffusion / flow** | gradually transform noise into data along a learned path | state-of-the-art image/audio quality |
+| **Autoregressive** | One piece at a time, each predicted from the ones before | Language, DNA, anything with an order |
+| **Variational autoencoder (VAE)** | Draws a latent from a simple distribution and decodes it | Fast sampling and tidy latents |
+| **Generative adversarial network (GAN)** | One pass through a generator trained to fool a critic | Sharp images |
+| **Diffusion and flow** | Starts from noise and turns it into data step by step | Images, sound, molecules, and latents |
 
-This series uses the latent-variable recipe with a **flow** model for the prior ([Part 2: The latent prior](02-the-latent-prior.md)) and a small **decoder** ([Part 3: The decoder](03-the-decoder.md)). Those two choices are standard. The non-standard, still-open choice, and the part we are actually researching, is **step 1: what defines the latent space**. That is where JEPA comes in.
+This series uses a flow for step 2 and a small decoder for step 3. Both are standard. The open question, and the one this project studies, is step 1: *what kind of map should a generator work on?*
 
-## Why JEPA as the substrate
+## What JEPA brings
 
-The quality of a latent-variable generative model is largely decided by the encoder that defines its latent space. If that space is smoothly and *semantically* organized, with similar meanings sitting near each other and irrelevant surface variation collapsed away, the prior has a simple shape to learn and the decoder has a clean signal. If the latent space is a tangled mess of appearance detail, both jobs get harder.
+A common way to learn a map is to ask for the data back. An autoencoder squeezes an image into a few numbers and is graded on how well it can repaint the image from them. Such a map keeps whatever helps with repainting, including detail that means nothing, like the exact texture of a pen stroke.
 
-So the question becomes: **what makes a good latent space to generate in, and who builds it best?** Two common answers have drawbacks for this purpose:
+JEPA asks a different question. It covers part of an example and predicts the *embedding* of the covered part from the rest. It never has to repaint anything. If the covered region holds a detail that cannot be foreseen, such as static or the wobble of a hand, the model is free to leave it out of the map altogether. What remains is what can be predicted: shape, kind, situation. [Chapter 1](01-the-jepa-encoder.md) shows how this works.
 
-- A **VAE encoder** is trained to *reconstruct*, so it is pulled toward preserving appearance, which is exactly the nuisance detail we would rather abstract away.
-- An **autoregressive** model has no reusable latent at all; generation and representation are the same forward pass.
+That choice has two consequences, and they run through the whole series.
 
-**JEPA** (Joint-Embedding Predictive Architecture) offers a different kind of latent. It is a *self-supervised representation learner*: it learns, from unlabeled data alone, by **predicting the embedding of a hidden region from the embeddings of the visible region**. It predicts *meaning*, never pixels. Because it is never asked to reproduce surface detail, it is free to throw away the unpredictable nuisance and keep the structure. The result is a latent space that is semantically strong, label-free, and modality-agnostic: a promising substrate for a prior to model. ([Part 1: The JEPA encoder](01-the-jepa-encoder.md) unpacks exactly how it learns this.)
+**The map is organized by meaning.** On the digits of Part I, a map learned without a single label already sorts the digits by kind. In our [study of electrocardiograms](https://github.com/pleiadian53/ssl-lab/blob/main/examples/ecg_rhythm/README.md), pretraining this way helped most when only a few patients had been labeled, and the advantage faded as labels became plentiful.
 
-That is the bet this series tests: **a strong predictive representation (JEPA) plus a lightweight generative head (a prior and a decoder) yields a generative model that inherits the representation's semantic strength.** JEPA's contribution is the *encoder*; everything that makes it sampleable is bolted on afterward.
+**Fine detail is gone.** What JEPA left out, a decoder cannot put back. Whether that matters depends on what you want from the model. If you want to reproduce the exact level of every gene, detail is the point, and simpler maps that keep more of it can do better, as [chapter 11](11-application-computational-biology.md) shows with real cells. If you want to know where a situation is heading, the detail is mostly in the way, and predicting on the map is exactly the skill you need. [Chapter 10](10-route-d-world-model-planning.md) takes that up.
 
-## The honest catch (and why this is interesting)
-
-There is a real tension built into the idea, and the series does not hide it. JEPA is, by construction, **not a generative model**: it has no decoder and defines no probability density, so out of the box it cannot produce a single new data point. Worse, what makes its representation strong is that it discards detail it deemed unpredictable, and that is the same detail a decoder would need to render crisp output. A latent trained to *understand* was never trained to be *decodable*.
-
-So this is not a solved recipe to copy; it is a design exploration with a clear question: *how far can you turn a pure representation learner into a generator, and what does each addition cost?* The rest of the series answers it, one stage at a time, and measures the result honestly.
-
-## What you will build
+So JEPA is a good map for some journeys and less so for others. The rest of the series builds the vehicle, tries it on different roads, and learns which is which.
 
 ```mermaid
 flowchart LR
-    ENC["JEPA encoder<br/>(learns the latent)"] --> PRIOR["prior p(z)<br/>(samples latents)"]
-    PRIOR --> DEC["decoder<br/>(renders data)"]
-    DEC --> OUT(["new sample x̃"])
+    X(["data"]) --> ENC["encoder<br/>learns the map"]
+    ENC --> PRIOR["prior<br/>picks a point"]
+    PRIOR --> DEC["decoder<br/>draws what is there"]
+    DEC --> OUT(["new data"])
+    classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
+    classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
+    class ENC,PRIOR,DEC accent;
+    class X,OUT io;
 ```
-
-By the end you will understand each box and be able to run the whole thing. The road there:
-
-1. **[The JEPA encoder](01-the-jepa-encoder.md)**: how JEPA learns a representation by predicting embeddings, and how we know it worked.
-2. **[The latent prior](02-the-latent-prior.md)**: a flow model that learns to sample new latents from noise.
-3. **[The decoder](03-the-decoder.md)**: turning a latent back into data, and the decodability cost made honest.
-4. **[Sampling and evaluation](04-sampling-and-evaluation.md)**: closing the loop, and judging samples without just eyeballing them.
-
-New to the symbols? The [notation reference](notation.md) defines every one.
 
 ---
 
-*Next: [Part 1: The JEPA encoder](01-the-jepa-encoder.md).*
+*Next: [Part 1, the JEPA encoder](01-the-jepa-encoder.md). Symbols: the [notation reference](notation.md).*

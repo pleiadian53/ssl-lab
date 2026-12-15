@@ -1,73 +1,58 @@
 # Part 4 — Sampling and evaluation
 
-*Stage 4 of the [pipeline](index.md): close the loop, then find out whether the samples are any good.*
+*Making new digits, and finding out whether they are any good.*
 
-The pieces are in place: a frozen encoder, a [prior](02-the-latent-prior.md) over its latents, and a [decoder](03-the-decoder.md) back to images. Generation is now a two-line procedure. The harder, more interesting half of this chapter is how to *judge* the result without simply looking at it, because "look at it" does not survive the jump to sequences or molecules.
-
-## Closing the loop
-
-To invent a new data point, sample a latent from the prior and decode it:
+All the pieces are in place. To make a digit that nobody wrote, draw a point from the prior and decode it:
 
 $$
-z^{*} \sim p(z) \quad\text{(integrate the flow ODE from noise)}, \qquad \tilde x = D_\omega\big(\sigma z^{*} + \mu\big).
+z^{*} \sim p(z), \qquad \tilde x = D_\omega(z^{*}).
 $$
 
-That is the whole generator. Draw $z_0 \sim \mathcal{N}(0, I)$, follow $v_\eta$ from $t = 0$ to $t = 1$ to get a standardized latent, undo the standardization with the saved $(\mu, \sigma)$, and decode. In the reference run this produces a grid of **recognizable, varied digits**: JEPA, a model built only to *understand*, is now *generating*. The pipeline that strings stages 1–6 together for a real (multi-epoch, GPU) run is [`run_pod_pipeline.sh`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/run_pod_pipeline.sh); the sampling step alone is [`05_sample_and_decode.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/05_sample_and_decode.py).
+![Ten generated digits and, below each, the most similar of sixty thousand training digits. The pairs resemble each other and differ in their strokes. One of the ten generated digits is a blot that reads as no digit.](images/new-digits.svg)
 
-## Why evaluation is the real problem
+***Figure 1.** Top: the first ten digits drawn from the model, without selection. Bottom: for each, the most similar of the 60,000 training digits.*
 
-For images you can eyeball a sample grid. For DNA, designed proteins, or gene-expression vectors you cannot, and "it looks plausible" is exactly the judgment that fails to scale. So sample evaluation has to become *quantitative*, and the metrics that matter are the ones that transfer across modalities. The methodology has its own full treatment in [Evaluating generated samples](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/docs/evaluating-generated-samples.md): intrinsic versus extrinsic evaluation, and a battery of metrics that all reduce to "compare the generated distribution to the real one in some feature space". Here we read the verdict for this run.
+Most of them can be read at once, and the last is a blot. The bottom row answers the question one should ask of any generator: did it make these, or did it remember them? Each generated digit has relatives in the training data, as it should, and none is a copy.
 
-The battery embeds both real and generated samples with an **independent** classifier (not the JEPA encoder, to avoid grading the work with its own marking scheme) and computes:
+## Judging without looking
 
-| Question | Metric | Reference value | Reads as |
-|---|---|---|---|
-| Do samples look real? | classifier confidence | **0.92** | the oracle sees confident digits |
-| Are all modes present? | class coverage (entropy / count) | **0.996**, **10/10** | every digit generated, so **no mode collapse** |
-| Distributional distance | FID / KID | 10.4 / 0.41 | (comparable only at a fixed oracle + sample size) |
-| Fidelity vs diversity | precision / recall | 0.65 / 0.41 | realistic, somewhat less diverse |
-| Coverage of the real manifold | density / coverage | 0.96 / 0.80 | ~80% of real modes covered |
-| Are samples *new*? | novelty: NN(gen→train) vs NN(test→train) | **2.73 vs 2.53** | generated points sit as far from training as real held-out data, so **not memorized** |
+For digits, looking is enough to get an impression. For a cell described by the activity of 5,000 genes, looking tells us nothing. If we want to carry the method to other data, the judgment has to be done with numbers, and the numbers should still make sense when the data are no longer images.
 
-The story these tell together: **high fidelity, full class coverage, and genuine novelty**, with diversity (recall) the clear headroom. That last point is not incidental: a generator can ace a distance metric by quietly memorizing the training set, and the novelty check is what rules that out. The diversity gap is the expected signature of the v0 route's two simplifications: a single pooled latent, and a frozen, non-decodable encoder. The next steps attack precisely these two.
+A good generator has to satisfy several demands at once, and each needs its own measurement:
 
-## Next steps
+| We ask | We measure | Result on digits |
+|---|---|---|
+| Do samples look real? | How confident an independent classifier is about each one | $0.92$ on average |
+| Are all kinds present? | How many of the ten classes appear, and how evenly | all ten, evenness $0.996$ of $1$ |
+| Is each sample realistic? | **Precision**: the share of samples that fall among real examples | $0.65$ |
+| Is the whole range covered? | **Recall**: the share of real examples that fall among the samples | $0.41$ |
+| Are they new? | Distance from each sample to the nearest training digit, compared with the same distance for real test digits | $2.73$ against $2.53$ |
 
-The starter closes the loop honestly; the roadmap is about lifting the ceiling and pointing the machinery at problems that matter. Grouped by intent:
+Two things in this table deserve a comment.
 
-**Sharpen and diversify the samples (raise recall).**
+**The judge is independent.** Precision, recall and distances are measured in the feature space of a separate classifier, and not on JEPA's own map. A model graded on its own map would be judging itself by its own standard.
 
-- **Per-patch latents.** Replace the mean-pooled vector with the *set* of patch embeddings, and generate the set (an autoregressive or set-diffusion prior over patch latents). Preserving spatial structure is the most direct attack on blurry, low-diversity output.
-- **Hybrid decoder.** Co-train a light reconstruction head *during* JEPA so the latents stay decodable, trading a little semantic purity for crispness. It is a knob to explore, not to flip.
-- **Scale.** A larger encoder and a richer dataset (CIFAR-10 as the next rung above MNIST) test whether the recipe holds beyond a POC.
+**Precision and recall pull apart.** Samples are more often realistic than they are varied. The model writes good ordinary digits and fewer of the unusual ones. No single score would have shown that, which is why one number is never enough. The note on [evaluating generated samples](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/docs/evaluating-generated-samples.md) explains each measure, and the series on [running an experiment you can trust](../experimental-method/02-evaluation-metrics.md) shows how the same ideas are used for populations of cells.
 
-**Vary the generative head.**
+## Where to go from digits
 
-- **Diffusion prior.** Swap rectified flow for a diffusion prior over the same latents and compare sample quality, diversity, and step count, for an apples-to-apples study of prior families on a fixed encoder.
+The digits show that the recipe works from end to end: a model that learned only to predict embeddings now produces new examples. Three directions lead on from here.
 
-**Make it controllable and scoreable.**
+**More variety and sharper strokes.** Averaging the patches into one point per image gives up the knowledge of where things are. A prior over the whole *set* of patch embeddings would keep it.
 
-- **Conditional generation.** Condition the prior and decoder on a label or a context (a class, a partial observation). For biology this is the important one: condition on a covariate or perturbation to generate *under a specified intervention*.
-- **Score, do not only sample.** The flow defines an exact likelihood via change-of-variables. Turning the prior into a *density* unlocks anomaly detection and variant scoring, both directly relevant to genomics, where "how surprising is this sequence?" is a core question.
+**Other kinds of data.** The encoder cuts an image into patches. Cut a cell into genes or a recording into stretches of time, and the rest of the pipeline stays the same. Only the decoder has to change, because counts and sensor readings behave differently from pixels. [Chapter 6](06-route-a-latent-decoder-head.md) shows how to match it to the data.
 
-**Point it at a real modality.**
-
-- **A bio-modality adapter.** The core is modality-agnostic; only the patch/tokenizer adapter is image-specific. A gene-count or DNA-window adapter is the path to **genomic and single-cell generative models**, a central motivation for this work.
-
-**Mature the evaluation.**
-
-- Independent, pretrained embedders for FID/KID; sweeps that compare prior and decoder variants on the full battery; reporting that pins the oracle and sample size so numbers stay comparable across runs.
-
-A related but orthogonal thread lives in the [Operator World Models](../operator_world_models/index.md) series: turning JEPA's predictor into an *action-conditioned* latent operator for world-modeling. It shares the encoder but answers a different question ("what happens next?" rather than "what is a plausible sample?").
+**Answering a question.** This is the most important one. The model above makes *a* digit, and we have no say in which. Nobody needs a random cell. People ask for the cell they would get with a particular gene switched on. Part II is about making the generator listen.
 
 ## In code
 
 | Piece | Where |
 |---|---|
 | Sample and decode | [`05_sample_and_decode.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/05_sample_and_decode.py) |
-| Evaluate the samples | [`06_eval_samples.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/06_eval_samples.py), [`src/ssllab/eval/generative.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/eval/generative.py) |
-| Full results ledger | [`examples/generative_jepa/results/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/generative_jepa/results) |
+| Evaluate | [`06_eval_samples.py`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/06_eval_samples.py), [`src/ssllab/eval/generative.py`](https://github.com/pleiadian53/ssl-lab/blob/main/src/ssllab/eval/generative.py) |
+| The whole pipeline in one command | [`run_pod_pipeline.sh`](https://github.com/pleiadian53/ssl-lab/blob/main/examples/generative_jepa/run_pod_pipeline.sh) |
+| All results of the reference run | [`examples/generative_jepa/results/`](https://github.com/pleiadian53/ssl-lab/tree/main/examples/generative_jepa/results) |
 
 ---
 
-*Back to the [series overview](index.md), or the [notation reference](notation.md).*
+*Previous: [Part 3, the decoder](03-the-decoder.md). Next: [Part 5, two gaps and four routes](05-two-gaps-four-routes.md), where Part II begins.*
