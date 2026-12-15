@@ -127,8 +127,19 @@ class WorldModel(nn.Module):
     def forward(self, g_hist: torch.Tensor, c_hist: torch.Tensor, c_future: torch.Tensor,
                 context: torch.Tensor | None = None) -> torch.Tensor:
         """Scaled glucose at the end of each future row, ``(batch, rows)``."""
+        zs = self.roll(self.encode(g_hist, c_hist, context), c_future)
+        y = self.read(zs)
+        if self.read_mlp is not None:
+            y = y + self.read_mlp(zs)
+        return y[..., 0]
+
+    def encode(self, g_hist: torch.Tensor, c_hist: torch.Tensor, context: torch.Tensor | None = None) -> torch.Tensor:
+        """The state ``(batch, dim)`` from the history window and the extra inputs."""
         h = torch.cat([g_hist, *(c_hist[..., 1 + k] for k in range(self.n_actions)), *([] if context is None else [context])], dim=1)
-        z = self.enc_linear(h) + self.enc_mlp(h)
+        return self.enc_linear(h) + self.enc_mlp(h)
+
+    def roll(self, z: torch.Tensor, c_future: torch.Tensor) -> torch.Tensor:
+        """The state after each future row, ``(batch, rows, dim)``, one operator per row."""
         if self.arm != "free":                      # one matrix per distinct action, reused wherever it occurs
             kinds, which = torch.unique(c_future.reshape(-1, self.channels), dim=0, return_inverse=True)
             which = which.view(c_future.shape[:2])
@@ -141,11 +152,7 @@ class WorldModel(nn.Module):
             else:
                 z = torch.einsum("bij,bj->bi", A[which[:, t]], z) + b[which[:, t]]
             zs.append(z)
-        zs = torch.stack(zs, 1)
-        y = self.read(zs)
-        if self.read_mlp is not None:
-            y = y + self.read_mlp(zs)
-        return y[..., 0]
+        return torch.stack(zs, 1)
 
 
 def windows(g: torch.Tensor, c: torch.Tensor, day: torch.Tensor, start: torch.Tensor):
@@ -162,12 +169,13 @@ def train(arm: str, world: str, days: int, seed: int, steps: int, penalty: float
 
 
 def fit(model: WorldModel, g: torch.Tensor, c: torch.Tensor, days: int, seed: int, steps: int, penalty: float = 0.0,
-        context=lambda start: None) -> tuple[WorldModel, dict]:
+        context=lambda start: None, lr: float = LR) -> tuple[WorldModel, dict]:
     """Train on the first ``days`` days, keep the checkpoint that forecasts the remaining ones best.
 
-    ``context`` maps the rows at which forecasts start to the encoder's extra inputs.
+    ``context`` maps the rows at which forecasts start to the encoder's extra inputs. Parameters that do not require a gradient
+    stay as they are, which is how an encoder is kept frozen; ``lr`` is the peak learning rate.
     """
-    opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=1e-4)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
     gen = torch.Generator().manual_seed(seed)
     lo, hi = HISTORY, sim.ROWS - HORIZON - 1

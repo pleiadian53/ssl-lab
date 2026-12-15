@@ -85,3 +85,60 @@ def test_the_clock_reaches_the_forecast():
     a = habits.predicted_curves(model, sc, habits.clock)["meal"]
     b = habits.predicted_curves(model, {**sc, "start": sc["start"] + 60}, habits.clock)["meal"]
     assert np.abs(a - b).max() > 1e-3
+
+
+_spec = importlib.util.spec_from_file_location("jepa_across_people", Path(ops.__file__).with_name("07_jepa_across_people.py"))
+across = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(across)
+
+
+def test_a_default_person_is_the_habits_body():
+    a = across.people.simulate(across.people.default_person("routine", "varied"), 3, seed=4)
+    b = habits.sim.simulate("coupled", 3, "routine", "varied", seed=4)
+    assert np.allclose(a["state"], b["state"]) and np.allclose(a["glucose"], b["glucose"])
+
+
+def test_a_more_sensitive_person_takes_fewer_units_per_gram():
+    pop = across.people.draw_people(400, seed=1)
+    assert np.corrcoef([p["insulin"] for p in pop], [p["ratio"] for p in pop])[0, 1] > 0.7
+
+
+def test_a_more_sensitive_body_falls_further_after_the_same_dose():
+    grams, walking, units = np.zeros((2, 60)), np.zeros((2, 60)), np.zeros((2, 60))
+    units[:, 5] = 4.0
+    low = across.people.run({**across.people.DEFAULT, "insulin": np.array([0.6, 1.6])}, grams, walking, units)[:, -1, 2]
+    assert low[1] < low[0] < 0
+
+
+def _tiny_pool(days=3):
+    g, c = habits.inputs(across.people.simulate(across.people.default_person(), days, seed=0))
+    return g, c, days
+
+
+@pytest.mark.parametrize("with_actions", [False, True])
+def test_jepa_pretraining_moves_the_encoder_and_stays_finite(with_actions):
+    g, c, days = _tiny_pool()
+    torch.manual_seed(0)
+    before = across.new_model().enc_linear.weight.clone()
+    model = across.pretrain_jepa(g, c, days, seed=0, steps=5, with_actions=with_actions)
+    after = model.enc_linear.weight
+    assert torch.isfinite(after).all() and not torch.allclose(before, after)
+
+
+def test_a_frozen_encoder_is_not_trained_on_the_target(tmp_path):
+    g, c, days = _tiny_pool()
+    (tmp_path / "pretrained").mkdir()
+    torch.save(across.pretrain_jepa(g, c, days, seed=0, steps=2, with_actions=False).state_dict(), tmp_path / "pretrained" / "jepa_seed0.pt")
+    model, lr = across.start_for("jepa-frozen", 0, str(tmp_path))
+    encoder = model.enc_linear.weight.clone()
+    model, _ = ops.fit(model, g, c, days - 1, 0, 100, across.PENALTY, habits.clock, lr=lr)
+    assert torch.equal(encoder, model.enc_linear.weight) and lr < ops.LR
+
+
+def test_principal_components_encoder_whitens_the_history():
+    g, c, days = _tiny_pool(4)
+    model = across.pca_model(g, c, days)
+    gh, ch, _, _ = ops.windows(g, c, torch.zeros(500, dtype=torch.long), torch.randint(ops.HISTORY, 200, (500,)))
+    with torch.no_grad():
+        z = model.encode(gh, ch, habits.clock(torch.randint(ops.HISTORY, 200, (500,))))
+    assert z.shape == (500, habits.DIM) and torch.isfinite(z).all()
