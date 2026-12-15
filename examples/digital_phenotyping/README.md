@@ -87,6 +87,20 @@ The model trained on varied doses plans almost as well as a search on the body i
 python examples/digital_phenotyping/05_plan_a_morning.py        # about ten minutes on a laptop
 ```
 
+## Planning for a new person
+
+A new person rarely brings two weeks of data, but other people's recordings are often available. [`06_simulate_people.py`](06_simulate_people.py) draws a population whose bodies and habits differ, and [`07_jepa_across_people.py`](07_jepa_across_people.py) pretrains models on 200 of them before giving each model the first 3, 7 or 14 days of a new person and asking it to plan that person's breakfasts. The *regret* of a plan is how much worse it does on the person's simulated body than the best plan a search on the body itself can find, in the same mg/dL as above.
+
+![Regret per new person for five starting points after 3, 7 and 14 days of their data.](assets/jepa-across-people.svg)
+
+***Figure 4.** With three days, a model of the new person alone plans poorly. Starting from the population helps when the starting point knows what actions do: pretrained to forecast glucose, or pretrained the JEPA way with the operators as the predictor. A state pretrained the JEPA way without actions does not help. By two weeks the starting point stops mattering.*
+
+After three days the median regret is 19.4 mg/dL for a model of the new person alone, 2.3 for one pretrained to forecast glucose, 3.8 for one pretrained the JEPA way with actions, and 29.7 for one pretrained the JEPA way without actions. With 20 new people the spread is wide, and none of the comparisons fixed before the run is established yet. For people whose doses always match the meal, the model pretrained to forecast learned insulin's effect from others and planned well, where a model of the person alone planned no insulin at all. The [results page](results/03-jepa-across-people.md) has every arm and the full test.
+
+```bash
+python examples/digital_phenotyping/07_jepa_across_people.py --jobs 32    # about 35 minutes on 32 CPU cores
+```
+
 ## Where it goes next
 
 The next step is a real recording: to count how often one person's doses and meals part ways, and then to train the model on that person's earlier days and test it on later ones. The [worked example](../../docs/operator_world_models/05-worked-example-diabetes.md) shows what a fuller model could look like.

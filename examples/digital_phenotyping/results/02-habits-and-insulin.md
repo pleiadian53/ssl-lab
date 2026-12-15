@@ -99,4 +99,4 @@ An interrupted run continues where it stopped. [`make_habits_figure.py`](../asse
 
 ---
 
-*Previous: [shifts and matrices](01-shifts-and-matrices.md). Up: [digital phenotyping](../README.md).*
+*Previous: [shifts and matrices](01-shifts-and-matrices.md). Next: [planning for a new person](03-jepa-across-people.md). Up: [digital phenotyping](../README.md).*

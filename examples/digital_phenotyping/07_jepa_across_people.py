@@ -66,7 +66,7 @@ pretrained model brings to a target has to come through how quickly it adapts to
 Usage::
 
     python examples/digital_phenotyping/07_jepa_across_people.py --smoke      # a minute on a laptop, checks the plumbing
-    python examples/digital_phenotyping/07_jepa_across_people.py --jobs 32    # the run, about 2-3 hours on 32 cores
+    python examples/digital_phenotyping/07_jepa_across_people.py --jobs 32    # the run, about 35 minutes on 32 cores
 
 An interrupted run continues where it stopped: every pretrained model and every finished target job is saved as it ends.
 """
