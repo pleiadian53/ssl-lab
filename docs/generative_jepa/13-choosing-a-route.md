@@ -80,7 +80,8 @@ The pattern is consistent with what JEPA is trained to do. It learns by predicti
 Several directions follow from the series, and they can be pursued side by side.
 
 - **Operators with structure.** Building the condition from named, composable generators, as in the [Operator World Models](../operator_world_models/index.md) series, lets a model handle orders and combinations of actions it was not trained on, and its matrices can be read. Sequences of actions are where this structure showed its value so far.
-- **Maps trained for prediction across people.** A state learned the JEPA way from the unlabeled signal of many people, with operators learned from the logged actions of each, tested where it matters most: at planning.
+- **Maps trained for prediction across people.** In a simulated population, pretraining on many people helped a model plan for a new person with three days of data when the JEPA predictor was the action operators, and did not help when the predictor never saw an action. The open steps are real recordings, and pretraining that predicts both glucose and the embedding.
+- **Maps that also generate.** Two changes could let one JEPA serve both prediction and generation. The state can be split into two parts, one that the predictor must forecast and one that keeps the details a decoder needs to draw an example. And the predictor itself can be made stochastic, returning a distribution over next states rather than a single one, so that sampling from it generates varied futures.
 - **Maps shaped by the task.** Training the map together with the decoder improved the generated populations of cells. Whether the same holds when the map is also asked to predict, and on which data, is an open question.
 - **Distributions over futures.** Combining a conditional flow with the operators of a world model, so that each step returns a distribution and a planner can see the fan of outcomes.
 
