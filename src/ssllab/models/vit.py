@@ -53,14 +53,18 @@ class TransformerBlock(nn.Module):
         self.norm1 = nn.LayerNorm(embed_dim)
         self.attn = nn.MultiheadAttention(embed_dim, n_heads, dropout=dropout, batch_first=True)
         self.norm2 = nn.LayerNorm(embed_dim)
-        hidden = int(embed_dim * mlp_ratio)
+        hidden = int(embed_dim * mlp_ratio) # E.g. 128 * 4 = 512 for the default TinyViT config.
         self.mlp = nn.Sequential(
             nn.Linear(embed_dim, hidden),
-            nn.GELU(),
+            nn.GELU(), # GELU is used instead of ReLU for smoother activation and better gradient flow.
             nn.Dropout(dropout),
             nn.Linear(hidden, embed_dim),
             nn.Dropout(dropout),
         )
+        # NOTE: Why GELU? See https://arxiv.org/abs/1606.08415 and https://arxiv.org/abs/2002.05202.
+        #      The original ViT paper used GELU, and it has been shown to perform better than 
+        #      ReLU in many transformer architectures. GELU provides a smoother activation function 
+        #      that can help with gradient flow during training.
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         h = self.norm1(x)
