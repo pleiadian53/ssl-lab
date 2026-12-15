@@ -26,6 +26,35 @@ $$
 
 The symbol $\sim$ means "is drawn from". The image generators people use today follow this recipe, with a map learned first and a generator trained on top of it.
 
+The second step is the least familiar, so it helps to picture it. On a map learned from handwritten digits, real examples do not spread evenly. They gather in clusters, one region for the sevens, another for the zeros, with empty space between them ([chapter 1](01-the-jepa-encoder.md) shows such a map). A point chosen at random would usually fall in the empty space, and the decoder would draw a smudge there. The prior is a learned recipe for choosing points the way the real ones are spread: often where digits are common, rarely where they are rare, and never in the gaps. In this series the recipe is a **flow** ([chapter 2](02-the-latent-prior.md)). It starts from random noise, which is easy to draw, and moves that noise step by step into the cloud of real points, so each run lands somewhere new but believable.
+
+The three parts are trained from real data, and after that only two of them are needed to generate:
+
+```mermaid
+flowchart TB
+    subgraph GEN["Generating, without any data"]
+        direction LR
+        N(["random noise"]) --> PG["prior moves it<br/>into the cloud,<br/>say among the sevens"]
+        PG --> Z(["a new point<br/>that no real digit<br/>occupies"])
+        Z --> DG["decoder draws<br/>the digit there"]
+        DG --> OUT(["a seven<br/>nobody wrote"])
+    end
+    subgraph TRAIN["Training, on real examples"]
+        direction LR
+        X(["real digits"]) --> ENC["encoder<br/>places each digit<br/>on the map"]
+        ENC --> PTS(["a cloud of points,<br/>clustered by kind"])
+        PTS --> PT["prior learns<br/>where the points lie"]
+        PTS --> DT["decoder learns to turn<br/>a point back into a digit"]
+    end
+    X ~~~ N
+    classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
+    classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
+    class ENC,PT,DT,PG,DG accent;
+    class X,PTS,N,Z,OUT io;
+```
+
+***Figure 1.** The recipe in two phases. During training the encoder makes the map, and the prior and the decoder learn from the points on it. To generate, the encoder is not needed: the prior turns noise into a believable point and the decoder draws it.*
+
 There are other families. They differ in how they get from nothing to a sample:
 
 | Family | How it makes a sample | Where it does well |
@@ -50,18 +79,6 @@ That choice has two consequences, and they run through the whole series.
 **Fine detail is gone.** What JEPA left out, a decoder cannot put back. Whether that matters depends on what you want from the model. If you want to reproduce the exact level of every gene, detail is the point, and simpler maps that keep more of it can do better, as [chapter 11](11-application-computational-biology.md) shows with real cells. If you want to know where a situation is heading, the detail is mostly in the way, and predicting on the map is exactly the skill you need. [Chapter 10](10-route-d-world-model-planning.md) takes that up.
 
 So JEPA is a good map for some journeys and less so for others. The rest of the series builds the vehicle, tries it on different roads, and learns which is which.
-
-```mermaid
-flowchart LR
-    X(["data"]) --> ENC["encoder<br/>learns the map"]
-    ENC --> PRIOR["prior<br/>picks a point"]
-    PRIOR --> DEC["decoder<br/>draws what is there"]
-    DEC --> OUT(["new data"])
-    classDef accent fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
-    classDef io fill:#f8fafc,stroke:#94a3b8,color:#0f172a;
-    class ENC,PRIOR,DEC accent;
-    class X,OUT io;
-```
 
 ---
 
