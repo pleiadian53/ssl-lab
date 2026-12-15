@@ -195,7 +195,7 @@ def hide_and_predict():
     note("the encoder sees 11 of 16 patches", x0 + 2 * s, 308, 13.5, "middle")
     fig.arrow(250, 306, 188)
     for y, name, what, why in ((74, "A model that repaints", "predicts every pixel of the hidden part,", "including strokes that could go either way"),
-                               (198, "JEPA", "predicts the embedding of the hidden part,", "a short list of numbers that says what is there")):
+                               (198, "JEPA", "predicts the embedding of the hidden part,", "a short array of numbers that says what is there")):
         fig.rect(322, y, 614, 112, "card", 10)
         fig.text(340, y + 30, name, "ink", 16, 650, "start")
         note(what, 340, y + 56)

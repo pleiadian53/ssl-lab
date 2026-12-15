@@ -20,7 +20,7 @@ People do not draw that way. Someone who writes a 4 does not decide on 784 shade
 
 Modern generators work the same way, in three steps:
 
-1. **Learn a map.** An **encoder** turns each example $x$ into a short list of numbers $z$, its **latent** or **embedding**. A good encoder keeps what matters and places similar examples close together.
+1. **Learn a map.** An **encoder** turns each example $x$ into a short array of numbers $z$, its **latent** or **embedding**. A good encoder keeps what matters and places similar examples close together.
 2. **Pick a point.** A **prior** $p(z)$ describes which points on the map are believable, so that we can draw a new one.
 3. **Draw what is there.** A **decoder** $p(x \mid z)$ turns the point into an example.
 

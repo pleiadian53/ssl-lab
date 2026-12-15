@@ -4,7 +4,7 @@
 
 Cover part of a photograph of a street with your hand. You cannot say what color the third car is. You can say, with some confidence, that there are cars, that they are parked, and that they face the same way. You predicted the content of the hidden part without predicting its pixels.
 
-JEPA turns this into a way of learning. It hides part of an example, and it asks the model for the *embedding* of the hidden part: a short list of numbers that says what is there.
+JEPA turns this into a way of learning. It hides part of an example, and it asks the model for the *embedding* of the hidden part: a short array of numbers that says what is there.
 
 ![A handwritten two cut into sixteen patches, five of them hidden. A model that repaints predicts every hidden pixel. JEPA predicts the embedding of each hidden patch, drawn as bars, and compares it with the target embedding.](images/hide-and-predict.svg)
 

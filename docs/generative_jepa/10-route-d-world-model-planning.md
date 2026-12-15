@@ -108,7 +108,7 @@ Two things follow, and both hold for planning in general.
 
 Nothing above requires that the world model be a JEPA. One could also plan with a video generator that draws every future frame, and compare the last frame with a picture of the goal. Several things favor making the predictions on the map instead.
 
-**It is fast.** Each step of a rollout produces a short list of numbers, not an image, and the comparison with the goal happens on the map too. In the robot experiments of [V-JEPA 2](https://arxiv.org/abs/2506.09985), choosing one action took 16 seconds with a JEPA world model and about 4 minutes with a video generation model, Cosmos, used the same way. The JEPA planner also succeeded more often on the tasks that involved handling objects.
+**It is fast.** Each step of a rollout produces a short array of numbers, not an image, and the comparison with the goal happens on the map too. In the robot experiments of [V-JEPA 2](https://arxiv.org/abs/2506.09985), choosing one action took 16 seconds with a JEPA world model and about 4 minutes with a video generation model, Cosmos, used the same way. The JEPA planner also succeeded more often on the tasks that involved handling objects.
 
 **It predicts what can be predicted.** A generator must draw everything, including details that no action influences and no one could foresee, such as the exact flicker of light on a wall, or the noise of a glucose sensor. A JEPA predictor is trained to predict the embedding, and the embedding keeps what is predictable from the context. The search then compares plans on what the plans can actually change.
 

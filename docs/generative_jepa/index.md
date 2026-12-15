@@ -4,7 +4,7 @@
 
 Show a child enough handwriting and something forms in their head that is not a stack of pictures. They can tell a hasty 4 from a 9, they can write a 4 of their own, and they can write the kind you ask for, big or slanted or crossed. Understanding and creating draw on the same inner picture of what digits are like.
 
-**JEPA**, the joint-embedding predictive architecture, learns such an inner picture from unlabeled data. It hides part of an example and learns to predict what the hidden part *means*, as a short list of numbers called an **embedding**. What comes out is a map on which similar things lie close together. JEPA stops there. It can place a digit on the map, and it has no way to go from a place on the map back to a digit.
+**JEPA**, the joint-embedding predictive architecture, learns such an inner picture from unlabeled data. It hides part of an example and learns to predict what the hidden part *means*, as a short array of numbers called an **embedding**. What comes out is a map on which similar things lie close together. JEPA stops there. It can place a digit on the map, and it has no way to go from a place on the map back to a digit.
 
 This series builds what is missing, and then asks what the finished model is good for.
 
